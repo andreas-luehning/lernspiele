@@ -19,7 +19,7 @@ Regel aus `CLAUDE.md`: Vor Änderungen an Regeln erst die passende Datei in `doc
 
 Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstein-Leuchttisch schon kann.
 
-- [ ] Antwort **tippen oder schreiben**, die Erwachsenen stellen es ein (Schreibfeld und Zahlenerkennung wie am Leuchttisch). — **Opus**
+- [ ] Antwort **tippen oder schreiben**, die Erwachsenen stellen es ein (Schreibfeld und Zahlenerkennung wie am Leuchttisch). Gleich mit **deutscher Schreibweise der Ziffern** (1 mit Anstrich, 7 mit Querstrich, 9 mit Bogen), siehe Punkt „Deutsche Schreibschrift“ unter 1. — **Opus**
 - [ ] **Leiste im Querformat links oder rechts** einstellbar (Rechts- und Linkshänder), wie am Leuchttisch. — **Sonnet**
 - [ ] **Licht unter dem Tisch: Ruhig / Bewegt** wie am Leuchttisch; bei „Licht aus“ auf der dunklen Seite kein bewegtes Licht. — **Sonnet**
 - [ ] **Infofeld für Erwachsene (das „?“) leichter schließen:** bisher nur über das „?“. Zusätzlich ein ×-Knopf im Feld und Schließen durch Tippen daneben. Am Edelstein-Leuchttisch prüfen und gleich mitmachen. — **Sonnet**
