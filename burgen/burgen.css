@@ -1,0 +1,55 @@
+/* Burgen: Layout, Tisch und Knöpfe kommen aus ../leuchttisch/leuchttisch.css. Hier nur das Eigene. */
+
+/* Die Burg steht mittig auf dem Tisch, so groß wie möglich */
+.burg-svg { overflow: visible; }
+
+/* Zählplaketten bei „Zeig mir's“ */
+.zaehl { animation: auf .18s ease both; }
+.zaehl circle { fill: #fff; stroke-width: 2.5; }
+.zaehl text { font: 800 12.5px var(--display); }
+
+/* Sehr subtiles Funkeln: kurz auf, wieder weg (bei „Bewegung reduzieren“ gar nicht) */
+.burg-funkeln { opacity: 0; transform-box: fill-box; transform-origin: center; animation: burg-funkeln 1.2s ease-in-out; }
+@keyframes burg-funkeln { 0% { opacity: 0; transform: scale(.3); } 45% { opacity: .75; transform: scale(1) rotate(45deg); } 100% { opacity: 0; transform: scale(.3) rotate(90deg); } }
+
+/* Statistik (vorläufig statt Belohnung) */
+.statistik { flex: none; display: grid; grid-template-columns: repeat(2, auto); gap: 4px 14px; margin: 0; padding: 10px 12px;
+  border: 2px solid var(--rule); border-radius: 16px; background: var(--sheet); }
+.statistik div { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+.statistik dt { font: 700 .78rem var(--body); color: var(--muted); text-align: center; }
+.statistik dd { margin: 0; font: 800 1.3rem var(--display); font-variant-numeric: tabular-nums; }
+
+/* Statistik als schmale Zeile über dem Hinweis, damit die Rechnung Platz hat */
+.app .schatz { flex-direction: column; align-items: stretch; gap: 10px; }
+.statistik { grid-template-columns: repeat(4, 1fr); gap: 4px 8px; padding: 6px 8px; }
+.statistik div { min-width: 0; }
+.statistik dt { font-size: .72rem; line-height: 1.15; }
+.statistik dd { font-size: 1.15rem; }
+
+/* Acryl wirkt wie ein Farbfilter über dem Licht des Tisches: Farbe multipliziert sich mit der Platte */
+.acryl-koerper { mix-blend-mode: multiply; }
+
+/* „Zeig mir's“ ohne Zahlen: Ring um das gemeinte Teil */
+.zaehl-ring { fill: none; stroke: #ffffff; stroke-width: 2.5; animation: auf .18s ease both; }
+
+/* „Licht aus“ (Stufe „Versteckt“): gedimmte rechte Tischseite, blendet sanft ein und beim Lösen wieder aus */
+.licht-aus { animation: licht-aus .8s ease both; }
+.licht-aus.sofort { animation: none; }
+.licht-aus.an { animation: licht-an .7s ease both; }
+@keyframes licht-aus { from { opacity: 0; } }
+@keyframes licht-an { to { opacity: 0; } }
+.la-lampe { fill: #6d769f; stroke: #b4bbd9; stroke-width: 1.8; stroke-linejoin: round; }
+.la-fassung { fill: #b4bbd9; }
+.la-frage-kreis { fill: #ffffff; stroke: #b4bbd9; stroke-width: 2; }
+.la-frage { font: 800 16px var(--display); fill: #4c5580; }
+
+/* Farbfleck neben der Frage („Wie viele grüne Bausteine?“) */
+.farbfleck { display: inline-block; width: .9em; height: .9em; border-radius: 6px; vertical-align: -.08em; margin-left: .3em;
+  border: 2px solid rgb(0 0 0 / .25); }
+
+/* Breite Burgen haben bis zu 5 Zahlen in der Rechnung: auf schmalen Bildschirmen kleinere Chips, damit sie in eine Zeile passen */
+@media (max-width: 520px) {
+  .rechnung { gap: 4px; }
+  .rechnung .chip { min-width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
+  .rechnung .plus { font-size: 1.1rem; }
+}

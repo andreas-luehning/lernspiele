@@ -15,6 +15,21 @@ Regel aus `CLAUDE.md`: Vor Änderungen an Regeln erst die passende Datei in `doc
 - [x] Straße im Zehnerweg: Fahrbahnmarkierung gleichmäßig, Pfeilspitzen mit Abstand (erledigt 14.11.). — **Sonnet**
 - [ ] Zehnerweg auf dem Smartphone: eigene Ansicht mit einem großen Feld nach dem anderen. — **Opus**
 
+## 1b. Burgen (Rückmeldung vom Ausprobieren, 29.11.2026)
+
+Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstein-Leuchttisch schon kann.
+
+- [ ] Antwort **tippen oder schreiben**, die Erwachsenen stellen es ein (Schreibfeld und Zahlenerkennung wie am Leuchttisch). Gleich mit **deutscher Schreibweise der Ziffern** (1 mit Anstrich, 7 mit Querstrich, 9 mit Bogen), siehe Punkt „Deutsche Schreibschrift“ unter 1. — **Opus**
+- [ ] **Leiste im Querformat links oder rechts** einstellbar (Rechts- und Linkshänder), wie am Leuchttisch. — **Sonnet**
+- [ ] **Licht unter dem Tisch: Ruhig / Bewegt** wie am Leuchttisch; bei „Licht aus“ auf der dunklen Seite kein bewegtes Licht. — **Sonnet**
+- [ ] **Infofeld für Erwachsene (das „?“) leichter schließen:** bisher nur über das „?“. Zusätzlich ein ×-Knopf im Feld und Schließen durch Tippen daneben. Am Edelstein-Leuchttisch prüfen und gleich mitmachen. — **Sonnet**
+- [ ] **Belohnungssystem für die Burgen**, eigene Sammlung wie die Amulette (Grundsatz 7), ersetzt die vorläufige Statistik; dabei Runde und Lernzeit anschließen. Ideen in `burgen.md` (z. B. Schatzburg, die wächst). **Von Anfang an mit Tempo-Rechnung planen** (wie viele Aufgaben schafft ein Kind pro Runde, wie oft gibt es etwas Neues; Vorbild: Tempo-Simulation in `schneckenparade.md`) und das **Tempo für Erwachsene einstellbar** machen, damit es nicht zu schnell geht (Erfahrung mit den Amuletten, 29.11.). — **Opus**
+
+## 1c. Einstellungen und Elternbereich (Rückmeldung 29.11.2026)
+
+- [ ] **Amulette füllen sich zu schnell:** Steine pro Amulett für Erwachsene **einstellbar** (z. B. 10, 15, 20, 30; Vorschlag Standard 20). Bisher 10, das sind in einer 5-Minuten-Runde oft ein bis zwei Amulette. Angefangene und fertige Amulette bleiben gültig; erst `leuchttisch.md` anpassen. — **Sonnet**
+- [ ] **Elternbereich schützen** (Startseite „Für Erwachsene“ und die „?“-Felder in den Spielen), damit Kinder Einstellungen nicht verstellen: z. B. eine PIN, die die Erwachsenen festlegen, oder eine Eltern-Frage (eine Rechenaufgabe, die ein Kind der 2. Klasse noch nicht kann). Nur auf dem Gerät, kein echter Schutz vor Absicht, aber gegen versehentliches Verstellen. Mit Weg zum Zurücksetzen, falls die PIN vergessen wird; PIN nie im Klartext anzeigen. Vorher entscheiden: PIN oder Eltern-Frage, und was genau geschützt wird (Infotexte lesen, Einstellungen ändern oder beides). — **Opus**
+
 ## 2. Fahrplan (Lehrkraft, Stand 08.11.2026)
 
 - [x] **Schnecke geht mit (Zehnerweg):** Die erste Begleitschnecke sitzt neben dem Start und kriecht mit jedem richtigen Feld eine Station weiter bis ins Ziel. Abschaltbar, ruhig bei „Bewegung reduzieren“. Erste Fassung 14.11. — **Opus**
@@ -22,7 +37,7 @@ Regel aus `CLAUDE.md`: Vor Änderungen an Regeln erst die passende Datei in `doc
 
 - [ ] Aktuelle Fassung testen und als Pull Request nach `main` übernehmen; danach nur noch kleine Fehler. — **Sonnet**
 - [ ] Numi als eigene Welt einbauen (Repo `andreas-luehning/numi`; eigene Sammlung, gemeinsame Lernzeit; vorher klären: gleiche Adresse oder nur verlinkt, Vorschlag im Sprint). — **Opus**
-- [ ] Burgen als Stufe im Leuchttisch, parallel zu den Steinen, mit eigener Belohnung (Vorlage `prototypen/burgen.html`). Im Sprint. — **Opus**
+- [x] Burgen: erst als eigene Kachel umgesetzt (Probe, Branch `burgen-probe`, 27.–29.11.): vier Stufen, breite Burgen, „Licht aus“, Statistik statt Belohnung. Die eigene Belohnung und die übrigen Punkte stehen unter „1b. Burgen“. — **Opus**
 - [ ] Zehnerweg, höhere Stufe: Zehnerübergang mit größeren Zahlen, z. B. 70 + 8, 55 + 7. — **Opus**
 - [ ] Zahlenmauern auf dem Leuchttisch: Mauer auf dem Tisch, Schreibfelder in den Mauersteinen. — **Opus**
 - [ ] Hauptbelohnung für eine fertige Runde am Leuchttisch (bisher nur „Geschafft!“). — **Opus**
