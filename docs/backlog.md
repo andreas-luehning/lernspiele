@@ -23,7 +23,12 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [ ] **Leiste im Querformat links oder rechts** einstellbar (Rechts- und Linkshänder), wie am Leuchttisch. — **Sonnet**
 - [ ] **Licht unter dem Tisch: Ruhig / Bewegt** wie am Leuchttisch; bei „Licht aus“ auf der dunklen Seite kein bewegtes Licht. — **Sonnet**
 - [ ] **Infofeld für Erwachsene (das „?“) leichter schließen:** bisher nur über das „?“. Zusätzlich ein ×-Knopf im Feld und Schließen durch Tippen daneben. Am Edelstein-Leuchttisch prüfen und gleich mitmachen. — **Sonnet**
-- [ ] **Belohnungssystem für die Burgen**, eigene Sammlung wie die Amulette (Grundsatz 7), ersetzt die vorläufige Statistik; dabei Runde und Lernzeit anschließen. Ideen in `burgen.md` (z. B. Schatzburg, die wächst). — **Opus**
+- [ ] **Belohnungssystem für die Burgen**, eigene Sammlung wie die Amulette (Grundsatz 7), ersetzt die vorläufige Statistik; dabei Runde und Lernzeit anschließen. Ideen in `burgen.md` (z. B. Schatzburg, die wächst). **Von Anfang an mit Tempo-Rechnung planen** (wie viele Aufgaben schafft ein Kind pro Runde, wie oft gibt es etwas Neues; Vorbild: Tempo-Simulation in `schneckenparade.md`) und das **Tempo für Erwachsene einstellbar** machen, damit es nicht zu schnell geht (Erfahrung mit den Amuletten, 29.11.). — **Opus**
+
+## 1c. Einstellungen und Elternbereich (Rückmeldung 29.11.2026)
+
+- [ ] **Amulette füllen sich zu schnell:** Steine pro Amulett für Erwachsene **einstellbar** (z. B. 10, 15, 20, 30; Vorschlag Standard 20). Bisher 10, das sind in einer 5-Minuten-Runde oft ein bis zwei Amulette. Angefangene und fertige Amulette bleiben gültig; erst `leuchttisch.md` anpassen. — **Sonnet**
+- [ ] **Elternbereich schützen** (Startseite „Für Erwachsene“ und die „?“-Felder in den Spielen), damit Kinder Einstellungen nicht verstellen: z. B. eine PIN, die die Erwachsenen festlegen, oder eine Eltern-Frage (eine Rechenaufgabe, die ein Kind der 2. Klasse noch nicht kann). Nur auf dem Gerät, kein echter Schutz vor Absicht, aber gegen versehentliches Verstellen. Mit Weg zum Zurücksetzen, falls die PIN vergessen wird; PIN nie im Klartext anzeigen. Vorher entscheiden: PIN oder Eltern-Frage, und was genau geschützt wird (Infotexte lesen, Einstellungen ändern oder beides). — **Opus**
 
 ## 2. Fahrplan (Lehrkraft, Stand 08.11.2026)
 
