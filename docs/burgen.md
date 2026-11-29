@@ -58,6 +58,18 @@ Unter dem Tisch, klein, für Erwachsene beim Ausprobieren, **für die gewählte 
 
 Gespeichert unter `lernspiele:burgen` (im Probe-Modus `lernspiele:probe:burgen`): `{ version: 1, stufe, stat: { klein: {…}, gross: {…}, ungleich: {…}, versteckt: {…} } }`, je Stufe `{ geloest, gleichRichtig, mitHilfe, fehlversuche }`, nur Zahlen. Beim Lesen wird alles andere verworfen. „Probe zurücksetzen“ auf der Startseite löscht sie.
 
+## In Arbeit: „Licht aus“ statt Tuch (Stufe „Versteckt“, 29.11.)
+
+Rückmeldung 28.11.: Das hochkant über den Turm gestülpte Tuch wirkt unpassend (falsche Assoziation). Vorschau-Bild am 29.11. gemacht, noch nicht eingebaut. Plan:
+
+- Statt Tuch ist auf der **rechten Tischseite das Licht aus**: der Bereich ab dem rechten Turm bis zum Tischrand ist dunkel (dunkelblau-grau wie ein ausgeschalteter Leuchttisch, kein Schwarz), ganz deckend, damit man den Turm nicht doch zählen kann. Die Mitte bleibt ganz sichtbar.
+- Darin eine **ausgeschaltete Lampe** und ein **?**.
+- **Damit das Kind es versteht:** Erst sieht man die ganze Burg, nach etwa 1 Sekunde geht rechts langsam das Licht aus (der Turm verschwindet im Dunkeln). Bei „Bewegung reduzieren“ ohne Übergang, die Burg ist trotzdem erst kurz ganz zu sehen.
+- Frage: „Hier ist das Licht aus. Wie viele Bausteine hat die ganze Burg?“ Hinweis: „Der Turm im Dunkeln ist genauso wie der andere.“
+- Richtig: Das Licht geht wieder an, der Turm leuchtet auf.
+
+**Hinweis (29.11.):** Am Edelstein-Leuchttisch gibt es die Einstellung **„Licht unter dem Tisch: Ruhig / Bewegt“** (wandernde Lichtflecken, siehe `docs/leuchttisch.md`). Die Burgen haben das noch nicht. Beim Einbau von „Licht aus“ mitdenken: Ist das bewegte Licht an, muss es auf der dunklen Seite aus sein; und die Burgen sollten dieselbe Einstellung bekommen.
+
 ## Ideen für später
 
 - Umgesetzt am 28.11.: halb verdeckte Burg (Stufe „Versteckt“), andere Fragen, ungleiche Türme.
