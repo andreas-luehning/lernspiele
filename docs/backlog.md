@@ -6,6 +6,16 @@ Quellen und Details: `ideen-und-offene-fragen.md`, `leuchttisch.md`, `schneckenp
 Aktueller Sprint (16.–21.11.): `sprint.md`.
 Regel aus `CLAUDE.md`: Vor Änderungen an Regeln erst die passende Datei in `docs/` anpassen, dann den Code.
 
+## Reihenfolge (Plan vom 29.11.2026)
+
+1. **Amulett-Hürde:** Steine pro Amulett einstellbar (1c).
+2. **Frontend der Burgen fertig:** Leiste links/rechts, Licht ruhig/bewegt, Infofeld mit × schließen, Tippen oder Schreiben mit deutscher Schreibweise der Ziffern (1b).
+3. **Belohnung für die Burgen** (1b, mit Tempo-Rechnung, einstellbar).
+4. **Burgen in die Kindersicht:** Kachel nicht mehr nur im Probe-Modus, sondern für alle sichtbar (letzter Schritt, wenn 1–3 auf dem Tablet getestet sind).
+5. Danach: Elternbereich schützen (1c), **Profile für mehrere Kinder** (1c).
+
+Klein und klar umrissen (geeignet zum Abgeben, z. B. an Codex; dann `AGENTS.md` mit Verweis auf `CLAUDE.md` anlegen): Leiste links/rechts, Licht ruhig/bewegt, Infofeld mit ×, Amulett-Hürde. Nie zwei Werkzeuge gleichzeitig auf demselben Branch; jede Aufgabe auf einem eigenen Branch von `main`, per Pull Request zurück.
+
 ## 1. Kleine Fehler (Rückmeldungen vom Tablet-Test, 11.11.2026)
 
 - [ ] Ziffer 9: Deutsche 9 (Bogen unten) zuverlässig erkennen, nicht nur die amerikanische. — **Opus**
@@ -28,6 +38,8 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 ## 1c. Einstellungen und Elternbereich (Rückmeldung 29.11.2026)
 
 - [ ] **Amulette füllen sich zu schnell:** Steine pro Amulett für Erwachsene **einstellbar** (z. B. 10, 15, 20, 30; Vorschlag Standard 20). Bisher 10, das sind in einer 5-Minuten-Runde oft ein bis zwei Amulette. Angefangene und fertige Amulette bleiben gültig; erst `leuchttisch.md` anpassen. — **Sonnet**
+- [ ] **Burgen in die Kindersicht:** Die Kachel „Burgen“ für alle zeigen (nicht mehr nur im Probe-Modus), wenn Frontend und Belohnung fertig und auf dem Tablet getestet sind. `data-nur-probe` entfernen, Tests anpassen. — **Sonnet**
+- [ ] **Profile für mehrere Kinder** auf einem Gerät: jedes Kind mit eigenem Namen und eigenen Sammlungen (Schnecken, Amulette, Burgen) und eigener Lernzeit; Auswahl beim Start. Vorher klären: Speicher pro Profil (`lernspiele:<profil>:…`?), was gemeinsam bleibt (Einstellungen), Namen nur auf dem Gerät, keine echten Namen in Tests. Siehe `ideen-und-offene-fragen.md` („Mehrere Kinder pro Tablet?“). — **Opus**
 - [ ] **Elternbereich schützen** (Startseite „Für Erwachsene“ und die „?“-Felder in den Spielen), damit Kinder Einstellungen nicht verstellen: z. B. eine PIN, die die Erwachsenen festlegen, oder eine Eltern-Frage (eine Rechenaufgabe, die ein Kind der 2. Klasse noch nicht kann). Nur auf dem Gerät, kein echter Schutz vor Absicht, aber gegen versehentliches Verstellen. Mit Weg zum Zurücksetzen, falls die PIN vergessen wird; PIN nie im Klartext anzeigen. Vorher entscheiden: PIN oder Eltern-Frage, und was genau geschützt wird (Infotexte lesen, Einstellungen ändern oder beides). — **Opus**
 
 ## 2. Fahrplan (Lehrkraft, Stand 08.11.2026)
