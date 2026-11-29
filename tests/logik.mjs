@@ -72,28 +72,39 @@ chk(za.modell.form === 'schild' && za.modell.material === 'kristall', 'lt angefa
   chk(z4.amulette[0].steine.every(s => s === sorte) && z4.amulette[0].stein === sorte && z4.modell.stein !== sorte, 'lt alle steine eines amuletts gleich, nächstes andere sorte'); }
 console.log('Leuchttisch geprüft');
 
-// Burgen: vier Stufen. Anzahl und Teile je Stufe, Türme gleich bzw. ungleich, Dach oben, Tor unten, nichts schwebt,
-// keine „Raketen“, kein Muster aus den letzten Burgen, nie zweimal dieselbe Anzahl, Fragen, Antworten, Speicher
+// Burgen: vier Stufen, schmal (Turm · Mitte · Turm) und breit (mit Mauern). Anzahl und Teile je Stufe, Spiegelbild bzw.
+// ungleiche Türme, Dach oben, Mauern ohne Dach und niedriger, Tor unten, nichts schwebt, keine „Raketen“,
+// kein Muster aus den letzten Burgen, nie zweimal dieselbe Anzahl, „Licht aus“, Fragen, Antworten, Speicher
 for (let s = 0; s < BU.STUFEN.length; s++) {
-  const St = BU.STUFEN[s], anzahlen = new Map(), muster = new Set(), arten = new Map(), verlauf = [], merk = BU.merkLaenge(s);
+  const St = BU.STUFEN[s], anzahlen = new Map(), muster = new Set(), formen = new Set(), arten = new Map(), verlauf = [], merk = BU.merkLaenge(s);
   for (let i = 0; i < 4000; i++) {
-    const c = BU.neueBurg(s, Math.random, verlauf), [tl, m, tr] = c.parts, name = `${St.id} ${BU.muster(c)}`;
-    anzahlen.set(c.total, (anzahlen.get(c.total) || 0) + 1); muster.add(BU.muster(c));
-    chk(c.stufe === St.id && c.total >= St.min && c.total <= St.max && c.total === tl + m + tr, 'burg anzahl ' + name);
-    chk(c.turmL.length === tl && c.turmR.length === tr && c.mid.list.length === m, 'burg teile ' + name);
-    chk(tl >= St.turm[0] && tl <= St.turm[1] && tr >= St.turm[0] && tr <= St.turm[1] && m >= St.mitte[0] && m <= St.mitte[1], 'burg bereiche ' + name);
-    chk(St.gleich ? (tl === tr && c.turmL === c.turmR) : tl !== tr, 'burg türme gleich/ungleich ' + name);
-    chk(c.versteckt === !!St.versteckt, 'burg versteckt ' + name);
+    const c = BU.neueBurg(s, Math.random, verlauf), sp = c.spalten, n = sp.length, name = `${St.id} ${BU.muster(c)}`;
+    anzahlen.set(c.total, (anzahlen.get(c.total) || 0) + 1); muster.add(BU.muster(c)); formen.add(c.form);
+    chk(sp.map(x => ({ turm: 'T', mauer: 'W', mitte: 'M' })[x.typ]).join('') === c.form, 'burg form ' + name);
+    chk(c.stufe === St.id && c.total >= St.min && c.total <= St.max && c.total === c.parts.reduce((a, b) => a + b, 0), 'burg anzahl ' + name);
+    chk(sp.every((x, k) => x.liste.length === c.parts[k]), 'burg teile ' + name);
+    const tl = c.parts[0], tr = c.parts.at(-1);
+    chk(tl >= St.turm[0] && tl <= St.turm[1] && tr >= St.turm[0] && tr <= St.turm[1], 'burg turm bereich ' + name);
+    if (St.gleich) chk(sp.every((x, k) => x.liste === sp[n - 1 - k].liste || x.typ === 'mitte'), 'burg spiegelbild ' + name);
+    else chk(tl !== tr, 'burg türme ungleich ' + name);
+    chk(c.versteckt === !!St.versteckt && c.verstecktAb === (St.versteckt ? n - 2 : -1) && (!St.versteckt || n >= 4), 'burg versteckt ' + name);
     chk(!verlauf.slice(-merk).some(v => BU.muster(v) === BU.muster(c)), 'burg: Muster wiederholt ' + name);
     chk(!verlauf.length || verlauf.at(-1).total !== c.total, 'burg: zweimal dieselbe Anzahl ' + name);
-    chk(c.cT !== c.cM, 'burg zwei farben');
-    for (const t of [c.turmL, c.turmR]) chk(BU.istDach(t.at(-1).t) && t.slice(0, -1).every(p => !BU.istDach(p.t)) && BU.reihen(t) <= 9, 'burg turm: dach nur oben ' + name);
-    chk(c.mid.list.slice(0, -1).every(p => !BU.istDach(p.t)), 'burg mitte: dach nur oben');
-    chk(c.mid.list.every((p, k) => !(p.t === 'bogen' && !p.flip) || k === 0), 'burg mitte: Tor nur unten');
-    chk(BU.reihen(c.mid.list) <= Math.max(BU.reihen(c.turmL), BU.reihen(c.turmR)) + BU.UEBERRAGEN, 'burg: keine Rakete ' + name);
+    chk(new Set([c.cT, c.cW, c.cM].filter(Boolean)).size === [c.cT, c.cW, c.cM].filter(Boolean).length, 'burg farben verschieden');
+    const tuerme = sp.filter(x => x.typ === 'turm'), hoechster = Math.max(...tuerme.map(x => BU.reihen(x.liste)));
+    for (const x of sp) {
+      const L = x.liste;
+      if (x.typ === 'turm') chk(BU.istDach(L.at(-1).t) && L.slice(0, -1).every(p => !BU.istDach(p.t)) && BU.reihen(L) <= 9, 'burg turm: dach nur oben ' + name);
+      if (x.typ === 'mauer') chk(L.every(p => !BU.istDach(p.t)) && BU.reihen(L) < BU.reihen(sp[0].liste) && L.length >= St.mauer[0] && L.length <= St.mauer[1], 'burg mauer: ohne Dach, niedriger als der Turm ' + name);
+      if (x.typ === 'mitte') {
+        chk(L.slice(0, -1).every(p => !BU.istDach(p.t)) && L.every((p, k) => !(p.t === 'bogen' && !p.flip) || k === 0), 'burg mitte: dach oben, tor unten ' + name);
+        chk(BU.reihen(L) <= hoechster + BU.UEBERRAGEN && L.length >= St.mitte[0] && L.length <= St.mitte[1], 'burg: keine Rakete ' + name);
+      }
+    }
     const l = BU.anordnen(c);
-    chk(l.teile.length === c.total, 'burg: ein Teil pro Baustein');
-    for (const b of [0, 1, 2]) {             // nichts schwebt: jedes Teil steht auf dem Boden oder auf dem darunter
+    chk(l.teile.length === c.total && l.spalten.length === n, 'burg: ein Teil pro Baustein');
+    chk(l.spalten.every((x, k) => !k || x.x > l.spalten[k - 1].x + l.spalten[k - 1].w), 'burg: Spalten überlappen nicht');
+    for (let b = 0; b < n; b++) {            // nichts schwebt: jedes Teil steht auf dem Boden oder auf dem darunter
       const st = l.teile.filter(t => t.bereich === b);
       st.forEach((t, k) => { const unten = k === 0 ? l.groundY + BU.G : st[k - 1].y; chk(Math.abs(t.y + t.h + BU.G - unten) < 1e-6, 'burg schwebt nicht'); });
     }
@@ -107,9 +118,10 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
   }
   const breite = St.max - St.min + 1, wenig = Math.min(...anzahlen.values());
   chk(anzahlen.size === breite && wenig > 4000 / breite * 0.5, `burg ${St.id}: alle Anzahlen ${St.min}–${St.max} kommen oft genug vor ` + JSON.stringify([...anzahlen]));
+  chk(formen.size === St.formen.length, `burg ${St.id}: alle Formen kommen vor ${[...formen]}`);
   const andere = (arten.get('turm') || 0) + (arten.get('farbe') || 0);
   chk(St.fragen ? andere > 600 && andere < 1400 && arten.get('turm') > 300 && arten.get('farbe') > 200 : andere === 0, `burg ${St.id}: andere Fragen ` + JSON.stringify([...arten]));
-  console.log(`Burgen ${St.id}: ${muster.size} Muster, Fragen`, JSON.stringify([...arten]));
+  console.log(`Burgen ${St.id}: ${muster.size} Muster, Formen ${[...formen]}, Fragen`, JSON.stringify([...arten]));
 }
 { const z = BU.zustandPruefen({ stufe: 9, stat: { klein: { geloest: 3, gleichRichtig: -1, mitHilfe: 1.5, fehlversuche: '<b>' }, boese: { geloest: 1 } } });
   chk(z.stufe === 0 && JSON.stringify(Object.keys(z.stat)) === JSON.stringify(BU.STUFEN.map(s => s.id)) && JSON.stringify(z.stat.klein) === JSON.stringify({ geloest: 3, gleichRichtig: 0, mitHilfe: 0, fehlversuche: 0 }), 'burg speicher bereinigt ' + JSON.stringify(z));

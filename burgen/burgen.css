@@ -32,14 +32,24 @@
 /* „Zeig mir's“ ohne Zahlen: Ring um das gemeinte Teil */
 .zaehl-ring { fill: none; stroke: #ffffff; stroke-width: 2.5; animation: auf .18s ease both; }
 
-/* Tuch über dem versteckten Turm (Stufe „Versteckt“) */
-.tuch-stoff { fill: #8f7fd6; stroke: #5b4aa8; stroke-width: 1.5; stroke-linejoin: round; }
-.tuch-falte { fill: none; stroke: #6f5fc0; stroke-width: 1.6; stroke-linecap: round; opacity: .7; }
-.tuch-frage-kreis { fill: #ffffff; stroke: #5b4aa8; stroke-width: 2; }
-.tuch-frage { font: 800 15px var(--display); fill: #5b4aa8; }
-.tuch { transition: transform .7s ease, opacity .7s ease; }
-.tuch.weg { transform: translateY(-30px); opacity: 0; }
+/* „Licht aus“ (Stufe „Versteckt“): gedimmte rechte Tischseite, blendet sanft ein und beim Lösen wieder aus */
+.licht-aus { animation: licht-aus .8s ease both; }
+.licht-aus.sofort { animation: none; }
+.licht-aus.an { animation: licht-an .7s ease both; }
+@keyframes licht-aus { from { opacity: 0; } }
+@keyframes licht-an { to { opacity: 0; } }
+.la-lampe { fill: #6d769f; stroke: #b4bbd9; stroke-width: 1.8; stroke-linejoin: round; }
+.la-fassung { fill: #b4bbd9; }
+.la-frage-kreis { fill: #ffffff; stroke: #b4bbd9; stroke-width: 2; }
+.la-frage { font: 800 16px var(--display); fill: #4c5580; }
 
 /* Farbfleck neben der Frage („Wie viele grüne Bausteine?“) */
 .farbfleck { display: inline-block; width: .9em; height: .9em; border-radius: 6px; vertical-align: -.08em; margin-left: .3em;
   border: 2px solid rgb(0 0 0 / .25); }
+
+/* Breite Burgen haben bis zu 5 Zahlen in der Rechnung: auf schmalen Bildschirmen kleinere Chips, damit sie in eine Zeile passen */
+@media (max-width: 520px) {
+  .rechnung { gap: 4px; }
+  .rechnung .chip { min-width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
+  .rechnung .plus { font-size: 1.1rem; }
+}

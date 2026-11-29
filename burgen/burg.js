@@ -129,27 +129,28 @@ export function zaehlRing(t) {
 }
 
 /**
- * Tuch über dem rechten Turm (Stufe „Versteckt“): weicher Stoff mit Falten, deutlich anders als ein Bauteil,
- * deckt den Turm und seinen Lichtschein ganz ab. In der Mitte ein „?“.
+ * „Licht aus“ (Stufe „Versteckt“): Ab der Spalte ab bis zum Tischrand ist der Leuchttisch gedimmt.
+ * Mittleres Blaugrau wie ein ausgeschalteter Leuchttisch (kein schwarzes Loch), weicher Rand in der Lücke
+ * vor der Spalte, ganz deckend. Darin eine ausgeschaltete Lampe und ein „?“. sofort: ohne Einblenden.
  */
-export function tuch(lage) {
-  const turm = lage.teile.filter(t => t.bereich === 2);
-  const x0 = Math.min(...turm.map(t => t.x)) - 6, x1 = Math.max(...turm.map(t => t.x + t.w)) + 9;
-  const y0 = Math.min(...turm.map(t => t.y)) - 12, y1 = lage.groundY + 8;
-  const w = x1 - x0, mx = (x0 + x1) / 2;
-  const g = svg('g', { class: 'tuch', 'aria-label': 'Ein Turm ist unter dem Tuch versteckt', role: 'img' });
-  // Stoff: oben rund (über der Turmspitze), unten leicht gewellt
-  g.append(svg('path', { class: 'tuch-stoff', d:
-    `M${x0} ${y1} L${x0 + 2} ${y0 + 14} Q${x0 + 3} ${y0} ${mx} ${y0} Q${x1 - 3} ${y0} ${x1 - 2} ${y0 + 14} L${x1} ${y1} ` +
-    `Q${x1 - w * 0.25} ${y1 - 5} ${mx} ${y1} Q${x0 + w * 0.25} ${y1 + 5} ${x0} ${y1} Z` }));
-  // Falten
-  for (const f of [0.3, 0.55, 0.78]) {
-    const fx = x0 + w * f;
-    g.append(svg('path', { class: 'tuch-falte', d: `M${fx} ${y0 + 16} Q${fx - 3} ${(y0 + y1) / 2} ${fx + 1} ${y1 - 4}` }));
-  }
-  const cy = (y0 + y1) / 2;
-  g.append(svg('circle', { class: 'tuch-frage-kreis', cx: mx, cy, r: 11 }));
-  const t = svg('text', { class: 'tuch-frage', x: mx, y: cy + 5.5, 'text-anchor': 'middle' }); t.textContent = '?';
+export function lichtAus(lage, ab, { sofort = false } = {}) {
+  const sp = lage.spalten[ab], x0 = sp.x - 6;                // Mitte der (breiteren) Lücke vor der ersten dunklen Spalte
+  const g = svg('g', { class: 'licht-aus' + (sofort ? ' sofort' : ''), role: 'img', 'aria-label': 'Hier ist das Licht aus' });
+  const defs = svg('defs');
+  const rand = svg('linearGradient', { id: 'la-rand', x1: '0', x2: '1', y1: '0', y2: '0' });
+  rand.append(svg('stop', { offset: '0', 'stop-color': '#59628c', 'stop-opacity': '0' }), svg('stop', { offset: '1', 'stop-color': '#59628c', 'stop-opacity': '1' }));
+  const glas = svg('radialGradient', { id: 'la-glas', cx: '0.15', cy: '0.5', r: '0.9' });
+  glas.append(svg('stop', { offset: '0', 'stop-color': '#636c96' }), svg('stop', { offset: '1', 'stop-color': '#4c5580' }));
+  defs.append(rand, glas);
+  g.append(defs);
+  g.append(svg('rect', { x: x0, y: -3000, width: 3, height: 6000, fill: 'url(#la-rand)' }));
+  g.append(svg('rect', { class: 'la-flaeche', x: x0 + 3, y: -3000, width: 3000, height: 6000, fill: 'url(#la-glas)' }));
+  // Ausgeschaltete Lampe und „?“, mittig über dem dunklen Teil der Burg
+  const mx = (x0 + 3 + lage.W - 12) / 2, my = lage.groundY - (lage.groundY - Math.min(...lage.teile.map(t => t.y))) / 2;
+  g.append(svg('path', { class: 'la-lampe', d: `M${mx - 11} ${my - 14} a13 13 0 1 1 22 0 c-3 4 -5 6 -5 11 h-12 c0 -5 -2 -7 -5 -11 Z` }));
+  g.append(svg('rect', { class: 'la-fassung', x: mx - 6, y: my - 1, width: 12, height: 6, rx: 2 }));
+  g.append(svg('circle', { class: 'la-frage-kreis', cx: mx, cy: my + 22, r: 12 }));
+  const t = svg('text', { class: 'la-frage', x: mx, y: my + 28, 'text-anchor': 'middle' }); t.textContent = '?';
   g.append(t);
   return g;
 }

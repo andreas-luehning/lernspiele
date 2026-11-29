@@ -3,7 +3,7 @@
 import { lesen, schreiben } from '../gemeinsam/speicher.js';
 import { platte } from '../leuchttisch/steine.js';
 import { STUFEN, neueBurg, anordnen, antworten, frageWaehlen, SPEICHER_STANDARD, zustandPruefen, geloestZaehlen } from './burg-logik.js';
-import { burgSvg, zaehlPlakette, zaehlRing, funkelStern, tuch } from './burg.js';
+import { burgSvg, zaehlPlakette, zaehlRing, funkelStern, lichtAus } from './burg.js';
 
 const $ = id => document.getElementById(id);
 const tisch = $('tisch');
@@ -15,8 +15,9 @@ const stufe = () => STUFEN[zustand.stufe];
 const stat = () => zustand.stat[stufe().id];
 
 let verlauf = [];                                // letzte Burgen, damit sich Muster nicht wiederholen
-let burg = null, lage = null, frage = null, bild = null, tuchBild = null;
-let nr = 0, geloest = false, zeigt = false, fehler = false, hilfe = false;
+let burg = null, lage = null, frage = null, bild = null, dunkelBild = null;
+let nr = 0, geloest = false, zeigt = false, fehler = false, hilfe = false, dunkel = false;
+const LICHT_AUS_NACH = 1200;                       // so lange sieht man erst die ganze Burg (Stufe „Versteckt“)
 
 /** „grüne“ → „grünen“ (nach „die“), „orange“ bleibt fast gleich */
 const mitArtikel = wort => wort === 'orange' ? 'orangen' : wort + 'n';
@@ -24,7 +25,7 @@ const mitArtikel = wort => wort === 'orange' ? 'orangen' : wort + 'n';
 /* ---------- Neue Burg ---------- */
 function neu() {
   if (zeigt) return;
-  nr++; geloest = false; fehler = false; hilfe = false;
+  nr++; geloest = false; fehler = false; hilfe = false; dunkel = false;
   burg = neueBurg(zustand.stufe, Math.random, verlauf); verlauf.push(burg); if (verlauf.length > 10) verlauf.shift();
   lage = anordnen(burg);
   frage = burg.versteckt ? { art: 'versteckt', antwort: burg.total } : frageWaehlen(burg);
@@ -32,6 +33,10 @@ function neu() {
   zeichnen();
   frageZeigen();
   zeigeHinweis(startText());
+  if (burg.versteckt) {                            // erst die ganze Burg, dann geht rechts das Licht aus
+    const meine = nr;
+    setTimeout(() => { if (meine !== nr || geloest) return; dunkel = true; dunkelBild = lichtAus(lage, burg.verstecktAb); bild.append(dunkelBild); frageZeigen(); if (!zeigt) zeigeHinweis(startText()); }, LICHT_AUS_NACH);
+  }
   $('optionen').replaceChildren(...antworten(frage.antwort).map(z => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'opt'; b.textContent = String(z); b.dataset.wert = String(z);
@@ -42,8 +47,8 @@ function neu() {
 function zeichnen() {
   tisch.querySelector('.burg-svg')?.remove();
   bild = burgSvg(lage);
-  tuchBild = null;
-  if (burg.versteckt && !geloest) { tuchBild = tuch(lage); bild.append(tuchBild); }
+  dunkelBild = null;
+  if (dunkel && !geloest) { dunkelBild = lichtAus(lage, burg.verstecktAb, { sofort: true }); bild.append(dunkelBild); }
   tisch.append(bild);
 }
 function frageZeigen() {
@@ -53,7 +58,7 @@ function frageZeigen() {
     alle: 'Wie viele Bausteine hat die Burg?',
     turm: 'Wie viele Bausteine hat ein Turm?',
     farbe: `Wie viele ${frage.wort} Bausteine?`,
-    versteckt: 'Ein Turm ist versteckt. Wie viele Bausteine hat die ganze Burg?',
+    versteckt: dunkel ? 'Hier ist das Licht aus. Wie viele Bausteine hat die ganze Burg?' : 'Schau dir die Burg gut an …',
   };
   f.textContent = texte[frage.art];
   if (frage.art === 'farbe') {                     // Farbfleck, weil die Kinder noch nicht sicher lesen
@@ -64,8 +69,9 @@ function frageZeigen() {
 function startText() {
   if (frage.art === 'turm') return 'Schau nur auf einen Turm. Das Dach zählt mit.';
   if (frage.art === 'farbe') return `Zähl nur die ${mitArtikel(frage.wort)} Bausteine.`;
-  if (frage.art === 'versteckt') return 'Zähl, was du siehst. Was steht wohl unter dem Tuch?';
+  if (frage.art === 'versteckt') return dunkel ? 'Im Dunkeln steht dasselbe wie links.' : 'Gleich geht auf einer Seite das Licht aus.';
   if (stufe().id === 'ungleich') return 'Die Türme sind verschieden. Zähl jeden Teil.';
+  if (burg.form !== 'TMT') return 'Gleiche Türme, gleiche Mauern. Zähl geschickt!';
   return 'Zähl alle Bausteine. Jedes Teil zählt als 1.';
 }
 
@@ -78,7 +84,7 @@ function pruefen(wert, knopf) {
     if (frage.art === 'turm') zeigeHinweis(`Stimmt! Ein Turm hat ${wert} Bausteine.`, 'good');
     else if (frage.art === 'farbe') zeigeHinweis(`Stimmt! Es sind ${wert} ${frage.wort} Bausteine.`, 'good');
     else zeigeRechnung(true, `Stimmt! Zusammen ${burg.total}.`, 'good');
-    if (tuchBild) { const t = tuchBild; t.classList.add('weg'); setTimeout(() => t.remove(), 750); tuchBild = null; }   // Tuch wegziehen
+    if (dunkelBild) { const d = dunkelBild; d.classList.remove('sofort'); d.classList.add('an'); setTimeout(() => d.remove(), 750); dunkelBild = null; }   // Licht wieder an
     tisch.classList.remove('jubel'); void tisch.offsetWidth; tisch.classList.add('jubel');
   } else {
     fehler = true; stat().fehlversuche++; speichern(); statistikZeigen();
@@ -87,14 +93,14 @@ function pruefen(wert, knopf) {
     const tipp = 'Tipp: „Zeig mir\'s“ hilft dir.';
     if (frage.art === 'turm') zeigeHinweis('Schau nur auf einen Turm. Zähl von unten nach oben. ' + tipp, 'bad');
     else if (frage.art === 'farbe') zeigeHinweis(`Zähl nur die ${mitArtikel(frage.wort)} Bausteine. Die roten Dächer zählen nicht. ` + tipp, 'bad');
-    else if (frage.art === 'versteckt') zeigeRechnung(false, 'Der versteckte Turm ist genauso wie der andere. ' + tipp, 'bad');
+    else if (frage.art === 'versteckt') zeigeRechnung(false, 'Im Dunkeln steht dasselbe wie links. ' + tipp, 'bad');
     else zeigeRechnung(false, 'Zerlege die Burg in Teile. ' + tipp, 'bad');
   }
 }
 
 /* ---------- „Zeig mir's“: den Weg zeigen, nie das Ergebnis ---------- */
 function zeigMirs() {
-  if (zeigt || geloest || !burg) return;
+  if (zeigt || geloest || !burg || (burg.versteckt && !dunkel)) return;   // „Versteckt“: erst wenn das Licht aus ist
   zeigt = true; hilfe = true; knoepfeSperren(true);
   zeichnen();                                         // frisches Bild, alte Zahlen weg
   const meine = nr, SCHRITT = 400, PAUSE = 420;
@@ -109,14 +115,16 @@ function zeigMirs() {
     return;
   }
   zeigeHinweis('Zähl mit: 1, 2, 3 …');
-  const bereiche = frage.art === 'versteckt' ? [0, 1] : [0, 1, 2];
+  const sichtbar = dunkel ? burg.verstecktAb : burg.spalten.length;       // im Dunkeln wird nicht gezählt
+  const bereiche = burg.spalten.map((_, i) => i).filter(i => i < sichtbar);
   for (const bereich of bereiche) {
     lage.teile.filter(t => t.bereich === bereich).forEach((t, i) => { spaeter(() => bild.append(zaehlPlakette(t, i + 1)), zeit); zeit += SCHRITT; });
     zeit += PAUSE;                                     // kurze Atempause zwischen den Teilen
   }
-  const text = frage.art === 'versteckt' ? 'Unter dem Tuch steht derselbe Turm wie links. Rechne zusammen!'
+  const text = dunkel ? 'Im Dunkeln steht dasselbe wie links. Rechne zusammen!'
     : stufe().id === 'ungleich' ? 'Die Türme sind verschieden. Rechne alle drei zusammen!'
-    : 'Zwei gleiche Türme und die Mitte. Rechne zusammen!';
+    : burg.form === 'TMT' ? 'Zwei gleiche Türme und die Mitte. Rechne zusammen!'
+    : 'Gleiche Türme, gleiche Mauern. Rechne geschickt zusammen!';
   spaeter(() => { zeigeRechnung(false, text, ''); zeigt = false; knoepfeSperren(false); }, zeit + 150);
 }
 function knoepfeSperren(an) {
@@ -136,13 +144,15 @@ function chip(text, farbe, klasse = '') {
   return c;
 }
 function zeichen(t) { const s = document.createElement('span'); s.className = 'plus'; s.textContent = t; return s; }
-/** Turm + Mitte + Turm = ?  (das Ergebnis erst nach der richtigen Antwort; versteckter Turm als ?) */
+/** Alle Spalten von links nach rechts = ?  (das Ergebnis erst nach der richtigen Antwort; im Dunkeln steht ?) */
 function zeigeRechnung(mitErgebnis, text, art) {
   zeigeHinweis(text, art);
-  const [a, m, b] = burg.parts, r = document.createElement('div'); r.className = 'rechnung';
-  const rechts = burg.versteckt && !mitErgebnis ? chip('?', null, 'frage-chip') : chip(String(b), burg.cT);
-  r.append(chip(String(a), burg.cT), zeichen('+'), chip(String(m), burg.cM), zeichen('+'), rechts, zeichen('='),
-    mitErgebnis ? chip(String(burg.total), null, 'ergebnis') : chip('?', null, 'frage-chip'));
+  const r = document.createElement('div'); r.className = 'rechnung';
+  burg.spalten.forEach((sp, i) => {
+    if (i) r.append(zeichen('+'));
+    r.append(dunkel && !mitErgebnis && i >= burg.verstecktAb ? chip('?', null, 'frage-chip') : chip(String(burg.parts[i]), sp.farbe));
+  });
+  r.append(zeichen('='), mitErgebnis ? chip(String(burg.total), null, 'ergebnis') : chip('?', null, 'frage-chip'));
   $('hinweis').append(r);
 }
 function statistikZeigen() {
@@ -154,14 +164,14 @@ function statistikZeigen() {
   $('statistik').setAttribute('aria-label', `Statistik für die Stufe ${stufe().name}`);
 }
 
-/* ---------- Funkeln: ab und zu, sehr subtil, nie bei „Zeig mir's“, nach der richtigen Antwort oder unter dem Tuch ---------- */
+/* ---------- Funkeln: ab und zu, sehr subtil, nie bei „Zeig mir's“, nach der richtigen Antwort oder im Dunkeln ---------- */
 const wenigBewegung = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function funkeln() {
   if (bild && !zeigt && !geloest && !document.hidden && !wenigBewegung?.matches) {
-    const sichtbar = lage.teile.filter(t => !(tuchBild && t.bereich === 2));
+    const sichtbar = lage.teile.filter(t => !(dunkelBild && t.bereich >= burg.verstecktAb));
     const t = sichtbar[Math.floor(Math.random() * sichtbar.length)];
     const stern = funkelStern(t);
-    if (tuchBild) bild.insertBefore(stern, tuchBild); else bild.append(stern);
+    if (dunkelBild) bild.insertBefore(stern, dunkelBild); else bild.append(stern);
     setTimeout(() => stern.remove(), 1400);
   }
   setTimeout(funkeln, 4000 + Math.random() * 4000);

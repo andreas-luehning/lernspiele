@@ -8,12 +8,15 @@ export const B = 27, G = 1.5, CELL = B + G;
 export const MERKEN = 5;                       // so viele letzte Muster kommen nicht wieder
 export const UEBERRAGEN = 2;                   // die Mitte ist höchstens so viele Reihen höher als der höchste Turm
 
-/** Stufen (Reihenfolge = Knöpfe oben). gleich: beide Türme gleich; fragen: ab und zu andere Fragen; versteckt: ein Turm unter einem Tuch. */
+/**
+ * Stufen (Reihenfolge = Knöpfe oben). formen: Aufbau von links nach rechts (T = Turm, W = Mauer, M = Mitte).
+ * gleich: links und rechts gleich (Spiegelbild); fragen: ab und zu andere Fragen; versteckt: rechte Hälfte im Dunkeln.
+ */
 export const STUFEN = [
-  { id: 'klein',     name: 'Klein',     min: 6,  max: 10, turm: [2, 3], mitte: [1, 4], gleich: true,  fragen: true },
-  { id: 'gross',     name: 'Groß',      min: 10, max: 20, turm: [3, 6], mitte: [2, 8], gleich: true,  fragen: true },
-  { id: 'ungleich',  name: 'Ungleich',  min: 8,  max: 15, turm: [2, 5], mitte: [1, 6], gleich: false },
-  { id: 'versteckt', name: 'Versteckt', min: 8,  max: 16, turm: [2, 5], mitte: [1, 6], gleich: true,  versteckt: true },
+  { id: 'klein',     name: 'Klein',     min: 6,  max: 10, formen: ['TMT'],          turm: [2, 3], mauer: [0, 0], mitte: [1, 4], gleich: true,  fragen: true },
+  { id: 'gross',     name: 'Groß',      min: 10, max: 20, formen: ['TWWT', 'TWMWT'], turm: [2, 5], mauer: [1, 3], mitte: [1, 5], gleich: true,  fragen: true },
+  { id: 'ungleich',  name: 'Ungleich',  min: 8,  max: 15, formen: ['TMT'],          turm: [2, 5], mauer: [0, 0], mitte: [1, 6], gleich: false },
+  { id: 'versteckt', name: 'Versteckt', min: 8,  max: 18, formen: ['TWWT', 'TWMWT'], turm: [2, 4], mauer: [1, 3], mitte: [1, 4], gleich: true,  versteckt: true },
 ];
 /** Farben für die Frage „Wie viele … Bausteine?“ (Rosa nicht: zu nah am Rot der Dächer). */
 export const FARBWORT = { '#22C973': 'grüne', '#2E9BFF': 'blaue', '#FFC400': 'gelbe', '#FF6B1A': 'orange', '#00C8C8': 'türkise' };
@@ -22,6 +25,7 @@ const rand = (a, b, r) => Math.floor(r() * (b - a + 1)) + a;
 const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const istDach = t => ['dach', 'keil', 'keilV', 'dachW', 'keilW', 'kugel'].includes(t);
 export const reihen = liste => liste.reduce((s, p) => s + p.rows, 0);
+const HOCH = ['zylinder', 'quaderV', 'platteV'];
 
 /** Turm aus k Teilen: unten beliebige Körper (höchstens zwei hohe), oben Dach, Keil oder Kugel. */
 function turm(k, r) {
@@ -37,6 +41,15 @@ function turm(k, r) {
   else if (d < 0.55) list.push({ t: 'keil', rows: 1, flip: r() < 0.5 });
   else if (d < 0.75) list.push({ t: 'keilV', rows: 2, flip: r() < 0.5 });
   else list.push({ t: 'kugel', rows: 1 });
+  return list;
+}
+/** Mauer aus k Teilen, 1 Teil breit, ohne Dach, höchstens maxRows hoch (niedriger als der Turm). */
+function mauer(k, r, maxRows) {
+  const list = [];
+  for (let i = 0; i < k; i++) {
+    const platz = maxRows - reihen(list) - (k - i - 1);       // was noch passt, wenn der Rest Würfel sind
+    list.push(platz >= 2 && r() < 0.35 ? { t: HOCH[Math.floor(r() * HOCH.length)], rows: 2 } : { t: 'wuerfel', rows: 1 });
+  }
   return list;
 }
 /**
@@ -56,18 +69,25 @@ function mitte(k, r, maxRows = 99) {
     list.push(teil.rows > platz ? { t: 'platteH', rows: 0.5 } : teil);
   }
   if (dach) list.push(r() < 0.7 ? { t: 'dachW', rows: 1 } : { t: 'keilW', rows: 1, flip: r() < 0.5 });
-  const style = tor ? 'tor' : list.some(p => p.t === 'bogen') ? 'fenster' : 'mauer';
-  return { style, list };
+  return list;
 }
 export const muster = c => c.parts.join('-');
-/** Alle möglichen Muster (Turm links, Mitte, Turm rechts) einer Stufe. */
+
+/** Alle möglichen Muster (Teile je Spalte von links nach rechts) einer Stufe. */
 export function alleMuster(stufe) {
   const st = STUFEN[stufe] || STUFEN[0], liste = [];
-  for (let tl = st.turm[0]; tl <= st.turm[1]; tl++) for (let tr = st.turm[0]; tr <= st.turm[1]; tr++) {
-    if (st.gleich ? tl !== tr : tl === tr) continue;
-    for (let m = st.mitte[0]; m <= st.mitte[1]; m++) {
-      const total = tl + m + tr;
-      if (total >= st.min && total <= st.max && m <= Math.max(tl, tr) + 3) liste.push({ tl, m, tr, total });   // sonst wird die Mitte zu hoch
+  const dazu = (form, parts) => { const total = parts.reduce((a, b) => a + b, 0); if (total >= st.min && total <= st.max) liste.push({ form, parts, total }); };
+  for (const form of st.formen) for (let t = st.turm[0]; t <= st.turm[1]; t++) {
+    if (form === 'TMT') {
+      for (let tr = st.turm[0]; tr <= st.turm[1]; tr++) {
+        if (st.gleich ? tr !== t : tr === t) continue;
+        for (let m = st.mitte[0]; m <= Math.min(st.mitte[1], Math.max(t, tr) + 3); m++) dazu(form, [t, m, tr]);   // sonst wird die Mitte zu hoch
+      }
+      continue;
+    }
+    for (let w = st.mauer[0]; w <= Math.min(st.mauer[1], t - 1); w++) {                                     // Mauer niedriger als der Turm
+      if (form === 'TWWT') dazu(form, [t, w, w, t]);
+      else for (let m = st.mitte[0]; m <= Math.min(st.mitte[1], t + 3); m++) dazu(form, [t, w, m, w, t]);
     }
   }
   return liste;
@@ -76,24 +96,34 @@ export const merkLaenge = stufe => Math.min(MERKEN, Math.floor(alleMuster(stufe)
 
 /**
  * Neue Burg für eine Stufe: jede Anzahl der Stufe gleich wahrscheinlich.
- * verlauf: die bisherigen Burgen (neueste zuletzt). Kein Muster aus den letzten 5, nie zweimal dieselbe Anzahl hintereinander.
+ * verlauf: die bisherigen Burgen (neueste zuletzt). Kein Muster aus den letzten Burgen, nie zweimal dieselbe Anzahl hintereinander.
+ * spalten: von links nach rechts { typ: 'turm' | 'mauer' | 'mitte', liste, farbe }.
  */
 export function neueBurg(stufe = 0, r = Math.random, verlauf = []) {
   const st = STUFEN[stufe] || STUFEN[0];
   // Merken: höchstens 5, bei wenigen Mustern (Stufe „Klein“ hat 7) die Hälfte, damit immer etwas übrig bleibt
   const letzte = verlauf.at(-1)?.total, alt = new Set(verlauf.slice(-merkLaenge(stufe)).map(muster));
-  const suche = mitVerlauf => alleMuster(stufe).filter(x => !mitVerlauf || (x.total !== letzte && !alt.has(`${x.tl}-${x.m}-${x.tr}`)));
+  const suche = mitVerlauf => alleMuster(stufe).filter(x => !mitVerlauf || (x.total !== letzte && !alt.has(x.parts.join('-'))));
   let moeglich = suche(true);
   if (!moeglich.length) moeglich = suche(false);
   const anzahlen = [...new Set(moeglich.map(x => x.total))];
   const ziel = anzahlen[Math.floor(r() * anzahlen.length)];
   const passend = moeglich.filter(x => x.total === ziel);
-  const { tl, m, tr, total } = passend[Math.floor(r() * passend.length)];
-  const turmL = turm(tl, r), turmR = st.gleich ? turmL : turm(tr, r);
-  const mid = mitte(m, r, Math.max(reihen(turmL), reihen(turmR)) + UEBERRAGEN);
-  const [cT, cM] = shuffle(PAL, r).slice(0, 2);
+  const { form, parts, total } = passend[Math.floor(r() * passend.length)];
+  const [cT, cW, cM] = shuffle(PAL, r).slice(0, 3);
+  const turmL = turm(parts[0], r), turmR = st.gleich ? turmL : turm(parts.at(-1), r);
+  const hoechster = Math.max(reihen(turmL), reihen(turmR));
+  const spalten = [];
+  if (form === 'TMT') spalten.push({ typ: 'turm', liste: turmL, farbe: cT }, { typ: 'mitte', liste: mitte(parts[1], r, hoechster + UEBERRAGEN), farbe: cM }, { typ: 'turm', liste: turmR, farbe: cT });
+  else {
+    const w = mauer(parts[1], r, reihen(turmL) - 1);
+    spalten.push({ typ: 'turm', liste: turmL, farbe: cT }, { typ: 'mauer', liste: w, farbe: cW });
+    if (form === 'TWMWT') spalten.push({ typ: 'mitte', liste: mitte(parts[2], r, hoechster + UEBERRAGEN), farbe: cM });
+    spalten.push({ typ: 'mauer', liste: w, farbe: cW }, { typ: 'turm', liste: turmR, farbe: cT });
+  }
   const mirror = r() < 0.6;                                 // Keile rechts gespiegelt = Spiegelsymmetrie
-  return { stufe: st.id, turmL, turmR, mid, cT, cM, total, mirror, parts: [tl, m, tr], versteckt: !!st.versteckt };
+  return { stufe: st.id, form, spalten, cT, cW: form === 'TMT' ? null : cW, cM: form === 'TWWT' ? null : cM, total, mirror, parts,
+    versteckt: !!st.versteckt, verstecktAb: st.versteckt ? spalten.length - 2 : -1 };
 }
 
 /**
@@ -104,7 +134,7 @@ export function frageWaehlen(c, r = Math.random) {
   const st = STUFEN.find(s => s.id === c.stufe) || STUFEN[0];
   if (st.fragen && r() < 0.25) {
     if (r() < 0.5) return { art: 'turm', antwort: c.parts[0] };
-    const farben = [c.cT, c.cM].filter(f => FARBWORT[f]);
+    const farben = [c.cT, c.cW, c.cM].filter(f => f && FARBWORT[f]);
     if (farben.length) {
       const farbe = farben[Math.floor(r() * farben.length)];
       return { art: 'farbe', farbe, wort: FARBWORT[farbe], antwort: farbeZaehlen(c, farbe) };
@@ -118,28 +148,28 @@ export function farbeZaehlen(c, farbe) {
 }
 
 /**
- * Anordnung wie renderCastle im Prototyp: jedes Teil mit Lage (x, y, w, h), Farbe und Bereich
- * (0 = linker Turm, 1 = Mitte, 2 = rechter Turm), in Zählreihenfolge (links unten nach oben, Mitte, rechts).
+ * Anordnung wie renderCastle im Prototyp, für beliebig viele Spalten: jedes Teil mit Lage (x, y, w, h), Farbe und
+ * Bereich (Spalte von links, 0 …), in Zählreihenfolge (Spalte für Spalte, jeweils von unten nach oben).
  */
 export function anordnen(c) {
-  const rows = Math.max(reihen(c.turmL), reihen(c.turmR), reihen(c.mid.list));
-  const gap = 6, midW = 2 * CELL - G;
-  const W = 12 + B + gap + midW + gap + B + 12;
+  const rows = Math.max(...c.spalten.map(s => reihen(s.liste)));
+  const gap = 6, midW = 2 * CELL - G, n = c.spalten.length;
   const H = Math.ceil(rows * CELL) + 36, groundY = H - 6;   // +36: Kopffreiheit für Zählplaketten
-  const teile = [];
-  const stapel = (liste, x, w, farbe, bereich, spiegeln) => {
+  const teile = [], spalten = [];
+  let x = 12;
+  c.spalten.forEach((sp, i) => {
+    const w = sp.typ === 'mitte' ? midW : B, spiegeln = c.mirror && i > (n - 1) / 2;   // rechte Hälfte: Keile gespiegelt
     let rr = 0;
-    for (const p of liste) {
+    for (const p of sp.liste) {
       const y = groundY - (rr + p.rows) * CELL + G, h = p.rows * CELL - G;
       const flip = spiegeln && (p.t === 'keil' || p.t === 'keilV') ? !p.flip : p.flip;
-      teile.push({ t: p.t, x, y, w, h, flip: !!flip, farbe: istDach(p.t) ? ROOF : farbe, bereich });
+      teile.push({ t: p.t, x, y, w, h, flip: !!flip, farbe: istDach(p.t) ? ROOF : sp.farbe, bereich: i });
       rr += p.rows;
     }
-  };
-  stapel(c.turmL, 12, B, c.cT, 0, false);
-  stapel(c.mid.list, 12 + B + gap, midW, c.cM, 1, false);
-  stapel(c.turmR, 12 + B + gap + midW + gap, B, c.cT, 2, c.mirror);   // rechter Turm: Keile gespiegelt
-  return { W, H, groundY, teile };
+    spalten.push({ x, w, typ: sp.typ });
+    x += w + (c.versteckt && i === c.verstecktAb - 1 ? 2 * gap : gap);   // „Versteckt“: breitere Lücke vor der dunklen Hälfte
+  });
+  return { W: x - gap + 12, H, groundY, teile, spalten };
 }
 
 /** Vier Antworten wie makeOptions im Prototyp: die richtige und nahe Nachbarn, alle mindestens 1. */

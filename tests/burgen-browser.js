@@ -1,4 +1,4 @@
-// Prüft die Burgen (Probe-Version): Kachel nur im Probe-Modus, vier Stufen, andere Fragen, Tuch, „Zeig mir's“,
+// Prüft die Burgen (Probe-Version): Kachel nur im Probe-Modus, vier Stufen, breite Burgen, andere Fragen, „Licht aus“, „Zeig mir's“,
 // Statistik je Stufe, Speicher, Layout. Aufruf: python3 -m http.server 8123 (im Projektordner), dann: node tests/burgen-browser.js
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:8123/';
@@ -26,10 +26,10 @@ const SHOTS = process.env.SHOTS || '/tmp';
     // Was gerade gefragt ist und die richtige Antwort (aus dem Bild gezählt)
     const lage = () => p.evaluate(() => {
       const f = document.querySelector('#frage'), teile = [...document.querySelectorAll('#tisch .burg-svg > .teil')];
-      const zahl = b => teile.filter(t => t.dataset.bereich === b).length;
+      const spalten = [...new Set(teile.map(t => +t.dataset.bereich))].sort((a, b) => a - b).map(b => teile.filter(t => +t.dataset.bereich === b).length);
       const art = f.dataset.art;
-      const antwort = art === 'turm' ? zahl('0') : art === 'farbe' ? teile.filter(t => t.dataset.farbe === f.dataset.farbe).length : teile.length;
-      return { art, antwort, n: teile.length, l: zahl('0'), m: zahl('1'), r: zahl('2'), tuch: !!document.querySelector('.burg-svg .tuch'),
+      const antwort = art === 'turm' ? spalten[0] : art === 'farbe' ? teile.filter(t => t.dataset.farbe === f.dataset.farbe).length : teile.length;
+      return { art, antwort, n: teile.length, spalten, l: spalten[0], r: spalten.at(-1), dunkel: !!document.querySelector('.burg-svg .licht-aus'),
         fleck: !!f.querySelector('.farbfleck'), text: f.textContent };
     });
     const stat = () => p.evaluate(() => ['s-geloest', 's-gleich', 's-hilfe', 's-fehler'].map(id => +document.getElementById(id).textContent));
@@ -37,7 +37,7 @@ const SHOTS = process.env.SHOTS || '/tmp';
 
     // Stufe 1 Klein (Standard)
     let L = await lage();
-    chk(await p.getAttribute('#stufen [data-stufe="0"]', 'aria-pressed') === 'true' && L.n >= 6 && L.n <= 10 && L.l === L.r, `${name}: Klein ist Standard, 6–10 Teile, Türme gleich (${L.l}+${L.m}+${L.r})`);
+    chk(await p.getAttribute('#stufen [data-stufe="0"]', 'aria-pressed') === 'true' && L.n >= 6 && L.n <= 10 && L.spalten.length === 3 && L.l === L.r, `${name}: Klein ist Standard, 6–10 Teile, Turm · Mitte · Turm, Türme gleich (${L.spalten.join('+')})`);
     const info = await p.evaluate(() => ({
       schein: document.querySelectorAll('.lichtschein .teil').length, scheinDa: document.querySelectorAll('.lichtschein > g').length,
       platte: !!document.querySelector('#tisch .platte + .burg-svg'),
@@ -83,26 +83,34 @@ const SHOTS = process.env.SHOTS || '/tmp';
 
     // Stufe 2 Groß
     await stufe(1); L = await lage();
-    chk(L.n >= 10 && L.n <= 20 && L.l === L.r && !L.tuch && JSON.stringify(await stat()) === '[0,0,0,0]', `${name}: Groß 10–20 Teile, Türme gleich, eigene Statistik (${L.l}+${L.m}+${L.r})`);
+    chk(L.n >= 10 && L.n <= 20 && [4, 5].includes(L.spalten.length) && JSON.stringify(L.spalten) === JSON.stringify([...L.spalten].reverse()) && !L.dunkel && JSON.stringify(await stat()) === '[0,0,0,0]', `${name}: Groß breit (4 oder 5 Spalten), 10–20 Teile, Spiegelbild, eigene Statistik (${L.spalten.join('+')})`);
+    await p.screenshot({ path: `${SHOTS}/burgen-gross-${name}.png` });
     // Stufe 3 Ungleich
     await stufe(2); L = await lage();
-    chk(L.n >= 8 && L.n <= 15 && L.l !== L.r && L.art === 'alle', `${name}: Ungleich 8–15 Teile, Türme verschieden (${L.l}+${L.m}+${L.r})`);
+    chk(L.n >= 8 && L.n <= 15 && L.spalten.length === 3 && L.l !== L.r && L.art === 'alle', `${name}: Ungleich 8–15 Teile, Türme verschieden (${L.spalten.join('+')})`);
     await p.click(`.opt[data-wert="${L.antwort}"]`); await p.waitForTimeout(150);
     chk(JSON.stringify(await stat()) === '[1,1,0,0]', `${name}: Ungleich gleich richtig gezählt`);
-    // Stufe 4 Versteckt: Tuch, Zeig mir's ohne den versteckten Turm, richtig → Tuch weg
+    // Stufe 4 Versteckt: erst die ganze Burg, dann rechts Licht aus; Zeig mir's zählt nur, was man sieht; richtig → Licht an
     await stufe(3); L = await lage();
-    chk(L.tuch && L.l === L.r && L.art === 'versteckt' && /versteckt/.test(L.text), `${name}: Versteckt: ein Turm unter dem Tuch (${L.l}+${L.m}+?)`);
-    const tuchDeckt = await p.evaluate(() => {
-      const t = document.querySelector('.tuch').getBBox();
-      return [...document.querySelectorAll('.burg-svg > .teil[data-bereich="2"]')].every(e => { const b = e.getBBox(); return b.x >= t.x && b.x + b.width <= t.x + t.width && b.y >= t.y && b.y + b.height <= t.y + t.height; });
+    chk(!L.dunkel && [4, 5].includes(L.spalten.length) && L.art === 'versteckt' && /Schau/.test(L.text), `${name}: Versteckt: erst ist die ganze Burg zu sehen (${L.spalten.join('+')})`);
+    await p.waitForTimeout(1500); L = await lage();
+    chk(L.dunkel && /Licht aus/.test(L.text) && JSON.stringify(L.spalten) === JSON.stringify([...L.spalten].reverse()), `${name}: Versteckt: dann ist rechts das Licht aus`);
+    const deckt = await p.evaluate(() => {
+      const f = document.querySelector('.licht-aus .la-flaeche').getBBox(), teile = [...document.querySelectorAll('.burg-svg > .teil')];
+      const n = new Set(teile.map(t => t.dataset.bereich)).size, ab = n - 2;
+      const box = t => t.getBBox();
+      const versteckt = teile.filter(t => +t.dataset.bereich >= ab), sichtbar = teile.filter(t => +t.dataset.bereich < ab);
+      return { versteckt: versteckt.every(t => box(t).x >= f.x - 0.01), sichtbar: sichtbar.every(t => box(t).x + box(t).width <= f.x - 2),
+        farbe: getComputedStyle(document.querySelector('.licht-aus .la-flaeche')).fill };
     });
-    chk(tuchDeckt, `${name}: das Tuch deckt den Turm ganz ab`);
+    chk(deckt.versteckt && deckt.sichtbar, `${name}: das Dunkel deckt genau die rechte Hälfte (Mauer und Turm), links bleibt alles sichtbar`);
     await p.screenshot({ path: `${SHOTS}/burgen-versteckt-${name}.png` });
-    await p.click('#b-hilfe'); await p.waitForTimeout(250 + L.n * 400 + 1800);
+    const sichtbar = L.spalten.slice(0, -2).reduce((a, b) => a + b, 0);
+    await p.click('#b-hilfe'); await p.waitForTimeout(250 + sichtbar * 400 + 6 * 420 + 1000);
     const h2 = await p.evaluate(() => ({ zahlen: document.querySelectorAll('.zaehl').length, text: document.querySelector('#hinweis').textContent }));
-    chk(h2.zahlen === L.l + L.m && /Tuch/.test(h2.text) && (h2.text.match(/\?/g) || []).length >= 2, `${name}: Zeig mir's zählt nur, was man sieht; versteckter Turm bleibt ?`);
+    chk(h2.zahlen === sichtbar && /Dunkeln/.test(h2.text) && (h2.text.match(/\?/g) || []).length >= 3, `${name}: Zeig mir's zählt nur die ${sichtbar} sichtbaren Teile, im Dunkeln steht ?`);
     await p.click(`.opt[data-wert="${L.antwort}"]`); await p.waitForTimeout(900);
-    chk(!(await p.$('.burg-svg .tuch')) && /Stimmt/.test(await p.textContent('#hinweis')), `${name}: richtig: das Tuch wird weggezogen`);
+    chk(!(await p.$('.burg-svg .licht-aus')) && /Stimmt/.test(await p.textContent('#hinweis')), `${name}: richtig: das Licht geht wieder an`);
     await p.screenshot({ path: `${SHOTS}/burgen-versteckt-geloest-${name}.png` });
 
     // Speicher: Stufe und Statistik je Stufe, nur im Probe-Speicher, bleibt nach Neuladen, wird bereinigt
