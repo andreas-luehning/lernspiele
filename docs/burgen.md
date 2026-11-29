@@ -26,6 +26,15 @@ Stand: 29.11.2026. **Probe-Version** mit vier Stufen, breiten Burgen und „Lich
 | „Zeig mir's“ | Ganze Burg: zählt die Teile einzeln durch, Teil für Teil von links nach rechts, dann die Rechnung mit **?**. Ein Turm oder eine Farbe: die gemeinten Teile werden nacheinander umkreist, **ohne Zahlen**, das Kind zählt mit. Das Ergebnis wird nie verraten. |
 | Kein Zeitdruck | Keine Uhr, kein Blitzblick (Übergabe, Entscheidung 7). |
 
+## Einstellungen für Erwachsene (29.11.)
+
+Im „?“-Feld, dieselben wie am Leuchttisch und mit demselben Code (`gemeinsam/erwachsene.js`, `gemeinsam/eingabe.js`), gespeichert im Burgen-Speicher:
+
+- **Antwort: Tippen oder Schreiben.** Schreiben nutzt dasselbe Schreibfeld und dieselbe Zahlenerkennung wie am Leuchttisch (läuft auf dem Gerät, nichts wird gespeichert oder übertragen). Eine erkannte Zahl wird sofort geprüft. Die deutsche Schreibschrift (1, 7, 9) kommt erst mit dem Schalter „Deutsche Schreibschrift“ (Backlog), nicht jetzt.
+- **Leiste im Querformat: Links / Rechts** (Standard rechts).
+- **Licht unter dem Tisch: Ruhig / Bewegt** (Standard ruhig), siehe unten bei „Licht aus“.
+- **Infofeld:** schließt mit ×, mit dem „?“ oder durch Tippen daneben.
+
 ## Stufen (28.11.)
 
 Wählbar oben in der Kopfzeile wie beim Leuchttisch; die Wahl wird gespeichert.
@@ -68,7 +77,7 @@ Rückmeldung 28.11.: Das hochkant über den Turm gestülpte Tuch wirkte unpassen
 - Frage: „Hier ist das Licht aus. Wie viele Bausteine hat die ganze Burg?“ Hinweis: „Im Dunkeln steht dasselbe wie links.“
 - Richtig: Das Licht geht wieder an.
 
-**Hinweis (29.11.):** Am Edelstein-Leuchttisch gibt es die Einstellung **„Licht unter dem Tisch: Ruhig / Bewegt“** (wandernde Lichtflecken, siehe `docs/leuchttisch.md`). Die Burgen haben das noch nicht. Beim Einbau von „Licht aus“ mitdenken: Ist das bewegte Licht an, muss es auf der dunklen Seite aus sein; und die Burgen sollten dieselbe Einstellung bekommen.
+**Bewegtes Licht (29.11., umgesetzt):** Die Burgen haben dieselbe Einstellung **„Licht unter dem Tisch: Ruhig / Bewegt“** wie der Leuchttisch (siehe `docs/leuchttisch.md`). Auf der dunklen Seite („Licht aus“) ist kein bewegtes Licht zu sehen: die gedimmte Fläche ist ganz deckend und liegt über den wandernden Lichtflecken. Beim Lösen („Licht wieder an“) ist das Licht wieder überall.
 
 ## Ideen für später
 
@@ -79,5 +88,5 @@ Rückmeldung 28.11.: Das hochkant über den Turm gestülpte Tuch wirkte unpassen
 
 1. **Schwierigkeit:** Passen die vier Stufen und ihre Reihenfolge?
 2. **Belohnung:** Eine eigene Sammlung, z. B. eine **Schatzburg**, die mit jeder Burg ein Stück wächst (Turm, Fahne, Tor), oder eigene Wappen/Fahnen?
-3. **Antwort:** Nur tippen wie im Prototyp, oder auch schreiben wie bei den Steinen?
+3. ~~Antwort: tippen oder schreiben~~ — beides, die Erwachsenen stellen es ein (29.11.).
 4. **Weiter:** Nach der richtigen Antwort selbst „Neue Burg“ tippen (wie im Prototyp) oder automatisch weiter (wie bei den Steinen)?

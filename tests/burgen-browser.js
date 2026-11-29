@@ -1,6 +1,7 @@
 // Prüft die Burgen (Probe-Version): Kachel nur im Probe-Modus, vier Stufen, breite Burgen, andere Fragen, „Licht aus“, „Zeig mir's“,
 // Statistik je Stufe, Speicher, Layout. Aufruf: python3 -m http.server 8123 (im Projektordner), dann: node tests/burgen-browser.js
 const { chromium } = require('playwright');
+const { schreibe } = require('./hilfen.js');
 const BASE = process.env.BASE || 'http://localhost:8123/';
 const SHOTS = process.env.SHOTS || '/tmp';
 
@@ -121,6 +122,44 @@ const SHOTS = process.env.SHOTS || '/tmp';
     await p.evaluate(() => localStorage.setItem('lernspiele:probe:burgen', JSON.stringify({ version: 1, stufe: '<img src=x onerror=alert(1)>', stat: { klein: { geloest: '<b>x</b>', fehlversuche: -3 } } })));
     await p.reload(); await p.waitForTimeout(300);
     chk(await p.getAttribute('#stufen [data-stufe="0"]', 'aria-pressed') === 'true' && JSON.stringify(await stat()) === '[0,0,0,0]' && !(await p.$('#statistik b, img')), `${name}: manipulierter Speicher wird bereinigt`);
+
+    // Einstellungen wie am Leuchttisch: Infofeld, Leiste, Licht, Antwort schreiben
+    await p.click('#b-info');
+    chk(await p.isVisible('#grown') && await p.isVisible('.grown-zu'), `${name}: Infofeld geht auf, mit ×-Knopf`);
+    await p.click('.grown-zu'); chk(await p.isHidden('#grown') && await p.getAttribute('#b-info', 'aria-expanded') === 'false', `${name}: × schließt das Infofeld`);
+    await p.click('#b-info'); await p.mouse.click(4, viewport.height - 4); chk(await p.isHidden('#grown'), `${name}: Tippen daneben schließt das Infofeld`);
+    await p.click('#b-info'); await p.click('#b-info'); chk(await p.isHidden('#grown'), `${name}: das „?“ schließt weiterhin`);
+    await p.click('#b-info');
+    await p.click('[data-seite=links]');
+    chk(!(await p.evaluate(() => document.getElementById('app').classList.contains('leiste-rechts'))), `${name}: Leiste links`);
+    if (name === 'quer') {
+      const x = await p.evaluate(() => ({ tisch: document.getElementById('tisch').getBoundingClientRect().x, antwort: document.getElementById('optionen').getBoundingClientRect().x }));
+      chk(x.antwort < x.tisch, `${name}: Querformat, Leiste links: Antworten links vom Tisch`);
+    }
+    await p.click('[data-seite=rechts]'); chk(await p.evaluate(() => document.getElementById('app').classList.contains('leiste-rechts')), `${name}: Leiste wieder rechts`);
+    await p.click('[data-licht=bewegt]');
+    chk(await p.evaluate(() => document.getElementById('tisch').classList.contains('bewegt') && getComputedStyle(document.querySelector('#tisch .lichtspiel')).display === 'block'), `${name}: bewegtes Licht an`);
+    await p.click('#b-info'); await stufe(3); await p.waitForTimeout(1600);
+    const dunkelLicht = await p.evaluate(() => {   // Auf der dunklen Seite liegt über dem Lichtspiel die deckende Fläche
+      const f = document.querySelector('.licht-aus .la-flaeche'); if (!f) return null;
+      const r = f.getBoundingClientRect(), t = document.getElementById('tisch').getBoundingClientRect(), el = document.elementFromPoint((Math.max(r.x, t.x) + t.right) / 2, t.y + t.height / 2);
+      return { dunkel: !!el?.closest('.licht-aus'), deckend: getComputedStyle(f).opacity === '1' && f.getAttribute('fill').startsWith('url(') };
+    });
+    chk(dunkelLicht?.dunkel && dunkelLicht.deckend, `${name}: bewegtes Licht, aber auf der dunklen Seite liegt die deckende Fläche darüber`);
+    await p.screenshot({ path: `${SHOTS}/burgen-bewegt-${name}.png` });
+    await p.click('#b-info'); await p.click('[data-licht=ruhig]'); await p.click('.grown-zu');
+    await stufe(0); await p.click('#b-info'); await p.click('[data-eingabe=schreiben]'); await p.click('.grown-zu'); await p.waitForTimeout(1500);
+    chk(await p.isVisible('#schreiben') && await p.isHidden('#optionen'), `${name}: Antwort schreiben: Schreibfeld statt Zahlenknöpfe`);
+    L = await lage();
+    await schreibe(p, '#schreiben canvas', L.antwort); await p.waitForTimeout(2200);
+    chk(/Stimmt|Tipp:/.test(await p.textContent('#hinweis')), `${name}: geschriebene Zahl ${L.antwort} wird erkannt und geprüft (richtig oder mit Tipp)`);
+    const gespeichert = await p.evaluate(() => JSON.parse(localStorage.getItem('lernspiele:probe:burgen')));
+    chk(gespeichert.eingabe === 'schreiben' && gespeichert.licht === 'ruhig' && gespeichert.seite === 'rechts', `${name}: Antwort, Licht und Leiste im Speicher`);
+    await p.click('#b-neu'); await p.waitForTimeout(300);
+    chk(await p.evaluate(() => !document.querySelector('#schreiben .field').classList.contains('ok')), `${name}: neue Burg: Feld ist frei`);
+    await p.evaluate(() => localStorage.setItem('lernspiele:probe:burgen', JSON.stringify({ version: 1, stufe: 0, eingabe: '<b>', licht: 5, seite: 'oben', stat: {} })));
+    await p.reload(); await p.waitForTimeout(400);
+    chk(await p.isVisible('#optionen') && await p.getAttribute('#licht [data-licht=ruhig]', 'aria-pressed') === 'true' && await p.getAttribute('#seite [data-seite=rechts]', 'aria-pressed') === 'true', `${name}: ungültige Einstellungen werden bereinigt`);
 
     chk(!probleme.length, `${name}: keine Fehler/CSP-Verstöße ${probleme.join(' | ')}`);
     chk(!fremd.length, `${name}: keine Anfragen an fremde Server ${fremd.join(' ')}`);

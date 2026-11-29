@@ -1,9 +1,10 @@
 // Leuchttisch: Steine zeigen, Antwort tippen oder schreiben, „Zeig mir's“, Amulett füllen (fertige kommen in die Schatzkammer).
-import { ladeModell } from '../gemeinsam/ziffern.js';
-import { Schreibfeld, alleNeuZeichnen } from '../gemeinsam/schreibfeld.js';
+import { alleNeuZeichnen } from '../gemeinsam/schreibfeld.js';
+import { infoFeld, seiteUndLicht } from '../gemeinsam/erwachsene.js';
+import { eingabeEinrichten } from '../gemeinsam/eingabe.js';
 import { lesen, schreiben } from '../gemeinsam/speicher.js';
 import { Runde, uhrText, PROBE } from '../gemeinsam/runde.js';
-import { STANDARD, STUFEN, FASSUNGEN, materialDerStufe, steinGroesse, neueAufgabe, verteilen, antworten, tipp, zustandPruefen, steinEinsetzen, rundeBeendenLT } from './aufgaben.js';
+import { STANDARD, STUFEN, FASSUNGEN_WAHL, amulettZiel, materialDerStufe, steinGroesse, neueAufgabe, verteilen, antworten, tipp, zustandPruefen, steinEinsetzen, rundeBeendenLT } from './aufgaben.js';
 import { svg, stein, lichtfleck, platte, defsEinbauen, amulett, STEIN_ART } from './steine.js';
 
 const $ = id => document.getElementById(id);
@@ -47,7 +48,7 @@ function neueSteine() {
   if (rundenNachricht) { zeigeHinweis(rundenNachricht, 'good'); rundenNachricht = ''; }
   else zeigeHinweis(startText());
   optionenZeigen();
-  feld?.freigeben(); feld?.el.classList.remove('ok', 'no');
+  eingabe.neueAufgabe();
 }
 
 /* ---------- Antworten: Tippen ---------- */
@@ -61,32 +62,15 @@ function optionenZeigen() {
   }));
 }
 
-/* ---------- Antworten: Schreiben ---------- */
-let feld = null, modellLaedt = null;
-function schreibfeldBereit() {
-  if (feld) return;
-  feld = new Schreibfeld($('schreiben'), {
-    id: 'antwort', kind: 'box',
-    // Die Runde beginnt erst mit einer erkannten Zahl: Gekritzel und Bemalen starten nichts
-    onErkannt: f => { if (f.value != null && !f.wartet) { aktiv(); pruefen(f.value, null); } },
-    onStart: () => { $('grown').hidden = true; $('b-info').setAttribute('aria-expanded', 'false'); },
-  });
-  requestAnimationFrame(() => feld.groesseAnpassen());
-}
-function eingabeZeigen() {
-  const schreibe = zustand.eingabe === 'schreiben';
-  $('optionen').hidden = schreibe; $('schreiben').hidden = !schreibe;
-  document.querySelectorAll('#eingabe button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.eingabe === zustand.eingabe)));
-  if (!schreibe) return;
-  schreibfeldBereit();
-  requestAnimationFrame(() => feld.groesseAnpassen());
-  if (!modellLaedt) {
-    zeigeHinweis('Einen Moment, die Zahlenerkennung lädt …');
-    modellLaedt = ladeModell()
-      .then(() => { if (!geloest) zeigeHinweis('Schreib die Zahl in das Feld.'); })
-      .catch(() => { modellLaedt = null; zeigeHinweis('Die Zahlenerkennung konnte nicht geladen werden. Bitte die Seite neu laden.', 'bad'); });
-  }
-}
+/* ---------- Antworten: Schreiben (gemeinsam mit den Burgen, gemeinsam/eingabe.js) ---------- */
+const eingabe = eingabeEinrichten({
+  zustand, speichern, optionen: $('optionen'), box: $('schreiben'),
+  onZahl: wert => { aktiv(); pruefen(wert, null); },
+  onStart: () => info.schliessen(),
+  hinweis: (t, art) => zeigeHinweis(t, art), gesperrt: () => geloest,
+});
+const eingabeZeigen = eingabe.zeigen;
+const feld = () => eingabe.feld();
 
 /* ---------- Prüfen ---------- */
 function pruefen(wert, knopf) {
@@ -95,7 +79,7 @@ function pruefen(wert, knopf) {
   a.versucht = true;
   if (wert === a.gesamt) {
     geloest = true;
-    knopf?.classList.add('richtig'); feld?.el.classList.add('ok');
+    knopf?.classList.add('richtig'); feld()?.el.classList.add('ok');
     let voll = false;
     if (runde.laeuft) {                         // Steine gibt es nur in einer Runde, danach ist freies Üben
       const e = steinEinsetzen(zustand, a.sorteL); voll = e.voll;
@@ -111,11 +95,12 @@ function pruefen(wert, knopf) {
   } else {
     if (knopf) { knopf.classList.remove('falsch'); void knopf.offsetWidth; knopf.classList.add('falsch'); setTimeout(() => knopf.classList.remove('falsch'), 700); }
     let text = tipp(a);
-    if (feld && !knopf) {
-      if (feld.unsicher) text = `Ich habe ${wert} gelesen. Schreib deutlich, falls du etwas anderes meinst. ` + text;
-      feld.el.classList.remove('no'); void feld.el.offsetWidth; feld.el.classList.add('no');
+    const f = feld();
+    if (f && !knopf) {
+      if (f.unsicher) text = `Ich habe ${wert} gelesen. Schreib deutlich, falls du etwas anderes meinst. ` + text;
+      f.el.classList.remove('no'); void f.el.offsetWidth; f.el.classList.add('no');
       const nr = rundeNr;
-      setTimeout(() => { if (nr === rundeNr && !geloest) { feld.loeschen(); feld.el.classList.remove('no'); } }, 1600);
+      setTimeout(() => { if (nr === rundeNr && !geloest) { f.loeschen(); f.el.classList.remove('no'); } }, 1600);
     }
     if (a.modus === 'zerlegen') zeigeRechnung(a, false, text, 'bad');
     else zeigeHinweis(text, 'bad');
@@ -186,9 +171,9 @@ function schatzZeigen(neu = -1, voll = false) {
     const fertigesAmulett = zustand.amulette[zustand.amulette.length - 1];
     const s = amulett(fertigesAmulett.steine, fertigesAmulett.steine.length, { ...fertigesAmulett, neu: 0 }); s.classList.add('fertig');
     platz.replaceChildren(s, beschriftung('Fertig! Ab in die Schatzkammer.'));
-    setTimeout(() => { platz.replaceChildren(amulett(zustand.fassung, FASSUNGEN, zustand.modell), beschriftung(fassungText())); kisteZeigen(true); }, 1800);
+    setTimeout(() => { platz.replaceChildren(amulett(zustand.fassung, amulettZiel(zustand), zustand.modell), beschriftung(fassungText())); kisteZeigen(true); }, 1800);
   } else {
-    platz.replaceChildren(amulett(zustand.fassung, FASSUNGEN, { ...zustand.modell, neu }), beschriftung(fassungText()));
+    platz.replaceChildren(amulett(zustand.fassung, amulettZiel(zustand), { ...zustand.modell, neu }), beschriftung(fassungText()));
   }
 }
 function fassungText() {
@@ -196,14 +181,14 @@ function fassungText() {
   const fertig = !runde.laeuft && !runde.heuteMoeglich;
   $('amulett').classList.toggle('heute-fertig', fertig);
   if (fertig) return 'Morgen sammelst du weiter!';
-  const fehlt = FASSUNGEN - zustand.fassung.length;
+  const fehlt = amulettZiel(zustand) - zustand.fassung.length;
   return fehlt === 1 ? 'Noch 1 Stein!' : `Noch ${fehlt} Steine`;
 }
 function beschriftung(t) { const s = document.createElement('span'); s.className = 'a-text'; s.textContent = t; return s; }
 function kisteZeigen(pop = false) {
   $('kistezahl').textContent = String(zustand.amulette.length);
   const letztes = zustand.amulette[zustand.amulette.length - 1];
-  $('kistebild').replaceChildren(letztes ? amulett(letztes.steine, letztes.steine.length, { ...letztes, klein: true }) : amulett([], FASSUNGEN, { klein: true }));
+  $('kistebild').replaceChildren(letztes ? amulett(letztes.steine, letztes.steine.length, { ...letztes, klein: true }) : amulett([], zustand.fassungen, { klein: true }));
   if (pop) { const k = $('kiste'); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); }
 }
 
@@ -251,15 +236,6 @@ function jubeln() {
   });
 }
 /** Bewegtes Licht (Einstellung für Erwachsene): weiche Lichtflecken unter dem Tisch, ab und zu funkelt ein Stein. */
-/** Leiste im Querformat links oder rechts (Einstellung für Erwachsene, Standard rechts für Rechtshänder). */
-function seiteZeigen() {
-  $('app').classList.toggle('leiste-rechts', zustand.seite === 'rechts');
-  document.querySelectorAll('#seite button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.seite === zustand.seite)));
-}
-function lichtZeigen() {
-  tisch.classList.toggle('bewegt', zustand.licht === 'bewegt');
-  document.querySelectorAll('#licht button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.licht === zustand.licht)));
-}
 setInterval(() => {
   if (zustand.licht !== 'bewegt' || zeigt || geloest || document.hidden || wenigBewegung?.matches || !tischSvg) return;
   const steine = tischSvg.querySelectorAll('.stein');
@@ -275,36 +251,29 @@ document.querySelectorAll('#stufen button').forEach(b => b.addEventListener('cli
   const i = +b.dataset.stufe; if (zeigt || !STUFEN[i]) return;
   zustand.stufe = i; zustand.modell.material = materialDerStufe(i); speichern(); stufenZeigen(); schatzZeigen(); neueSteine();
 }));
-document.querySelectorAll('#eingabe button').forEach(b => b.addEventListener('click', () => {
-  zustand.eingabe = b.dataset.eingabe === 'schreiben' ? 'schreiben' : 'tippen'; speichern(); eingabeZeigen();
-}));
 function sortenZeigen() { document.querySelectorAll('#sorten button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.zwei === 'ja') === zustand.zweiSorten))); }
 document.querySelectorAll('#sorten button').forEach(b => b.addEventListener('click', () => {
   zustand.zweiSorten = b.dataset.zwei === 'ja'; speichern(); sortenZeigen(); if (aufgabe?.modus === 'zerlegen') neueSteine();
 }));
-document.querySelectorAll('#licht button').forEach(b => b.addEventListener('click', () => {
-  zustand.licht = b.dataset.licht === 'bewegt' ? 'bewegt' : 'ruhig'; speichern(); lichtZeigen();
+document.querySelectorAll('#fassungen button').forEach(b => b.addEventListener('click', () => {
+  const n = +b.dataset.fassungen; if (!FASSUNGEN_WAHL.includes(n)) return;
+  zustand.fassungen = n; speichern(); fassungenZeigen(); schatzZeigen(); kisteZeigen();   // angefangene und fertige Amulette bleiben gültig
 }));
-document.querySelectorAll('#seite button').forEach(b => b.addEventListener('click', () => {
-  zustand.seite = b.dataset.seite === 'links' ? 'links' : 'rechts'; speichern(); seiteZeigen();
-}));
+function fassungenZeigen() { document.querySelectorAll('#fassungen button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.fassungen === zustand.fassungen))); }
 // „Zeig mir's“ startet keine Runde (das tut nur eine Antwort), setzt aber eine laufende Runde nach einer Pause fort
 $('b-hilfe').addEventListener('click', () => { if (runde.laeuft) aktiv(); zeigMirs(); });
 $('kiste').href = '../schatzkammer/' + (PROBE ? '?probe' : ''); // Probe-Modus bleibt erhalten
 $('b-neu').addEventListener('click', () => { if (zustand.runde?.zeitUm) runde.beenden(); neueSteine(); });
-$('b-info').addEventListener('click', () => {
-  const g = $('grown'); g.hidden = !g.hidden; $('b-info').setAttribute('aria-expanded', String(!g.hidden));
-  // Kasten direkt unter die Kopfzeile, damit er keine Knöpfe verdeckt (die Kopfzeile ist je nach Breite ein- oder zweizeilig)
-  if (!g.hidden && !matchMedia('(orientation: landscape) and (min-width: 900px)').matches) g.style.top = (document.querySelector('header').getBoundingClientRect().bottom - $('app').getBoundingClientRect().top + 8) + 'px';
-  else g.style.top = '';
-});
+// Infofeld (×, „?“ oder daneben tippen schließt)
+const info = infoFeld({ knopf: $('b-info'), feld: $('grown') });
+seiteUndLicht({ zustand, speichern, app: $('app'), tisch });
 
 // Nach dem Drehen: dieselbe Aufgabe neu verteilen, wenn sich die Form des Tisches deutlich ändert
 let rt = 0;
 new ResizeObserver(() => {
   clearTimeout(rt);
   rt = setTimeout(() => {
-    feld?.groesseAnpassen();
+    feld()?.groesseAnpassen();
     if (!aufgabe || zeigt) return;
     const m = tischMasse();
     if (Math.abs(m.H - H) / H > 0.15) { ({ B, H } = m); verteilen(aufgabe, B, H, G); tischZeichnen(); }
@@ -315,6 +284,6 @@ new MutationObserver(alleNeuZeichnen).observe(document.documentElement, { attrib
 /* ---------- Start ---------- */
 defsEinbauen();
 tisch.querySelector('.lichtspiel').after(platte());   // Milchglas-Körnung über dem bewegten Licht
-stufenZeigen(); sortenZeigen(); lichtZeigen(); seiteZeigen(); schatzZeigen(); kisteZeigen();
+stufenZeigen(); sortenZeigen(); fassungenZeigen(); schatzZeigen(); kisteZeigen();
 runde.tick();
 requestAnimationFrame(() => { neueSteine(); eingabeZeigen(); });

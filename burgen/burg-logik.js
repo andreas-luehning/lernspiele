@@ -182,7 +182,7 @@ export function antworten(total, r = Math.random) {
 
 /* ---------- Speicher: gewählte Stufe und Statistik je Stufe (vorläufig statt Belohnung) ---------- */
 export const STANDARD = { geloest: 0, gleichRichtig: 0, mitHilfe: 0, fehlversuche: 0 };
-export const SPEICHER_STANDARD = { stufe: 0, stat: {} };
+export const SPEICHER_STANDARD = { stufe: 0, eingabe: 'tippen', licht: 'ruhig', seite: 'rechts', stat: {} };
 /** Nur nicht-negative ganze Zahlen übernehmen. */
 export function statistikPruefen(z) {
   const aus = {};
@@ -194,7 +194,7 @@ export function zustandPruefen(z) {
   const stufe = Number.isInteger(z?.stufe) && z.stufe >= 0 && z.stufe < STUFEN.length ? z.stufe : 0;
   const stat = {};
   for (const st of STUFEN) stat[st.id] = statistikPruefen(z?.stat && typeof z.stat === 'object' ? z.stat[st.id] : null);
-  return { stufe, stat };
+  return { stufe, stat, eingabe: z?.eingabe === 'schreiben' ? 'schreiben' : 'tippen', licht: z?.licht === 'bewegt' ? 'bewegt' : 'ruhig', seite: z?.seite === 'links' ? 'links' : 'rechts' };
 }
 /** Eine Burg gelöst: gleich richtig nur ohne Fehlversuch und ohne „Zeig mir's“. */
 export function geloestZaehlen(stat, { fehler, hilfe }) {

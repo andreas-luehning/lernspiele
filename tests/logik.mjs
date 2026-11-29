@@ -48,7 +48,8 @@ const z = LT.zustandPruefen({ stufe: 9, eingabe: '<b>', zweiSorten: 'ja', fassun
 chk(z.stufe === 0 && z.eingabe === 'tippen' && z.zweiSorten === true && z.licht === 'ruhig' && z.seite === 'rechts', 'lt zustand werte');
 chk(JSON.stringify(z.fassung) === '["rubin","topas"]' && z.amulette.length === 1, 'lt zustand steine bereinigt');
 const z2 = LT.zustandPruefen({ stufe: 0, eingabe: 'tippen', zweiSorten: true, fassung: [], amulette: [] });
-for (let i = 0; i < LT.FASSUNGEN - 1; i++) chk(!LT.steinEinsetzen(z2, 'saphir').voll, 'lt noch nicht voll');
+chk(z2.fassungen === 20 && LT.FASSUNGEN_STANDARD === 20, 'lt standard 20 steine pro amulett');
+for (let i = 0; i < 20 - 1; i++) chk(!LT.steinEinsetzen(z2, 'saphir').voll, 'lt noch nicht voll');
 const e = LT.steinEinsetzen(z2, 'boese');
 chk(e.voll && z2.fassung.length === 0 && z2.amulette.length === 1 && z2.amulette[0].steine.every(s => LT.STEINE.includes(s)), 'lt amulett voll');
 chk(LT.rundePruefen({ ende: 'x' }) === null && LT.rundePruefen(null) === null, 'lt runde ungültig');
@@ -65,11 +66,22 @@ chk(LT.STUFEN.every(s => LT.MATERIALIEN.includes(s.material)), 'lt jede stufe ha
 const za = LT.zustandPruefen({ stufe: 3, amulette: [['rubin', 'rubin', 'saphir', 'topas', 'citrin'], { steine: ['rubin', 'rubin', 'saphir', 'topas', 'citrin'], form: '<b>', material: 'gold' }, { steine: ['rubin', 'rubin', 'saphir', 'topas', 'citrin'], form: 'sonne', material: 'ton' }], modell: { form: 'schild', material: 'gold' } });
 chk(za.amulette.length === 2 && za.amulette[0].form === 'rund' && za.amulette[0].material === 'gold' && za.amulette[1].form === 'sonne' && za.amulette[1].material === 'bronze', 'lt alte amulette übernommen (ton → bronze), kaputte entfernt');
 chk(za.modell.form === 'schild' && za.modell.material === 'kristall', 'lt angefangenes amulett: material der stufe');
-{ const z3 = LT.zustandPruefen({ stufe: 1 }); for (let i = 0; i < LT.FASSUNGEN; i++) LT.steinEinsetzen(z3, 'rubin');
+{ const z3 = LT.zustandPruefen({ stufe: 1 }); for (let i = 0; i < 20; i++) LT.steinEinsetzen(z3, 'rubin');
   chk(z3.amulette.length === 1 && z3.amulette[0].material === 'silber' && z3.modell.material === 'silber', 'lt fertiges amulett silber (stufe 2), neues auch'); }
 { const z4 = LT.zustandPruefen({ stufe: 0 }); const sorte = z4.modell.stein; chk(LT.STEINE.includes(sorte), 'lt amulett hat steinsorte');
-  for (let i = 0; i < LT.FASSUNGEN; i++) LT.steinEinsetzen(z4, LT.STEINE.find(s => s !== sorte));
+  for (let i = 0; i < 20; i++) LT.steinEinsetzen(z4, LT.STEINE.find(s => s !== sorte));
   chk(z4.amulette[0].steine.every(s => s === sorte) && z4.amulette[0].stein === sorte && z4.modell.stein !== sorte, 'lt alle steine eines amuletts gleich, nächstes andere sorte'); }
+// Steine pro Amulett einstellbar (10, 15, 20, 30); ungültige Werte → 20; angefangene und fertige Amulette bleiben gültig
+chk([10, 15, 20, 30].every(n => LT.zustandPruefen({ fassungen: n }).fassungen === n), 'lt fassungen: erlaubte werte');
+chk([7, 25, '20', null, 1e9].every(n => LT.zustandPruefen({ fassungen: n }).fassungen === 20), 'lt fassungen: ungültig → 20');
+for (const n of [10, 15, 30]) { const zf = LT.zustandPruefen({ fassungen: n }); let voll = 0; for (let i = 0; i < n; i++) if (LT.steinEinsetzen(zf, 'rubin').voll) voll++;
+  chk(voll === 1 && zf.amulette.length === 1 && zf.amulette[0].steine.length === n && zf.fassung.length === 0, `lt amulett mit ${n} steinen`); }
+{ const zg = LT.zustandPruefen({ fassungen: 30, fassung: Array(17).fill('rubin'), amulette: [{ steine: Array(10).fill('rubin'), form: 'rund', material: 'gold' }, { steine: Array(5).fill('rubin'), form: 'sonne', material: 'gold' }] });
+  chk(zg.fassung.length === 17 && zg.amulette.length === 2 && zg.amulette[0].steine.length === 10, 'lt alte amulette (5, 10 steine) und angefangenes bleiben bei 30');
+  zg.fassungen = 10;                                  // Einstellung gesenkt, angefangenes hat schon mehr
+  chk(LT.amulettZiel(zg) === 18, 'lt ziel bei überhang = nächster stein');
+  const e2 = LT.steinEinsetzen(zg, 'rubin'); chk(e2.voll && zg.amulette.length === 3 && zg.amulette[2].steine.length === 18 && zg.fassung.length === 0, 'lt überhang: nächster stein macht es fertig, nichts geht verloren');
+  const zr2 = LT.zustandPruefen(JSON.parse(JSON.stringify(zg))); chk(zr2.amulette.length === 3 && zr2.amulette[2].steine.length === 18, 'lt amulett mit 18 steinen übersteht prüfen'); }
 console.log('Leuchttisch geprüft');
 
 // Burgen: vier Stufen, schmal (Turm · Mitte · Turm) und breit (mit Mauern). Anzahl und Teile je Stufe, Spiegelbild bzw.
