@@ -35,6 +35,11 @@ function acryl(farbe, form, details = []) {
   g.append(kopie({ fill: 'none', stroke: rand, 'stroke-width': '0.9' }));                  // feine, scharfe Umrisslinie
   return g;
 }
+/** Torbogen: Quader mit halbrunder Öffnung unten (Form aus dem Prototyp). */
+function torbogen(x, y, w, h) {
+  const r = w / 2 - 9;
+  return `M${x} ${y + h} v-${h - 5} q0 -5 5 -5 h${w - 10} q5 0 5 5 v${h - 5} h-9 a${r} ${r} 0 0 0 ${-2 * r} 0 Z`;
+}
 function keilPunkte(x, y, h, flip, ueber = 1) {
   return flip ? `${x - ueber},${y + h} ${x + B + ueber},${y + h} ${x - ueber},${y - 1}`
     : `${x - ueber},${y + h} ${x + B + ueber},${y + h} ${x + B + ueber},${y - 1}`;
@@ -63,8 +68,14 @@ function bauteil({ t, x, y, w, h, flip, farbe }) {
     case 'platteH': return acryl(farbe, e('rect', { x, y, width: w, height: h, rx: 3.5 }));
     case 'bogen': { const r = w / 2 - 9, cx = x + w / 2;
       // Tor: Öffnung unten. Fenster: dasselbe Bauteil, nur umgedreht (Öffnung oben, Rückmeldung 28.11.)
-      const d = `M${x} ${y + h} v-${h - 5} q0 -5 5 -5 h${w - 10} q5 0 5 5 v${h - 5} h-9 a${r} ${r} 0 0 0 ${-2 * r} 0 Z`;
+      const d = torbogen(x, y, w, h);
       return acryl(farbe, e('path', flip ? { d, transform: `rotate(180 ${cx} ${y + h / 2})` } : { d })); }
+    case 'bogenH': { const cx = x + w / 2, cy = y + h / 2;
+      // Torbogen hochkant (30.11.): derselbe Bogen, um 90° gedreht; ohne flip Öffnung links, mit flip rechts
+      return acryl(farbe, e('path', { d: torbogen(cx - h / 2, cy - w / 2, h, w), transform: `rotate(${flip ? -90 : 90} ${cx} ${cy})` })); }
+    case 'halbbogen': { const r = w / 2 - 9, cx = x + w / 2;
+      // Das Stück aus dem Torbogen, als Dach auf der Mitte (30.11.)
+      return acryl(farbe, e('path', { d: `M${cx - r} ${y + h} A${r} ${r} 0 0 1 ${cx + r} ${y + h} Z` })); }
     case 'dachW': return acryl(farbe, e('polygon', { points: `${x + w / 2},${y - 4} ${x + w + 3},${y + h} ${x - 3},${y + h}` }));
     case 'keilW': return acryl(farbe, e('polygon', { points: flip
       ? `${x - 3},${y + h} ${x + w + 3},${y + h} ${x - 3},${y - 3}` : `${x - 3},${y + h} ${x + w + 3},${y + h} ${x + w + 3},${y - 3}` }));

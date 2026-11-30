@@ -87,6 +87,7 @@ console.log('Leuchttisch geprüft');
 // Burgen: vier Stufen, schmal (Turm · Mitte · Turm) und breit (mit Mauern). Anzahl und Teile je Stufe, Spiegelbild bzw.
 // ungleiche Türme, Dach oben, Mauern ohne Dach und niedriger, Tor unten, nichts schwebt, keine „Raketen“,
 // kein Muster aus den letzten Burgen, nie zweimal dieselbe Anzahl, „Licht aus“, Fragen, Antworten, Speicher
+const teilArten = new Set();
 for (let s = 0; s < BU.STUFEN.length; s++) {
   const St = BU.STUFEN[s], anzahlen = new Map(), muster = new Set(), formen = new Set(), arten = new Map(), verlauf = [], merk = BU.merkLaenge(s);
   for (let i = 0; i < 4000; i++) {
@@ -94,7 +95,7 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
     anzahlen.set(c.total, (anzahlen.get(c.total) || 0) + 1); muster.add(BU.muster(c)); formen.add(c.form);
     chk(sp.map(x => ({ turm: 'T', mauer: 'W', mitte: 'M' })[x.typ]).join('') === c.form, 'burg form ' + name);
     chk(c.stufe === St.id && c.total >= St.min && c.total <= St.max && c.total === c.parts.reduce((a, b) => a + b, 0), 'burg anzahl ' + name);
-    chk(sp.every((x, k) => x.liste.length === c.parts[k]), 'burg teile ' + name);
+    chk(sp.every((x, k) => BU.anzahlTeile(x.liste) === c.parts[k]), 'burg teile ' + name);
     const tl = c.parts[0], tr = c.parts.at(-1);
     chk(tl >= St.turm[0] && tl <= St.turm[1] && tr >= St.turm[0] && tr <= St.turm[1], 'burg turm bereich ' + name);
     if (St.gleich) chk(sp.every((x, k) => x.liste === sp[n - 1 - k].liste || x.typ === 'mitte'), 'burg spiegelbild ' + name);
@@ -107,18 +108,25 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
     for (const x of sp) {
       const L = x.liste;
       if (x.typ === 'turm') chk(BU.istDach(L.at(-1).t) && L.slice(0, -1).every(p => !BU.istDach(p.t)) && BU.reihen(L) <= 9, 'burg turm: dach nur oben ' + name);
-      if (x.typ === 'mauer') chk(L.every(p => !BU.istDach(p.t)) && BU.reihen(L) < BU.reihen(sp[0].liste) && L.length >= St.mauer[0] && L.length <= St.mauer[1], 'burg mauer: ohne Dach, niedriger als der Turm ' + name);
+      if (x.typ === 'mauer') chk(L.every(p => !BU.istDach(p.t)) && BU.reihen(L) < BU.reihen(sp[0].liste) && BU.anzahlTeile(L) >= St.mauer[0] && BU.anzahlTeile(L) <= St.mauer[1], 'burg mauer: ohne Dach, niedriger als der Turm ' + name);
       if (x.typ === 'mitte') {
         chk(L.slice(0, -1).every(p => !BU.istDach(p.t)) && L.every((p, k) => !(p.t === 'bogen' && !p.flip) || k === 0), 'burg mitte: dach oben, tor unten ' + name);
-        chk(BU.reihen(L) <= hoechster + BU.UEBERRAGEN && L.length >= St.mitte[0] && L.length <= St.mitte[1], 'burg: keine Rakete ' + name);
+        chk(BU.reihen(L) <= hoechster + BU.UEBERRAGEN && BU.anzahlTeile(L) >= St.mitte[0] && BU.anzahlTeile(L) <= St.mitte[1], 'burg: keine Rakete ' + name);
+        chk(L.every((p, k) => p.t !== 'bogenPaar' || (k > 0 && p.n === 2)) && L.every(p => p.t !== 'halbbogen' || p === L.at(-1)), 'burg mitte: Bogenpaar nie unten, Halbbogen nur als Dach ' + name);
       }
     }
     const l = BU.anordnen(c);
     chk(l.teile.length === c.total && l.spalten.length === n, 'burg: ein Teil pro Baustein');
     chk(l.spalten.every((x, k) => !k || x.x > l.spalten[k - 1].x + l.spalten[k - 1].w), 'burg: Spalten überlappen nicht');
     for (let b = 0; b < n; b++) {            // nichts schwebt: jedes Teil steht auf dem Boden oder auf dem darunter
-      const st = l.teile.filter(t => t.bereich === b);
-      st.forEach((t, k) => { const unten = k === 0 ? l.groundY + BU.G : st[k - 1].y; chk(Math.abs(t.y + t.h + BU.G - unten) < 1e-6, 'burg schwebt nicht'); });
+      const st = l.teile.filter(t => t.bereich === b);   // ein Bogenpaar sind zwei Teile auf gleicher Höhe
+      st.forEach((t, k) => { const drunter = st.slice(0, k).filter(s => s.y !== t.y).at(-1), unten = drunter ? drunter.y : l.groundY + BU.G;  chk(Math.abs(t.y + t.h + BU.G - unten) < 1e-6, 'burg schwebt nicht'); });
+    }
+    for (const t of l.teile) teilArten.add(t.t);
+    const paar = l.teile.filter(t => t.t === 'bogenH' && sp[t.bereich].typ === 'mitte');
+    for (let k = 0; k < paar.length; k += 2) chk(paar[k].y === paar[k + 1].y && paar[k].flip !== paar[k + 1].flip && paar[k + 1].x > paar[k].x + paar[k].w, 'burg: Bogenpaar nebeneinander, Öffnungen zueinander oder voneinander weg');
+    if (St.gleich && c.mirror) for (const t of l.teile.filter(t => t.t === 'bogenH' && sp[t.bereich].typ !== 'mitte')) {
+      const g = l.teile.find(u => u.t === 'bogenH' && u.bereich === n - 1 - t.bereich && u.y === t.y); chk(g && (t.bereich === g.bereich || g.flip !== t.flip), 'burg: Hochkant-Bögen gespiegelt');
     }
     const f = BU.frageWaehlen(c); arten.set(f.art, (arten.get(f.art) || 0) + 1);
     if (f.art === 'alle') chk(f.antwort === c.total, 'frage alle');
@@ -141,6 +149,7 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
   const st = z.stat.klein;
   BU.geloestZaehlen(st, { fehler: false, hilfe: false }); BU.geloestZaehlen(st, { fehler: true, hilfe: false }); BU.geloestZaehlen(st, { fehler: false, hilfe: true });
   chk(st.geloest === 6 && st.gleichRichtig === 1 && st.mitHilfe === 1, 'burg statistik zählt ' + JSON.stringify(st)); }
+chk(['bogenH', 'halbbogen', 'zylinder', 'kugel'].every(t => teilArten.has(t)), 'burg: Hochkant-Bogen, Halbbogen, Zylinder und Kugel kommen vor');
 console.log('Burgen geprüft');
 console.log(fehler ? fehler + ' Fehler' : 'alles ok');
 process.exit(fehler ? 1 : 0);
