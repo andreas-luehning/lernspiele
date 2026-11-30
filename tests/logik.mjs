@@ -125,9 +125,12 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
     for (const t of l.teile) teilArten.add(t.t);
     const paar = l.teile.filter(t => t.t === 'bogenH' && sp[t.bereich].typ === 'mitte');
     for (let k = 0; k < paar.length; k += 2) chk(paar[k].y === paar[k + 1].y && paar[k].flip !== paar[k + 1].flip && paar[k + 1].x > paar[k].x + paar[k].w, 'burg: Bogenpaar nebeneinander, Öffnungen zueinander oder voneinander weg');
-    if (St.gleich && c.mirror) for (const t of l.teile.filter(t => t.t === 'bogenH' && sp[t.bereich].typ !== 'mitte')) {
-      const g = l.teile.find(u => u.t === 'bogenH' && u.bereich === n - 1 - t.bereich && u.y === t.y); chk(g && (t.bereich === g.bereich || g.flip !== t.flip), 'burg: Hochkant-Bögen gespiegelt');
-    }
+    { const seitlich = l.teile.filter(t => t.t === 'bogenH' && sp[t.bereich].typ !== 'mitte'), mitteIdx = (n - 1) / 2;
+      const zu = t => (t.bereich < mitteIdx) === t.flip;      // Öffnung zur Burgmitte
+      chk(new Set(seitlich.map(zu)).size <= 1 && seitlich.every(t => zu(t) === (c.boegen === 'zu')), 'burg: Hochkant-Bögen immer zueinander oder voneinander weg ' + name); }
+    for (const x of sp.filter(x => x.typ === 'mitte')) x.liste.forEach((p, k) => {
+      if (k && x.liste[k - 1].t === 'bogen' && x.liste[k - 1].flip) chk(['quaderH', 'platteH', 'dachW', 'keilW', 'bogen'].includes(p.t) && !(p.t === 'bogen' && !p.flip), 'burg: auf dem Fenster nur glatte Teile ' + name + ' ' + p.t);
+    });
     const f = BU.frageWaehlen(c); arten.set(f.art, (arten.get(f.art) || 0) + 1);
     if (f.art === 'alle') chk(f.antwort === c.total, 'frage alle');
     else if (f.art === 'turm') chk(St.fragen && f.antwort === tl && l.teile.filter(t => t.bereich === 0).length === tl, 'frage turm');

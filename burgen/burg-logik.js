@@ -69,7 +69,8 @@ function mitte(k, r, maxRows = 99) {
     const vor = list.at(-1).t, x = r(), fehlt = n - anzahlTeile(list);
     const platz = maxRows - reihen(list) - (dach ? 1 : 0) - (fehlt - 1) * 0.5;   // was noch passt
     let teil;
-    if (x < 0.15 && fehlt >= 2 && maxRows - reihen(list) - (dach ? 1 : 0) - (fehlt - 2) * 0.5 >= 2 && vor !== 'bogenPaar') {
+    const aufFenster = list.at(-1).t === 'bogen' && list.at(-1).flip;   // auf einem Fenster nur glatte, durchgehende Teile
+    if (x < 0.15 && !aufFenster && fehlt >= 2 && maxRows - reihen(list) - (dach ? 1 : 0) - (fehlt - 2) * 0.5 >= 2 && vor !== 'bogenPaar') {
       list.push({ t: 'bogenPaar', rows: 2, n: 2, flip: r() < 0.5 });                                // zwei Torbögen hochkant: flip = Öffnungen zueinander
       continue;
     }
@@ -78,7 +79,8 @@ function mitte(k, r, maxRows = 99) {
     else teil = { t: 'quaderH', rows: 1 };
     list.push(teil.rows > platz ? { t: 'platteH', rows: 0.5 } : teil);
   }
-  if (dach) { const d = r(); list.push(d < 0.5 ? { t: 'dachW', rows: 1 } : d < 0.75 ? { t: 'halbbogen', rows: HALB } : { t: 'keilW', rows: 1, flip: r() < 0.5 }); }
+  if (dach) { const d = r(), fenster = list.at(-1).t === 'bogen' && list.at(-1).flip;   // Halbbogen nie auf ein Fenster (fiele in die Öffnung)
+    list.push(d < 0.5 ? { t: 'dachW', rows: 1 } : d < 0.75 && !fenster ? { t: 'halbbogen', rows: HALB } : { t: 'keilW', rows: 1, flip: r() < 0.5 }); }
   return list;
 }
 export const muster = c => c.parts.join('-');
@@ -132,7 +134,8 @@ export function neueBurg(stufe = 0, r = Math.random, verlauf = []) {
     spalten.push({ typ: 'mauer', liste: w, farbe: cW }, { typ: 'turm', liste: turmR, farbe: cT });
   }
   const mirror = r() < 0.6;                                 // Keile rechts gespiegelt = Spiegelsymmetrie
-  return { stufe: st.id, form, spalten, cT, cW: form === 'TMT' ? null : cW, cM: form === 'TWWT' ? null : cM, total, mirror, parts,
+  const boegen = r() < 0.5 ? 'zu' : 'weg';                  // Hochkant-Bögen links und rechts: Öffnungen zueinander oder voneinander weg
+  return { boegen, stufe: st.id, form, spalten, cT, cW: form === 'TMT' ? null : cW, cM: form === 'TWWT' ? null : cM, total, mirror, parts,
     versteckt: !!st.versteckt, verstecktAb: st.versteckt ? spalten.length - 2 : -1 };
 }
 
@@ -172,7 +175,9 @@ export function anordnen(c) {
     let rr = 0;
     for (const p of sp.liste) {
       const y = groundY - (rr + p.rows) * CELL + G, h = p.rows * CELL - G;
-      const flip = spiegeln && (p.t === 'keil' || p.t === 'keilV' || p.t === 'bogenH') ? !p.flip : p.flip;
+      // Hochkant-Bögen in Türmen und Mauern: links Öffnung nach rechts bei „zu“, rechts umgekehrt (flip = Öffnung rechts)
+      const flip = p.t === 'bogenH' ? (i < (n - 1) / 2) === (c.boegen !== 'weg')
+        : spiegeln && (p.t === 'keil' || p.t === 'keilV') ? !p.flip : p.flip;
       if (p.t === 'bogenPaar') {                     // zwei Teile nebeneinander, so breit wie die Mitte
         teile.push({ t: 'bogenH', x, y, w: B, h, flip: !!p.flip, farbe: sp.farbe, bereich: i },
           { t: 'bogenH', x: x + CELL, y, w: B, h, flip: !p.flip, farbe: sp.farbe, bereich: i });
