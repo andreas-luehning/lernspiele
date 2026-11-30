@@ -46,10 +46,12 @@ function bauteil({ t, x, y, w, h, flip, farbe }) {
     case 'wuerfel': return acryl(farbe, e('rect', { x, y, width: B, height: h, rx: 4 }), [linie(x + 5, y + 5, x + B - 9, y + 5, 0.5, 1.6)]);
     case 'quaderV': return acryl(farbe, e('rect', { x, y, width: B, height: h, rx: 4 }), [linie(x + 5, y + 5, x + B - 9, y + 5, 0.5, 1.6),
       linie(x + 4, y + h / 2, x + B - 8, y + h / 2, 0.3, 1.3)]);
-    case 'zylinder': return acryl(farbe,
-      e('path', { d: `M${x} ${y + 9} a${B / 2} 9 0 0 1 ${B} 0 v${h - 14} a${B / 2} 6 0 0 1 ${-B} 0 Z` }), [
-      e('ellipse', { cx: x + B / 2, cy: y + 9, rx: B / 2 - 2, ry: 7.5, 'fill-opacity': 0.16, 'stroke-opacity': 0.6, 'stroke-width': 1.6 }),
-      e('rect', { x: x + 5, y: y + 13, width: 6, height: h - 26, rx: 3, stroke: 'none', fill: '#ffffff', 'fill-opacity': 0.35 })]);
+    case 'zylinder': { const ry = 4;   // flacher Deckel und gerade Seiten wie ein echter Acryl-Zylinder (die hohe Kuppel aus dem Prototyp wirkte unpassend, 30.11.)
+      return acryl(farbe,
+        e('path', { d: `M${x} ${y + ry} a${B / 2} ${ry} 0 0 1 ${B} 0 v${h - 2 * ry} a${B / 2} ${ry} 0 0 1 ${-B} 0 Z` }), [
+        e('ellipse', { cx: x + B / 2, cy: y + ry, rx: B / 2 - 1, ry: ry - 0.8, fill: '#ffffff', 'fill-opacity': 0.3, 'stroke-opacity': 0.75, 'stroke-width': 1.3 }),
+        linie(x + 6, y + 2 * ry + 4, x + 6, y + h - ry - 5, 0.55, 1.6),
+        e('rect', { x: x + B - 8, y: y + 2 * ry, width: 5, height: h - 3 * ry - 1, stroke: 'none', 'fill-opacity': 0.22 })]); }
     case 'platteV': { const tw = B * 0.52, xx = x + (B - tw) / 2;
       return acryl(farbe, e('rect', { x: xx, y, width: tw, height: h, rx: 4 }), [linie(xx + 3, y + 5, xx + tw - 5, y + 5, 0.45, 1.4)]); }
     case 'dach': return acryl(farbe, e('polygon', { points: `${x + B / 2},${y - 2} ${x + B + 2},${y + h} ${x - 2},${y + h}` }));
