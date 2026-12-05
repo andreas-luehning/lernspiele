@@ -393,7 +393,7 @@ function App() {
   const recStage = stageById(recId);
   const kopf = h(Kopf, { frei, onTon: () => { toggleTon(); play('tap'); } });
   const freiText = frei && h('p', { className: 'zh-frei', role: 'status' }, LERNZEIT_UM);
-  const rahmen = (...kinder) => h('div', { className: 'zh-root' }, kopf, h('main', { className: 'zh-main' }, ...kinder));
+  const rahmen = (...kinder) => h('div', { className: 'zh-root' }, kopf, h('main', { className: `zh-main${screen === 'play' && Z.eingabe === 'schreiben' ? ' schreibt' : ''}` }, ...kinder));
 
   if (screen === 'home') {
     return rahmen(
