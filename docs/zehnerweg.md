@@ -28,6 +28,33 @@ Eine Straße verbindet zwei Kästchen: Start und Ergebnis. Auf der Straße liegt
 - Nicht zweimal hintereinander dieselbe Aufgabe.
 - Umschalter: Plus, Minus, Gemischt.
 
+### Zahlenraum bis 100 (Schalter für Erwachsene)
+
+**Freischalten im „?“, wählen durch das Kind (Entscheidung 05.12.):** Im „?“ schalten die Erwachsenen **„Große Zahlen bis 100“** ein (Standard aus). Dann erscheint oben neben Plus/Minus/Gemischt eine zweite Knopfreihe **bis 20 | bis 100 | beides**, und das Kind wählt selbst (bei „beides“ ist jede Aufgabe zufällig leicht oder groß). Ist der Schalter aus, ist die Reihe weg und es gibt nur Aufgaben bis 20; die letzte Wahl des Kindes bleibt gespeichert und gilt wieder, wenn die Erwachsenen erneut einschalten. Kein automatisches Freischalten, keine Aufgaben ohne Zehnerübergang. Unter dem Titel steht „Rechnen bis 20“, „Rechnen bis 100“ oder „Rechnen bis 20 und 100“. Gespeichert in `lernspiele:zehnerweg` als `grosseZahlen: true | false` (Erwachsene) und `zahlenraum: 'bis20' | 'bis100' | 'beides'` (Kind); andere Werte werden zu `false` bzw. `bis20`.
+
+Der Rechenweg bleibt derselbe, nur geht es statt bis zur 10 **bis zum nächsten Zehner**. Das Kind schreibt diesen Zehner ins mittlere Kästchen.
+
+| Feld | Plus, z. B. 55 + 7 | Minus, z. B. 63 − 7 |
+|---|---|---|
+| Start | 55 | 63 |
+| Großer Kreis | 7 | 7 |
+| Erster kleiner Kreis | 5 (bis zur 60) | 3 (runter zur 60) |
+| Mittleres Kästchen | 60 | 60 |
+| Zweiter kleiner Kreis | 2 (Rest) | 4 (Rest) |
+| Ergebnis | 62 | 56 |
+
+- **Herz und Hand** wie bis 20, verliebt sind die Einer: Plus: Einer der Startzahl und erster Kreis ergeben 10 (5 + 5). Minus: zweiter Kreis und Einer des Ergebnisses ergeben 10 (4 + 6).
+- **Plus:** Startzahl 11 bis 98, Einer 1 bis 9, zweite Zahl 2 bis 9, Einer + zweite Zahl größer als 10, Ergebnis höchstens 99.
+- **Minus:** Startzahl 21 bis 99, Einer 1 bis 8 (nicht 0, sonst wäre der erste Schritt „0 wegnehmen“), zweite Zahl 2 bis 9 und größer als der Einer. Das Ergebnis ist mindestens 12.
+- **Keine 100:** Die Erkennung liest höchstens zwei Ziffern nebeneinander, mehr gilt als „Bitte nur eine Zahl“. Darum bleibt jedes Feld zweistellig. Die 100 kommt später als eigener Schritt.
+- **Tipps** wie bis 20, mit dem Zehner statt der 10:
+  - Erster Kreis, Plus: „Wie viel fehlt von 55 bis zur 60? Welche Zahl ist in die 5 verliebt?“
+  - Erster Kreis, Minus: „Wie viel musst du von 63 wegnehmen, um bei 60 zu landen?“
+  - Mittleres Kästchen: „55 + 5 = ? Dort kommst du nach dem ersten Schritt an.“
+  - Zweiter Kreis: „Zerlege die 7: 5 und wie viel noch?“
+  - Ergebnis, Plus: „Rechne jetzt 60 + 2.“ Minus: „60 − 4: Welche Zahl ist in die 4 verliebt? Sie kommt hinten ins Ergebnis.“
+- **Belohnung:** Hauptbelohnung unverändert (eine fertige Runde = eine Schnecke, egal welcher Zahlenraum). Kommt das fünfte Salatblatt aus einer Aufgabe bis 100, gibt es einen **Fantasie-Hut** in der Hutschachtel (Regeln und Tempo: `schneckenparade.md`). Der Streifen sagt dann: „Fünf Blätter! Für die großen Aufgaben gibt es einen Fantasie-Hut: …“
+
 ## Prüfen und Tipps
 
 - Unter jedem Feld steht klein, was erkannt wurde („erkannt: 7“, bei Unsicherheit „7 ?“), daneben × zum Löschen.
@@ -61,7 +88,17 @@ Eine Straße verbindet zwei Kästchen: Start und Ergebnis. Auf der Straße liegt
 
 Siehe `../werkzeuge/ziffern-modell/README.md`. Kurz: Striche werden pro Feld gesammelt, 650 ms nach dem letzten Strich wird erkannt, zweistellige Zahlen über zwei Zifferngruppen nebeneinander.
 
-**7 nur mit Querstrich** (wie in der Grundschule in Deutschland gelernt): Eine 7 zählt nur, wenn sie einen Querstrich in der Mitte hat. Was wie eine 7 ohne Querstrich aussieht, wird als 1 gelesen, denn die deutsche 1 mit Anstrich hat fast dieselbe Form. Ist die Antwort dadurch falsch und gehört in das Feld eine 7, sagt der Tipp: „Ich habe eine 1 gelesen. Eine 7 bekommt einen Querstrich in der Mitte.“ Erwachsene können die Regel auf der Startseite unter „Für Erwachsene“ ausschalten. Gespeichert unter `lernspiele:spiel` `{ version: 1, siebenMitQuerstrich: true, rundenProTag: 3 }`.
+**Deutsche Schreibschrift** (Schalter auf der Startseite unter „Für Erwachsene“, Standard an; gilt für alle Spiele mit Schreibfeld). So wie in der Grundschule in Deutschland gelernt:
+
+- **7 nur mit Querstrich:** Eine 7 zählt nur, wenn sie einen Querstrich in der Mitte hat. Was wie eine 7 ohne Querstrich aussieht, wird als 1 gelesen, denn die deutsche 1 mit Anstrich hat fast dieselbe Form. Ist die Antwort dadurch falsch und gehört in das Feld eine 7, sagt der Tipp: „Ich habe eine 1 gelesen. Eine 7 bekommt einen Querstrich in der Mitte.“
+- **1 mit Anstrich** und **1 als einfacher Strich** gehen beide.
+- **9 mit Bogen unten:** Oben eine Schlaufe, unten ein Bogen nach links, auch eingerollt wie ein g. Das Modell hält sie sonst oft für eine 8 (eingerollter Bogen) oder eine 3 (Schlaufe im Uhrzeigersinn oder klein). Formprüfung: Die 9 hat oben eine Schlaufe und rechts einen durchgehenden Stamm; 8 und 3 knicken rechts in der Mitte ein (`rechtsEinknick` in `gemeinsam/ziffern.js`, gemessen: 9 höchstens 0,05, 8 und 3 mindestens 0,17, Grenze 0,1).
+- **6 mit großer Schlaufe:** Ist die Schlaufe unten groß und rund, hält das Modell die 6 manchmal für eine 5. Formprüfung: Die Schlaufe der 6 läuft unten einmal ganz herum (gemessen ab 1,07 Umläufen), der Bauch der 5 bleibt links offen (höchstens 0,94); Grenze 1,0 (`untenUmlauf`).
+- **Aus:** Eine 7 ohne Querstrich zählt als 7; die 9 wird nur noch umgestellt, wenn das Modell 3 sagt und die Schlaufe oben ganz geschlossen ist (wie vorher).
+
+Gespeichert unter `lernspiele:spiel` weiter als `siebenMitQuerstrich: true | false`, damit eine früher gewählte Einstellung erhalten bleibt.
+
+**Zweistellige Zahlen:** Bis 20 ist die erste Ziffer immer 1 oder 2 (nach der 2 nur die 0); das macht die Erkennung sicherer. Im Zahlenraum bis 100 darf die erste Ziffer 1 bis 9 sein (`leseZahl(…, max)`, das Schreibfeld bekommt `maxZahl` 99).
 
 ## Offene Punkte
 

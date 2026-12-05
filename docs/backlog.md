@@ -18,8 +18,8 @@ Klein und klar umrissen (geeignet zum Abgeben, z. B. an Codex; dann `AGENTS.md` 
 
 ## 1. Kleine Fehler (Rückmeldungen vom Tablet-Test, 11.11.2026)
 
-- [ ] Ziffer 9: Deutsche 9 (Bogen unten) zuverlässig erkennen, nicht nur die amerikanische. — **Opus**
-- [ ] Schalter „Deutsche Schreibschrift“ statt „7 mit Querstrich“: stellt 7 mit Querstrich, deutsche 1 und 9 gemeinsam um. — **Opus**
+- [x] Ziffer 9: Deutsche 9 (Bogen unten) zuverlässig erkennen, nicht nur die amerikanische. (erledigt 05.12.: Formprüfung „rechts eingeknickt“, auch eingerollter Bogen; auf dem Tablet noch testen) — **Opus**
+- [x] Schalter „Deutsche Schreibschrift“ statt „7 mit Querstrich“: stellt 7 mit Querstrich, deutsche 1, 6 und 9 gemeinsam um. (erledigt 05.12., gilt auch für Leuchttisch und Burgen) — **Opus**
 - [ ] Zweimal Bommelmütze im Probe-Modus: prüfen, ob Fehler oder Zufall (doppelte Kopfbedeckungen sind erlaubt). — **Sonnet**
 - [x] Wachstumsstufen: Babyschnecke, Entdeckerschnecke, Abenteuerschnecke (erledigt 14.11.). — **Sonnet**
 - [x] Straße im Zehnerweg: Fahrbahnmarkierung gleichmäßig, Pfeilspitzen mit Abstand (erledigt 14.11.). — **Sonnet**
@@ -51,7 +51,8 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [ ] Aktuelle Fassung testen und als Pull Request nach `main` übernehmen; danach nur noch kleine Fehler. — **Sonnet**
 - [ ] Numi als eigene Welt einbauen (Repo `andreas-luehning/numi`). Entschieden, Plan in `numi.md` (Branch `numi-einbauen`): [x] Plan, [ ] Teil 1 Umzug mit Tippen, [ ] Tablet-Test, [ ] Teil 2 Schreiben, [ ] Kachel für Kinder. — **Opus**
 - [x] Burgen: erst als eigene Kachel umgesetzt (Probe, Branch `burgen-probe`, 27.–29.11.): vier Stufen, breite Burgen, „Licht aus“, Statistik statt Belohnung. Die eigene Belohnung und die übrigen Punkte stehen unter „1b. Burgen“. — **Opus**
-- [ ] Zehnerweg, höhere Stufe: Zehnerübergang mit größeren Zahlen, z. B. 70 + 8, 55 + 7. — **Opus**
+- [x] Zehnerweg, höhere Stufe: Zehnerübergang bis 100, z. B. 55 + 7, 63 − 7. Schalter „bis 20 / bis 100“ im „?“, kein automatisches Freischalten (erledigt 05.12., Regeln in `zehnerweg.md`). — **Opus**
+- [x] Zehnerweg bis 100, Belohnung: Hutschachtel um 8 Fantasie-Hüte erweitert (fünftes Blatt aus einer Aufgabe bis 100), Album-Teil „Fantasie-Hüte“; Erwachsene schalten „Große Zahlen bis 100“ im „?“ frei, das Kind wählt oben „bis 20 / bis 100 / beides“. Ohne Zehnerübergang wird nicht gebraucht (Entscheidung 05.12.). — **Opus**
 - [ ] Zahlenmauern auf dem Leuchttisch: Mauer auf dem Tisch, Schreibfelder in den Mauersteinen. — **Opus**
 - [ ] Hauptbelohnung für eine fertige Runde am Leuchttisch (bisher nur „Geschafft!“). — **Opus**
 
@@ -72,9 +73,11 @@ Richtung für alle: **Steine zum Verschieben** (Kind bewegt die Steine mit Finge
 
 Grundsatz 7 beachten: Durchhalten bringt die Hauptbelohnung, Richtigrechnen bringt Extras.
 
+- [ ] **Mehr Kopfbedeckungen in Sets** (Natur & Garten, Klassiker, Berufe, Feste, Kurioses; etwa 70 Arten), umsetzen, wenn die bisherigen knapp werden (etwa Mitte Dezember). Liste und Ausschlüsse: `ideen-und-offene-fragen.md`, „Weitere Kopfbedeckungen“. Vorher Regeln und Tempo in `schneckenparade.md`. — **Opus**
+
 - [ ] Freischalten über Durchhalten (Übungstage, fertige Runden), nicht über Fehlerfreiheit; Erwachsene können alles freigeben. — **Opus**
-- [ ] Belohnung, wenn der Zehnerweg über 20 geht: Fantasie-Kopfbedeckungen (Einhornhorn, Feenflügel). — **Sonnet**
-- [ ] Weitere lustige Kopfbedeckungen: Blaulicht mit Sirene, Satellitenantenne, Bauarbeiterhelm. — **Sonnet**
+- [x] Belohnung, wenn der Zehnerweg über 20 geht: Fantasie-Kopfbedeckungen (erledigt 05.12., 8 Fantasie-Hüte, siehe `schneckenparade.md`). — **Sonnet**
+- [x] Weitere lustige Kopfbedeckungen: Blaulicht, Satellitenantenne, Bauarbeiterhelm (als Fantasie-Hüte für Aufgaben bis 100, 05.12.). — **Sonnet**
 - [ ] Halloween-Kostüme, vielleicht nur im Oktober. — **Sonnet**
 - [ ] Besondere Schnecken-Arten als Belohnung (Tigerschnecke, Rennschnecke mit Streifen). — **Sonnet**
 - [ ] Malblatt für die Schnecken (Bilder nur auf dem Gerät, nicht oder nur bis zum Schließen speichern). — **Opus**

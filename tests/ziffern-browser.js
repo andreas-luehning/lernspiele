@@ -1,4 +1,4 @@
-// Prüft die Zahlenerkennung mit gezeichneten Strichen: deutsche 1 mit Anstrich, 7 mit und ohne Querstrich,
+// Prüft die Zahlenerkennung mit gezeichneten Strichen: deutsche 1 mit Anstrich, 7 mit und ohne Querstrich, deutsche 6 und 9,
 // alle Ziffern 0–9 und zweistellige Zahlen, jeweils in mehreren Größen, Seitenverhältnissen und leicht verwackelt.
 // Aufruf: python3 -m http.server 8123 (im Projektordner), dann: node tests/ziffern-browser.js
 const { chromium } = require('playwright');
@@ -50,11 +50,42 @@ const NEUN = {
   'Bogen weit': [[[.85, .3], [.65, .05], [.3, .05], [.15, .3], [.35, .5], [.8, .4], [.85, .3], [.9, .6], [.8, .9], [.45, 1], [.05, .85]]],
   'Schlaufe offen, Bogen weit': [[[.8, .38], [.65, .05], [.3, .05], [.15, .3], [.35, .5], [.75, .42], [.85, .3], [.9, .6], [.8, .9], [.45, 1], [.05, .85]]],
   'zwei Striche': [[[.8, .3], [.6, .03], [.3, .05], [.15, .3], [.35, .52], [.8, .38]], [[.82, .3], [.82, .7], [.7, .95], [.4, 1], [.18, .88]]],
+  // Wie Kinder sie schreiben (gemessen 05.12.: ohne Formprüfung als 8 oder 3 gelesen)
+  'Bogen eingerollt (wie g)': [[[.85, .3], [.65, .05], [.3, .05], [.15, .3], [.35, .5], [.8, .4], [.85, .3], [.85, .7], [.75, .95], [.45, 1], [.2, .88], [.2, .72], [.35, .68]]],
+  'Bogen stark eingerollt': [[[.85, .3], [.65, .05], [.3, .05], [.15, .3], [.35, .5], [.8, .4], [.85, .3], [.85, .7], [.75, .95], [.45, 1], [.15, .9], [.12, .7], [.3, .62], [.45, .7]]],
+  'Bogen hoch hinaus': [[[.85, .3], [.65, .05], [.3, .05], [.15, .3], [.35, .5], [.8, .4], [.85, .3], [.88, .6], [.75, .92], [.45, 1], [.15, .85], [.1, .75]]],
+  'Schlaufe im Uhrzeigersinn': [[[.2, .25], [.4, .02], [.7, .04], [.85, .25], [.65, .45], [.3, .42], [.2, .25], [.85, .25], [.85, .6], [.75, .9], [.45, 1], [.2, .9]]],
+  'kleine Schlaufe, Bogen weit': [[[.8, .22], [.6, .02], [.3, .04], [.2, .2], [.35, .35], [.7, .3], [.8, .2], [.85, .6], [.75, .92], [.4, 1], [0, .85]]],
+};
+// Sechsen, wie Kinder sie schreiben (große Schlaufe: ohne Formprüfung oft als 5 gelesen), und Fünfen, die keine 6 werden dürfen
+const SECHS = {
+  'Bogen, Schlaufe zu': [[[.8, .05], [.5, 0], [.25, .2], [.12, .55], [.2, .88], [.5, 1], [.8, .88], [.85, .65], [.6, .5], [.3, .55], [.15, .7]]],
+  'gerader Strich oben': [[[.7, 0], [.2, .6], [.15, .8], [.35, 1], [.7, .98], [.85, .78], [.7, .55], [.4, .52], [.18, .65]]],
+  'kleine Schlaufe': [[[.75, 0], [.4, .25], [.2, .6], [.2, .85], [.4, 1], [.65, .95], [.72, .8], [.55, .68], [.3, .72], [.2, .82]]],
+  'große Schlaufe': [[[.75, 0], [.35, .15], [.1, .45], [.1, .8], [.4, 1], [.8, .9], [.9, .6], [.6, .4], [.25, .45], [.1, .6]]],
+  'Schlaufe offen': [[[.75, 0], [.3, .3], [.12, .7], [.3, .98], [.7, .98], [.85, .72], [.6, .55], [.35, .6]]],
+  'Hakenanfang': [[[.85, .12], [.7, 0], [.4, .08], [.2, .4], [.12, .75], [.3, .98], [.7, .98], [.85, .72], [.6, .5], [.2, .65]]],
+  'zwei Striche': [[[.75, 0], [.3, .3], [.15, .75]], [[.15, .75], [.3, .98], [.7, .98], [.85, .72], [.6, .5], [.2, .65]]],
+};
+const FUENF = {
+  'Bauch rund': [[[.85, 0], [.25, 0], [.2, .4], [.5, .35], [.85, .5], [.9, .8], [.6, 1], [.2, .95], [.1, .8]]],
+  'Dach extra': [[[.2, 0], [.15, .45], [.55, .38], [.88, .6], [.85, .88], [.5, 1], [.12, .9]], [[.2, 0], [.85, 0]]],
+};
+// Achten, die keine 9 werden dürfen (rechts in der Mitte eingeschnürt)
+const ACHT = {
+  'eine Linie': [[[.5, .5], [.15, .3], [.25, .05], [.75, .05], [.85, .3], [.5, .5], [.12, .72], [.25, .97], [.75, .97], [.88, .72], [.5, .5]]],
+  'oben rechts begonnen': [[[.8, .15], [.5, 0], [.2, .15], [.3, .38], [.7, .6], [.85, .82], [.5, 1], [.15, .82], [.3, .6], [.7, .38], [.8, .15]]],
+  'Schneemann': [[[.5, 0], [.25, .12], [.25, .35], [.5, .45], [.75, .35], [.75, .12], [.5, 0]], [[.5, .45], [.15, .6], [.1, .85], [.5, 1], [.9, .85], [.85, .6], [.5, .45]]],
+  'unten groß': [[[.55, .45], [.35, .3], [.4, .05], [.7, .05], [.75, .3], [.55, .45], [.1, .7], [.2, .97], [.8, .97], [.95, .7], [.55, .45]]],
+  'schief': [[[.55, .5], [.3, .3], [.45, .03], [.85, .08], [.85, .3], [.55, .5], [.1, .68], [.15, .97], [.6, .98], [.75, .72], [.55, .5]]],
 };
 const DREI = {
   'rund': [[[.1, .1], [.5, 0], [.85, .15], [.85, .35], [.45, .5], [.9, .65], [.9, .88], [.5, 1], [.1, .9]]],
   'flach oben': [[[.1, 0], [.85, 0], [.45, .42], [.9, .6], [.9, .88], [.5, 1], [.1, .9]]],
   'spitz': [[[.1, .05], [.8, .1], [.4, .45], [.85, .6], [.8, .9], [.4, 1], [.1, .85]]],
+  'oben groß': [[[.05, .2], [.4, 0], [.85, .1], [.9, .35], [.5, .55], [.85, .7], [.85, .9], [.5, 1], [.15, .92]]],
+  'Mitte weit rechts': [[[.1, .1], [.5, 0], [.85, .15], [.85, .35], [.65, .5], [.9, .65], [.9, .88], [.5, 1], [.1, .9]]],
+  'zwei Bögen': [[[.1, .1], [.5, 0], [.85, .15], [.85, .35], [.45, .5]], [[.45, .5], [.9, .65], [.9, .88], [.5, 1], [.1, .9]]],
 };
 const GROESSEN = [[60, 100], [45, 110], [80, 90], [70, 70]];
 
@@ -75,10 +106,11 @@ function striche(form, ox, oy, sx, sy, wackel) {
 (async () => {
   const b = await chromium.launch(); const page = await b.newPage();
   await page.goto(BASE + 'zehnerweg/'); await page.waitForTimeout(500);
-  const lies = strokes => page.evaluate(async s => {
+  let maxZahl = 20; // Zehnerweg bis 100: 99
+  const lies = strokes => page.evaluate(async ([s, max]) => {
     const m = await import('/gemeinsam/ziffern.js'); await m.ladeModell();
-    const r = m.leseZahl(s, 220, 170); return r ? r.value : null;
-  }, strokes);
+    const r = m.leseZahl(s, 220, 170, max); return r ? r.value : null;
+  }, [strokes, maxZahl]);
   const regel = an => page.evaluate(an => localStorage.setItem('lernspiele:spiel', JSON.stringify({ version: 1, siebenMitQuerstrich: an, rundenProTag: 3 })), an);
   let gesamt = 0, richtig = 0; const falsch = [];
   const pruefe = async (name, soll, formen) => {
@@ -97,12 +129,27 @@ function striche(form, ox, oy, sx, sy, wackel) {
   for (const [z, f] of Object.entries(ZIFFERN)) await pruefe(String(z), +z, [f]);
   for (const [n, f] of Object.entries(NEUN)) await pruefe('9 ' + n, 9, [f]);
   for (const [n, f] of Object.entries(DREI)) await pruefe('3 ' + n, 3, [f]);
+  for (const [n, f] of Object.entries(ACHT)) await pruefe('8 ' + n, 8, [f]);
+  for (const [n, f] of Object.entries(SECHS)) await pruefe('6 ' + n, 6, [f]);
+  for (const [n, f] of Object.entries(FUENF)) await pruefe('5 ' + n, 5, [f]);
   await pruefe('19 (Bogen weit)', 19, [EINS['mittlerer Anstrich'], NEUN['Bogen weit']]);
   await pruefe('11 (lange Anstriche)', 11, [EINS['langer Anstrich'], EINS['mittlerer Anstrich']]);
   await pruefe('17', 17, [EINS['mittlerer Anstrich'], SIEBEN['Querstrich']]);
   await pruefe('14', 14, [EINS['schräg'], ZIFFERN[4]]);
   await pruefe('19', 19, [EINS['flacher Anstrich'], ZIFFERN[9]]);
   await pruefe('11 (krumm)', 11, [EINS['Anstrich fast waagerecht'], EINS['Stamm nach links']]);
+  // Zahlenraum bis 100: erste Ziffer 1–9, sonst wie bis 20
+  maxZahl = 99;
+  await pruefe('23', 23, [ZIFFERN[2], ZIFFERN[3]]);
+  await pruefe('40', 40, [ZIFFERN[4], ZIFFERN[0]]);
+  await pruefe('56', 56, [ZIFFERN[5], ZIFFERN[6]]);
+  await pruefe('60', 60, [ZIFFERN[6], ZIFFERN[0]]);
+  await pruefe('72', 72, [SIEBEN['Querstrich'], ZIFFERN[2]]);
+  await pruefe('85', 85, [ZIFFERN[8], ZIFFERN[5]]);
+  await pruefe('93 (Bogen eingerollt)', 93, [NEUN['Bogen eingerollt (wie g)'], ZIFFERN[3]]);
+  await pruefe('17 (bis 100)', 17, [EINS['mittlerer Anstrich'], SIEBEN['Querstrich']]);
+  await pruefe('11 (bis 100)', 11, [EINS['langer Anstrich'], EINS['mittlerer Anstrich']]);
+  maxZahl = 20;
   const hinweis = await page.evaluate(async s => { const m = await import('/gemeinsam/ziffern.js'); return m.leseZahl(s, 220, 170).hinweis; }, striche(SIEBEN_OHNE['Balken'], 40, 30, 60, 100, 0));
   gesamt++; if (hinweis === 'siebenOhneQuerstrich') richtig++; else falsch.push('Hinweis bei 7 ohne Querstrich fehlt: ' + hinweis);
   // Gekritzel: keine Zahl 0–20 (auch dick nachgezogen) gilt als Bild, Ausmalen und viele Striche schon

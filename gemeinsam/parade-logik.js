@@ -18,14 +18,23 @@ export const COLORS = {
 // Frühere Hausfarben werden in alten Gärten umgewandelt
 const FARB_UEBERNAHME = { mint: 'gruen' };
 export const PATTERNS = { uni: 'Einfarbig', punkte: 'Punkte', streifen: 'Streifen', sterne: 'Sterne', herzen: 'Herzen', wellen: 'Wellen' };
-export const HATS = {
+// Normale Kopfbedeckungen (alle Aufgaben) und Fantasie-Hüte (fünftes Blatt aus einer Aufgabe bis 100, Zehnerweg).
+// Beide liegen in derselben Hutschachtel; HATS enthält alle.
+export const NORMALE_HUETE = {
   krone: 'Krone', zylinder: 'Zylinder', blumen: 'Blumenkranz', pirat: 'Piratenhut', zipfel: 'Zipfelmütze', party: 'Partyhut',
   schleife: 'Schleife', koch: 'Kochmütze', bommel: 'Bommelmütze', sonne: 'Sonnenhut', zauber: 'Zaubererhut',
   kapitaen: 'Kapitänsmütze', kopfhoerer: 'Kopfhörer', cowboy: 'Cowboyhut',
 };
+// „Mädchen-“ und „Jungensachen“ bewusst beide (Grundsatz 5)
+export const FANTASIE_HUETE = {
+  einhorn: 'Einhornhorn', feen: 'Feenflügel', diadem: 'Diadem', blaulicht: 'Blaulicht',
+  bauhelm: 'Bauarbeiterhelm', ritter: 'Ritterhelm', antenne: 'Satellitenantenne', propeller: 'Propellermütze',
+};
+export const HATS = { ...NORMALE_HUETE, ...FANTASIE_HUETE };
 const HAT_ART = {
   krone: 'einer', zylinder: 'einem', blumen: 'einem', pirat: 'einem', zipfel: 'einer', party: 'einem', schleife: 'einer',
   koch: 'einer', bommel: 'einer', sonne: 'einem', zauber: 'einem', kapitaen: 'einer', kopfhoerer: '', cowboy: 'einem',
+  einhorn: 'einem', feen: '', diadem: 'einem', blaulicht: 'einem', bauhelm: 'einem', ritter: 'einem', antenne: 'einer', propeller: 'einer',
 };
 export const SPECIALS = { glitzer: 'Glitzerhaus', regenbogen: 'Regenbogenhaus', kaefer: 'Marienkäfer' };
 export const DECO = { pilz: 'Pilz', blume: 'Blume', teich: 'Teich', bank: 'Bank', kanne: 'Gießkanne', hotel: 'Schneckenhotel' };
@@ -176,10 +185,11 @@ export function neueSchnecke(z, rnd = Math.random, tag = heute(), spiel = 'zehne
   return { id: z.nextId++, name, color, pattern, hat: null, special, runs: 0, stage: 0, born: tag, spiel, ausflug: '' };
 }
 
-/** Neue Kopfbedeckung: zufällig, in 20 % der Fälle bewusst eine, die noch fehlt. */
-export function neuerHut(z, rnd = Math.random) {
-  const fehlt = Object.keys(HATS).filter(k => !z.hueteGefunden.includes(k));
-  return wahl(rnd, fehlt.length && rnd() < FEHLT_BEVORZUGT ? fehlt : Object.keys(HATS));
+/** Neue Kopfbedeckung: zufällig, in 20 % der Fälle bewusst eine, die noch fehlt. Mit fantasie aus den Fantasie-Hüten. */
+export function neuerHut(z, rnd = Math.random, fantasie = false) {
+  const alle = Object.keys(fantasie ? FANTASIE_HUETE : NORMALE_HUETE);
+  const fehlt = alle.filter(k => !z.hueteGefunden.includes(k));
+  return wahl(rnd, fehlt.length && rnd() < FEHLT_BEVORZUGT ? fehlt : alle);
 }
 
 export const laeuft = z => !!z.runde;
@@ -207,15 +217,17 @@ export function fortsetzen(z, jetzt = Date.now(), tag = heute()) {
 
 /**
  * Richtige Aufgabe: ein Salatblatt. Bei 5 Blättern kommt eine Kopfbedeckung in die Hutschachtel.
+ * Stammt das fünfte Blatt aus einer großen Aufgabe (Zehnerweg bis 100), ist es ein Fantasie-Hut.
+ * @param {{gross?: boolean}} [o]
  * @returns {{hut: string|null}|null} null, wenn keine Runde läuft (freies Üben)
  */
-export function richtig(z, rnd = Math.random) {
+export function richtig(z, rnd = Math.random, { gross = false } = {}) {
   if (!z.runde) return null;
   z.runde.geloest = (z.runde.geloest || 0) + 1;
   z.leaves++;
   let hut = null;
   if (z.leaves >= BLAETTER_PRO_HUT) {
-    hut = neuerHut(z, rnd);
+    hut = neuerHut(z, rnd, gross);
     z.hutschachtel.push(hut);
     if (!z.hueteGefunden.includes(hut)) z.hueteGefunden.push(hut);
     z.runde.huete.push(hut);
@@ -321,7 +333,9 @@ export function album(z) {
   for (const c in COLORS) for (const p in PATTERNS) haeuser[c + '|' + p] = `${COLORS[c].name}, ${PATTERNS[p]}`;
   const gruppen = [
     ['Häuser', haeuser, k => z.garden.some(s => !s.special && s.color + '|' + s.pattern === k)],
-    ['Hüte', HATS, k => z.hueteGefunden.includes(k)],
+    ['Hüte', NORMALE_HUETE, k => z.hueteGefunden.includes(k)],
+    // Erst sichtbar mit dem ersten Fantasie-Hut, damit Kinder ohne „bis 100“ keine unerreichbaren Felder sehen
+    ...(Object.keys(FANTASIE_HUETE).some(k => z.hueteGefunden.includes(k)) ? [['Fantasie-Hüte', FANTASIE_HUETE, k => z.hueteGefunden.includes(k)]] : []),
     ['Besonderes', SPECIALS, k => (k === 'glitzer' ? z.garden.some(s => s.stage >= 3) : hatWert('special', k))],
     ['Garten-Deko', DECO, k => z.deco.includes(k)],
   ];

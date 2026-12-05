@@ -28,13 +28,19 @@
     <a class="info-btn zurueck" id="b-zurueck" href="../" aria-label="Zurück zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
     <div class="brand">
       <h1>Zehnerweg</h1>
-      <small>Rechnen bis 20</small>
+      <small id="untertitel">Rechnen bis 20</small>
     </div>
     <div class="eq" id="eq" aria-live="polite"></div>
-    <div class="seg" role="group" aria-label="Rechenart">
+    <div class="seg" id="modus" role="group" aria-label="Rechenart">
       <button type="button" data-mode="plus" aria-pressed="true">Plus</button>
       <button type="button" data-mode="minus" aria-pressed="false">Minus</button>
       <button type="button" data-mode="mix" aria-pressed="false">Gemischt</button>
+    </div>
+    <!-- Nur sichtbar, wenn die Erwachsenen im „?“ „Große Zahlen bis 100“ eingeschaltet haben; dann wählt das Kind -->
+    <div class="seg" id="raum" role="group" aria-label="Zahlenraum" hidden>
+      <button type="button" data-raum="bis20" aria-pressed="true">bis 20</button>
+      <button type="button" data-raum="bis100" aria-pressed="false">bis 100</button>
+      <button type="button" data-raum="beides" aria-pressed="false">beides</button>
     </div>
     <div class="meta">
       <div class="uhr" id="uhr" role="timer" aria-label="Restzeit"><span id="uhrzeit">5:00</span><div class="sand" aria-hidden="true"><i id="sand"></i></div></div>
@@ -50,6 +56,8 @@
     <h2>Für Erwachsene</h2>
     <p>Der Weg folgt dem Arbeitsblatt: Am Anfang der Straße steht die Startzahl, im großen Kreis auf der Straße die zweite Zahl. Das Kind zerlegt sie in die beiden kleinen Kreise, rechnet erst bis zur 10 (mittleres Kästchen) und dann weiter bis zum Ergebnis am Ende der Straße. Bei Plus markiert das Herz die verliebte Zahl zur Startzahl. Bei Minus steht die Hand beim Wegnehmen bis zur 10, und das Herz zeigt, dass zweiter Kreis und Ergebnis zusammen 10 ergeben. Sind alle Felder ausgefüllt, prüft die App automatisch.</p>
     <p>Belohnung ist die Schneckenparade: Eine Runde dauert 5 Minuten und beginnt mit der ersten erkannten Zahl (Gekritzel startet nichts). Wer in der Runde mindestens 2 Aufgaben richtig löst, bekommt am Ende eine neue Schnecke. Jede richtige Aufgabe bringt ein Salatblatt, für 5 Blätter gibt es eine Kopfbedeckung. Alle Spiele teilen sich die Lernzeit pro Tag (einstellbar auf der Startseite unter „Für Erwachsene“); danach kann weiter geübt werden, aber ohne Belohnung. Zum Ausprobieren: <code>?probe</code> an die Adresse hängen (Runde 1 Minute, im Garten „Nächster Tag“).</p>
+    <p><button type="button" class="btn" id="b-gross" aria-pressed="false">Große Zahlen bis 100: aus</button></p>
+    <p>„Große Zahlen bis 100“: Ist es an, erscheint oben neben Plus/Minus/Gemischt eine zweite Reihe „bis 20 | bis 100 | beides“, und das Kind wählt selbst. Bis 100 ist derselbe Weg mit größeren Zahlen, z. B. 55 + 7: erst bis zum nächsten Zehner (60, mittleres Kästchen), dann weiter. Verliebt sind die Einer (5 und 5). Ergebnisse bleiben unter 100. „beides“ mischt leichte und große Aufgaben. Ist es aus, gibt es nur Aufgaben bis 20. Eine Schnecke gibt es wie immer für die fertige Runde; kommt das fünfte Salatblatt aus einer großen Aufgabe, gibt es einen Fantasie-Hut (Einhornhorn, Blaulicht, Ritterhelm …).</p>
     <p><button type="button" class="btn" id="b-schnecke" aria-pressed="true">Schnecke geht mit: an</button></p>
     <p>„Schnecke geht mit“: Eine Begleitschnecke sitzt neben dem Start und kriecht mit jedem richtigen Feld eine Station weiter bis ins Ziel. Bei einem falschen Feld bleibt sie einfach stehen.</p>
     <p><button type="button" class="btn" data-vollbild-knopf hidden>Vollbild</button></p>

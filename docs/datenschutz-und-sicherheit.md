@@ -36,7 +36,7 @@ Im Probe-Modus speichert alles unter `lernspiele:probe:…`, getrennt vom Garten
 
 ### Einstellungen
 
-`lernspiele:spiel` speichert nur, ob die Regel „7 nur mit Querstrich“ an ist (wahr/falsch) und die Lernzeit pro Tag (Zahl aus einer festen Liste). `lernspiele:lernzeit` speichert nur das Datum und die heute geübten Millisekunden, nicht wann oder was geübt wurde. geprüft über `speicher.js`.
+`lernspiele:spiel` speichert nur, ob „Deutsche Schreibschrift“ an ist (als `siebenMitQuerstrich`) (wahr/falsch) und die Lernzeit pro Tag (Zahl aus einer festen Liste). `lernspiele:lernzeit` speichert nur das Datum und die heute geübten Millisekunden, nicht wann oder was geübt wurde. geprüft über `speicher.js`.
 
 ### Welche Daten Numi speichert
 

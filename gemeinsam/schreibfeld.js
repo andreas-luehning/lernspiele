@@ -44,6 +44,7 @@ export class Schreibfeld {
     this.onGeloescht = onGeloescht || (() => {});
     this.strokes = []; this.cur = null; this.pid = null; this.timer = 0;
     this.value = null; this.conf = 0; this.fixed = false; this.w = 0; this.h = 0; this.punkte = 0;
+    this.maxZahl = 20; // größte Zahl im Feld (Zehnerweg bis 100: 99), siehe leseZahl
 
     this.el = el('div', 'field ' + kind); this.el.id = 'f-' + id;
     this.cv = el('canvas');
@@ -111,7 +112,7 @@ export class Schreibfeld {
     if (this.fixed) return;
     // Sieht es nach einem Bild aus, wird nicht geraten (sonst würde automatisch geprüft und es zählte als Fehler)
     this.kritzel = istGekritzel(this.strokes, this.w, this.h);
-    const r = this.kritzel ? null : leseZahl(this.strokes, this.w, this.h);
+    const r = this.kritzel ? null : leseZahl(this.strokes, this.w, this.h, this.maxZahl);
     this.value = r ? r.value : null; this.conf = r ? r.conf : 0; this.hinweis = r ? r.hinweis : null;
     const has = this.strokes.length > 0;
     this.el.classList.toggle('has', has); this.tag.hidden = !has;
