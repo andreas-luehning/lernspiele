@@ -36,6 +36,8 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | `ccr-19136fb2-snrply` | Technischer Branch einer Claude-Sitzung (Backlog-Nachtrag, diese Datei) | PR #6, #7 |
 | `claude/loving-lamport-0gk82c` | Zehnerweg bis 100, Deutsche Schreibschrift, Fantasie-Hüte (05.12.) | PR #8 |
 | `numi-einbauen` | Numi als eigene Welt in `numi/`, Teil 1: Umzug, Tippen, Runde und Lernzeit (05.12.) | PR #9 (in `numi-farbverlauf` enthalten) |
+| `burgen-meine-burg` | Burgen-Belohnung „Meine Burg“ (05.12.) | PR #11 |
+| `ccr-5c6798b3-l87ub8` | Alter Name von `burgen-meine-burg` | PR #11 (älterer Stand) |
 | `numi-farbverlauf` | Numis Farbverlauf als eigene Welt, „Andere Stufe“, nach der Lernzeit nur Übung (05.12.) | PR #9 |
 
 ## Nicht in `main`

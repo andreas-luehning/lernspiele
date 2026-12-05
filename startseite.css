@@ -47,6 +47,11 @@
 .k-silber { fill: #dfe5ee; stroke: #7f8ba0; stroke-width: 3; } .k-kristall { fill: #cfeaff; stroke: #3f7fbf; stroke-width: 3; }
 .k-b { stroke-width: 2.4; stroke-linejoin: round; fill-opacity: .4; }
 .k-b-turm { fill: #2E9BFF; stroke: #2E9BFF; } .k-b-mitte { fill: #FFC400; stroke: #e0a800; } .k-b-dach { fill: #FF3D5A; stroke: #FF3D5A; }
+/* Meine Burg: gezeichnet wie auf der Belohnungsseite (Kontur wie Schnecken und Amulette) */
+.k-mb-huegel, .k-mb-stein, .k-mb-tor, .k-mb-fenster, .k-mb-dach, .k-mb-fahne, .k-mb-stern { stroke: #3a4675; stroke-width: 2.4; stroke-linejoin: round; }
+.k-mb-huegel { fill: #a7e08f; } .k-mb-stein { fill: #f3d79e; } .k-mb-tor { fill: #b7794a; } .k-mb-fenster { fill: #ffd45e; }
+.k-mb-dach { fill: #ff8fb8; } .k-mb-fahne { fill: #5aa8ff; } .k-mb-stern { fill: #fff; stroke-width: 1.4; }
+.k-mb-stange { stroke: #3a4675; stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .k-numi { fill: #ffc93c; } .k-numi-bauch { fill: #ffe08a; } .k-pupille { fill: #2a2342; }
 .k-mund { fill: none; stroke: #2a2342; stroke-width: 3; stroke-linecap: round; }
 .k-numi-stern { fill: #fff; stroke: #f2a900; stroke-width: 1.5; }

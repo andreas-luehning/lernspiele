@@ -12,19 +12,31 @@
 .burg-funkeln { opacity: 0; transform-box: fill-box; transform-origin: center; animation: burg-funkeln 1.2s ease-in-out; }
 @keyframes burg-funkeln { 0% { opacity: 0; transform: scale(.3); } 45% { opacity: .75; transform: scale(1) rotate(45deg); } 100% { opacity: 0; transform: scale(.3) rotate(90deg); } }
 
-/* Statistik (vorläufig statt Belohnung) */
-.statistik { flex: none; display: grid; grid-template-columns: repeat(2, auto); gap: 4px 14px; margin: 0; padding: 10px 12px;
+/* Statistik für Erwachsene (im „?“-Feld) */
+.statistik { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; margin: 0 0 6px; padding: 6px 8px;
   border: 2px solid var(--rule); border-radius: 16px; background: var(--sheet); }
-.statistik div { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
-.statistik dt { font: 700 .78rem var(--body); color: var(--muted); text-align: center; }
-.statistik dd { margin: 0; font: 800 1.3rem var(--display); font-variant-numeric: tabular-nums; }
+.statistik div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.statistik dt { font: 700 .72rem var(--body); line-height: 1.15; color: var(--muted); text-align: center; }
+.statistik dd { margin: 0; font: 800 1.15rem var(--display); font-variant-numeric: tabular-nums; }
 
-/* Statistik als schmale Zeile über dem Hinweis, damit die Rechnung Platz hat */
-.app .schatz { flex-direction: column; align-items: stretch; gap: 10px; }
-.statistik { grid-template-columns: repeat(4, 1fr); gap: 4px 8px; padding: 6px 8px; }
-.statistik div { min-width: 0; }
-.statistik dt { font-size: .72rem; line-height: 1.15; }
-.statistik dd { font-size: 1.15rem; }
+/* Meine Burg im Spiel: unten klein neben dem Hinweis, oben ein Knopf zur Seite „Meine Burg“ */
+/* Schmale Zeile über dem Hinweis, damit die Rechnung (bis zu 5 Zahlen) die ganze Breite hat */
+.app .schatz { flex-direction: column; align-items: stretch; gap: 8px; }
+.burg-platz { display: flex; align-items: center; gap: 12px; flex: none; color: inherit; text-decoration: none; border-radius: 16px; }
+.burg-platz .mb-bild { flex: none; width: 104px; border-radius: 10px; border-width: 2px; }
+.burg-platz .mb-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.burg-platz .a-text { text-align: left; font-size: 1rem; }
+.burg-platz.heute-fertig .mb-bild { opacity: .55; filter: grayscale(.6); }
+@media (max-width: 600px), (max-height: 700px) { .burg-platz .mb-bild { width: 76px; } }   /* Handy: der Tisch braucht die Höhe */
+.mb-punkte { display: flex; gap: 6px; }
+.mb-punkte i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: transparent; box-sizing: border-box; }
+.mb-punkte i.voll { background: var(--ink); animation: pop .5s ease; }
+.kiste-burg { width: 40px; height: 36px; display: block; }
+.kiste-burg path, .kiste-burg rect { stroke: #3a4675; stroke-width: 1.6; stroke-linejoin: round; }
+.kiste-burg .kb-turm, .kiste-burg .kb-mitte { fill: #f3d79e; }
+.kiste-burg .kb-dach { fill: #ff8fb8; }
+.kiste-burg .kb-tor { fill: #b7794a; }
+.kiste.pop .kiste-burg { animation: pop .7s ease; }
 
 /* Acryl wirkt wie ein Farbfilter über dem Licht des Tisches: Farbe multipliziert sich mit der Platte */
 .acryl-koerper { mix-blend-mode: multiply; }
@@ -52,4 +64,18 @@
   .rechnung { gap: 4px; }
   .rechnung .chip { min-width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
   .rechnung .plus { font-size: 1.1rem; }
+}
+
+/* Stufen-Knöpfe: kleiner Stein in der Farbe der Burg, die man dort baut (Sandstein, Backstein, Marmor, Kristall) */
+#stufen button::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; vertical-align: 1px; rotate: 45deg; border-radius: 2px;
+  border: 2px solid var(--line); background: var(--stein);
+}
+#stufen button[data-stufe="0"] { --stein: #f3d79e; }
+#stufen button[data-stufe="1"] { --stein: #f19a78; }
+#stufen button[data-stufe="2"] { --stein: #eef1f8; }
+#stufen button[data-stufe="3"] { --stein: linear-gradient(135deg, #f2fbff, #9fd2f7); }
+@media (max-width: 600px) {                     /* Handy: Stein kleiner, damit die vier Stufen in eine Zeile passen */
+  #stufen button { padding-inline: 7px; }
+  #stufen button::before { width: 7px; height: 7px; margin-right: 4px; border-width: 1.5px; }
 }

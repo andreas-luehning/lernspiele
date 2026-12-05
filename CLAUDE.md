@@ -56,10 +56,14 @@ leuchttisch/            Spiel 2 (Entwurf): Edelsteine zählen und zerlegen, Amul
   index.html, leuchttisch.css, leuchttisch.js (Seite)
   aufgaben.js           Aufgaben, Streuen, Amulett-Regeln (ohne DOM, direkt testbar)
   steine.js             Edelsteine und Amulett als SVG (Amulett: Rahmen in Materialfarbe, ein großer Stein, füllt sich in 10 Schritten)
-burgen/                 Spiel 3 (Probe, Kachel nur im Probe-Modus): Burg aus Acryl-Bausteinen zählen, 4 Stufen, Statistik statt Belohnung
+burgen/                 Spiel 3 (Probe, Kachel nur im Probe-Modus): Burg aus Acryl-Bausteinen zählen, 4 Stufen, Runde und Lernzeit, Belohnung „Meine Burg“
   index.html, burgen.css, burgen.js (Seite; Layout und Tisch aus leuchttisch/leuchttisch.css)
-  burg-logik.js         Stufen, Generator (schmal: Turm·Mitte·Turm; breit: mit Mauern), Fragen, Anordnung, Antworten, Speicher (ohne DOM, direkt testbar)
+  burg-logik.js         Stufen, Generator (schmal: Turm·Mitte·Turm; breit: mit Mauern), Fragen, Anordnung, Antworten, Statistik (ohne DOM, direkt testbar)
   burg.js               Bauteile als SVG (Formen wie im Prototyp), Lichtschein, Zählplaketten und Ringe, „Licht aus“, Funkeln
+  meine-burg-logik.js   Meine Burg: eine Burg pro Stufe (Material der Stufe), 10 Bauteile, 15 Schmuckstücke (3 besondere nur auf schweren Stufen), Aussuchen, Truhe, Runde, ganzer Speicher `lernspiele:burgen` (ohne DOM)
+  meine-burg-bild.js    Gezeichnete Burg (Stil wie Amulette/Schnecken) Bauteil für Bauteil, fertig mit Abendhimmel und Licht; Schmuck als SVG
+  meine-burg.js, .css   Aussuchen (nächste Burg, Schmuck) Schritt für Schritt, Fenster im Spiel, Burg- und Schmuckbilder
+meine-burg/             Belohnungsseite der Burgen: Aussuchen (falls offen), angefangene Burgen je Stufe, Schatztruhe (an-/ablegen), fertige Burgen, Album (12 Burgen, 15 Schmuck)
 numi/                   Spiel 4: Numi, Plus und Minus bis 20 in 9 Stufen, Sterne und „Numis Freunde“
   index.html, numi.css  Seite (fester Kopf: Zurück, Tag/Nacht, „?“), Aussehen mit Tokens aus theme.css
   app.js                Oberfläche mit React (ES-Modul, React global aus vendor/), Runde und Lernzeit aus gemeinsam/
@@ -73,7 +77,7 @@ docs/                   Beschreibungen, Regeln, Fotos der Arbeitsblätter
   uebergaben/           Gelieferte Aufträge zu den Leuchttisch-Prototypen (nicht verändern)
 prototypen/             Die Prototypen aus der Ideenphase (nicht verändern, nur als Vorlage)
 werkzeuge/              Trainingsskript für das Ziffern-Modell, icons.js (App-Symbole erzeugen)
-tests/                  logik.mjs, parade-logik.mjs (Node); browser.js, parade-browser.js, ziffern-browser.js, app-browser.js, layout-browser.js, leuchttisch-browser.js, burgen-browser.js, numi-browser.js (Playwright, Server auf Port 8123)
+tests/                  logik.mjs, parade-logik.mjs (Node); browser.js, parade-browser.js, ziffern-browser.js, app-browser.js, layout-browser.js, leuchttisch-browser.js, burgen-browser.js, meine-burg-browser.js, numi-browser.js (Playwright, Server auf Port 8123)
 ```
 
 ## Stand
@@ -85,7 +89,8 @@ tests/                  logik.mjs, parade-logik.mjs (Node); browser.js, parade-b
 - **Burgen (Probe, Branch `burgen-probe`, baut auf `leuchttisch-effekte` auf):** eigene Kachel, vorerst nur im Probe-Modus sichtbar. Burg mit den Formen aus dem Prototyp in klarem Acryl-Look auf dem Leuchttisch (Milchglas, Lichtschein, subtiles Funkeln). Vier Stufen: Klein (6–10, Turm · Mitte · Turm), Groß (10–20, breit mit gleichen Türmen und Mauern), Ungleich (8–15, Türme verschieden), Versteckt (8–18, breit, auf der rechten Hälfte geht nach 1 s das Licht aus). In Klein und Groß ab und zu andere Fragen (ein Turm, eine Farbe). Abwechslung: kein Muster aus den letzten Burgen, keine „Raketen“. Vier Antworten, „Zeig mir's“; Statistik je Stufe (`lernspiele:burgen`) statt Belohnung, noch ohne Runde und Lernzeit. Regeln: `docs/burgen.md`.
 - **Zehnerweg bis 100 und Deutsche Schreibschrift (05.12., Branch `claude/loving-lamport-0gk82c`):** Im „?“ des Zehnerwegs schalten Erwachsene „Große Zahlen bis 100“ frei, dann wählt das Kind oben neben Plus/Minus/Gemischt „bis 20 / bis 100 / beides“ (über den nächsten Zehner, z. B. 55 + 7, Ergebnisse bis 99; Erkennung liest dann 10–99). Schalter „Deutsche Schreibschrift“ auf der Startseite statt „7 mit Querstrich“ (Paket aus 1, 6, 7 und 9: 1 mit Anstrich, 6 mit großer Schlaufe, 7 mit Querstrich, 9 mit Bogen unten, auch eingerollt). Infofeld im Zehnerweg mit × und Tippen daneben. Fantasie-Hüte (8, in derselben Hutschachtel): kommt das fünfte Salatblatt aus einer Aufgabe bis 100; Album-Teil „Fantasie-Hüte“ erscheint mit dem ersten Fund. Regeln: `docs/zehnerweg.md`.
 - **Numi (fertig, Branch `numi-schreiben`, 05.12.):** Numi liegt ganz in `numi/` (React lokal, kein Build), eigener Speicher `lernspiele:numi`, gemeinsame Runde und Lernzeit, Sterne nur während einer Runde, „Numis Freunde“, eigener Himmel mit weißen Kugeln (hell und Nacht), nach der Lernzeit nur Übung. Antwort **tippen oder schreiben** (Einstellung für Erwachsene im „?“, Standard tippen; Schreiben über `gemeinsam/eingabe.js`). **Für Kinder sichtbar** (Kachel „Plus und Minus bis 20“). Regeln: `docs/numi.md`. Offen: Startseite nach Welten ordnen.
-- **Danach:** Rundenbelohnung am Leuchttisch, eigene Belohnung für die Burgen, später Profile für mehrere Kinder, Numi als eigene Welt.
+- **Burgen-Belohnung „Meine Burg“ (05.12., Branch `burgen-meine-burg`, vorher `ccr-5c6798b3-l87ub8`):** Burgen an Runde und Lernzeit angeschlossen (Uhr, erste Antwort startet), automatisch weiter nach der richtigen Antwort. Gezeichnete Burg im Amulett-Stil, die während der Runde **Bauteil für Bauteil** wächst (2 richtige Burgen pro Bauteil, einstellbar 1/2/3; 10 Bauteile). **Jede Stufe hat ihre eigene Burg** im Material der Stufe (Sandstein, Backstein, Marmor, Kristall; Stein auf dem Stufen-Knopf), beim ersten Besuch einer Stufe sucht das Kind die Form aus (Märchenschloss, Ritterburg, Wasserburg). Fertig: Abendhimmel, Licht, Funkeln, nächste aussuchen. Eine fertige Runde mit mindestens 2 richtigen = ein Schmuckstück zum Aussuchen (Fahne, Tier, Fantasie) für die gemeinsame Schatztruhe; **besondere Stücke** (Kronenfahne, Einhorn, Leuchtpilze) nur mit 2 richtigen auf „Ungleich“ oder „Versteckt“. Seite `meine-burg/` (Kachel nur im Probe-Modus) mit allen Burgen im Bau, Truhe und Album (12 Burgen + 15 Schmuck). Statistik im „?“. Regeln: `docs/burgen.md`.
+- **Danach:** Rundenbelohnung am Leuchttisch, Extras für die Burgen, später Profile für mehrere Kinder, Numi als eigene Welt.
 - `prototypen/zehnerweg.html` ist ein funktionierender Prototyp in einer Datei (Modell eingebettet). `prototypen/zehnerweg.quelle.html` ist dieselbe Datei mit dem Platzhalter `__MODEL__` statt der Gewichte; die Gewichte liegen in `werkzeuge/ziffern-modell/model.json`.
 - `prototypen/schneckenparade.html` ist eine Probe der Belohnung. Die Aufgaben werden dort per Knopf simuliert.
 - Genaue Regeln: `docs/zehnerweg.md`, `docs/schneckenparade.md`. Ideen und offene Fragen: `docs/ideen-und-offene-fragen.md`.
