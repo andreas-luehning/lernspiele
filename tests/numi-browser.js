@@ -47,6 +47,8 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
   chk(/Content-Security-Policy/.test(html) && /name="referrer" content="no-referrer"/.test(html) && /name="robots" content="noindex"/.test(html), 'CSP-, Referrer- und Robots-Meta vorhanden');
   chk(!/['"]numi-save-v1['"]|\(['"]style['"]/.test(js) && !/\bminutes\b/.test(js), 'Kein alter Speicher, kein <style> per React, keine Minuten-Einstellung');
 
+  chk(!/k-himmel|linearGradient/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) && !/\.k-h[123]\b/.test(fs.readFileSync(path.join(ROOT, 'startseite.css'), 'utf8')), 'Numi-Kachel ohne Verlauf (kein k-himmel, kein linearGradient, keine .k-h1–3)');
+
   // 1. Laden (Probe-Modus: Runde 1 Minute, eigener Speicher)
   const page = await neueSeite();
   await page.goto(BASE + 'numi/?probe');
