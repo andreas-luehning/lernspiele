@@ -18,18 +18,18 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | Branch | Was es war | Wohin |
 |---|---|---|
 | `ccr-29524a97-75n5t5` | Zehnerweg aus dem Prototyp aufgeteilt, Startseite (06.11.) | PR #1 |
-| `fix-eins-sieben` | Zahlenerkennung: deutsche 1 nicht mehr als 7 (06.11.) | über PR #2 |
-| `schneckenparade` | Schneckenparade, Garten-Seite mit Reitern (07.11.) | über PR #2 |
-| `mockup-sammelalbum` | Entwurf Sammelalbum in Bildern (07.11.) | über PR #2 |
-| `belohnung-neu` | Belohnungsmodell: Schnecke pro Runde, Hutschachtel, Lernzeit (08.11.) | über PR #2 |
-| `zehnerweg-weiter-knopf` | Runder Weiter-Knopf am Ende der Schneckenstraße (08.11.) | über PR #2/#3 |
-| `ccr-845aebde-hjh0o5` | Leuchttisch mit Leiste links/rechts (08.11.), gleicher Stand wie `leuchttisch-mit-belohnung` | über PR #2 |
+| `fix-eins-sieben` | Zahlenerkennung: deutsche 1 nicht mehr als 7 (06.11.) | in `main` (geprüft 05.12.) |
+| `schneckenparade` | Schneckenparade, Garten-Seite mit Reitern (07.11.) | in `main` (geprüft 05.12.) |
+| `mockup-sammelalbum` | Entwurf Sammelalbum in Bildern (07.11.) | in `main` (geprüft 05.12.) |
+| `belohnung-neu` | Belohnungsmodell: Schnecke pro Runde, Hutschachtel, Lernzeit (08.11.) | in `main` (geprüft 05.12.) |
+| `zehnerweg-weiter-knopf` | Runder Weiter-Knopf am Ende der Schneckenstraße (08.11.) | in `main` (geprüft 05.12.) |
+| `ccr-845aebde-hjh0o5` | Leuchttisch mit Leiste links/rechts (08.11.), gleicher Stand wie `leuchttisch-mit-belohnung` | in `main` (geprüft 05.12.) |
 | `leuchttisch-mit-belohnung` | Leuchttisch, Schatzkammer, Schneckenparade, Offline-App (08.11.) | PR #2 |
-| `ehrliche-runde` | Runde nur mit echter Mitarbeit (09.11.) | über PR #3 |
-| `entwurf-hausfarben-rosa-lila` | Hausfarben: Rosa und Lila zurück (09.11.) | über PR #3 |
-| `fix-start-garten` | Startgarten sofort speichern (09.11.) | über PR #3 |
+| `ehrliche-runde` | Runde nur mit echter Mitarbeit (09.11.) | in `main` (geprüft 05.12.) |
+| `entwurf-hausfarben-rosa-lila` | Hausfarben: Rosa und Lila zurück (09.11.) | in `main` (geprüft 05.12.) |
+| `fix-start-garten` | Startgarten sofort speichern (09.11.) | in `main` (geprüft 05.12.) |
 | `ehrliche-runde-mit-weiter-knopf` | Ehrliche Runde, Weiter-Knopf, Schnecke geht mit, Hausfarben (15.11.) | PR #3 |
-| `leuchttisch-effekte` | Leuchttisch realistischer: Steine, Lichtflecken, Milchglas (27.11.) | über PR #4 |
+| `leuchttisch-effekte` | Leuchttisch realistischer: Steine, Lichtflecken, Milchglas (27.11.) | in `main` (geprüft 05.12.) |
 | `burgen-probe` | Burgen (Probe), dazu der Backlog-Nachtrag vom 29.11. | PR #4, Nachtrag PR #6 |
 | `burgen-frontend-amulette` | Amulett-Größe, Infofeld ×, Burgen mit Leiste/Licht/Schreiben, neue Bögen (05.12.) | PR #5 |
 | `ccr-19136fb2-snrply` | Technischer Branch einer Claude-Sitzung (Backlog-Nachtrag, diese Datei) | PR #6, #7 |
