@@ -212,7 +212,7 @@ function App() {
 
   const startSession = stageId => {
     stageIdRef.current = stageId;
-    sessionRef.current = { stageId, results: [], startTs: Date.now(), offen: true, unlockedAtStart: computeUnlocked(Z.stages) };
+    sessionRef.current = { stageId, results: [], startTs: Date.now(), offen: true, gezaehlt: false, unlockedAtStart: computeUnlocked(Z.stages) };
     setDoneCount(0); setStreak(0); setFriendPopup(null); setHinweis(null); setConfetti(false);
     newProblem();
     zeige('play');
@@ -227,7 +227,7 @@ function App() {
     const correct = uebung ? sess.results.filter(c => c === 'clean').length : 0;
     const newFriends = uebung ? computeUnlocked(Z.stages).filter(i => !sess.unlockedAtStart.includes(i)) : [];
     const prevDone = Z.last ? Z.last.done : null;
-    if (uebung) {
+    if (uebung && sess.gezaehlt) {   // freies Üben (nach der Lernzeit) kommt nicht in Verlauf, Bestwert und „letztes Mal“
       const durationSec = Math.round((Date.now() - (sess.startTs || Date.now())) / 1000);
       aendern(z => {
         z.last = { done, correct };
@@ -237,7 +237,7 @@ function App() {
     }
     setReport({
       uebung, done, correct, prevDone, newFriends, stageId: sess.stageId, results: sess.results,
-      rundeFertig, rundeSterne: erg ? erg.sterne : 0, lernzeitUm: !!(erg && erg.lernzeitUm),
+      rundeFertig, rundeSterne: erg ? erg.sterne : 0, lernzeitUm: !!(erg && erg.lernzeitUm), nurUebung: uebung && !sess.gezaehlt,
     });
     setFriendPopup(null); setConfetti(false); setHinweis(null);
     zeige(ziel);
@@ -308,12 +308,17 @@ function App() {
       setConfetti(true);
       sess.results.push(category);
       setDoneCount(d => d + 1);
-      const sid = stageIdRef.current;
-      const newSt = updateStageStat(Z.stages[sid] || blankStat(), clean, newStreak);
-      const before = computeUnlocked(Z.stages);
-      const justUnlocked = computeUnlocked({ ...Z.stages, [sid]: newSt }).filter(i => !before.includes(i));
-      let bonus = 0;
-      aendern(z => { z.stages[sid] = newSt; bonus = sterneVergeben(z, clean, newStreak).bonus; });   // Sterne nur in einer Runde
+      // Zählt nur, solange eine Runde läuft. Ist die Lernzeit um, ist es nur Übung: kein Lernstand, keine Freunde, keine Sterne.
+      const zaehlt = !!Z.runde;
+      let justUnlocked = [], bonus = 0;
+      if (zaehlt) {
+        sess.gezaehlt = true;
+        const sid = stageIdRef.current;
+        const newSt = updateStageStat(Z.stages[sid] || blankStat(), clean, newStreak);
+        const before = computeUnlocked(Z.stages);
+        justUnlocked = computeUnlocked({ ...Z.stages, [sid]: newSt }).filter(i => !before.includes(i));
+        aendern(z => { z.stages[sid] = newSt; bonus = sterneVergeben(z, clean, newStreak).bonus; });
+      }
       if (bonus) {
         setStreakMsg(`🔥 ${newStreak} in Folge! +5 ⭐`);
         setTimeout(() => setStreakMsg(null), 1800);
@@ -404,6 +409,7 @@ function App() {
           r.lernzeitUm && h('p', { className: 'zh-lobtext klein' }, LERNZEIT_UM)),
         r.uebung && h(React.Fragment, null,
           h('div', { className: 'zh-rhead' }, !r.rundeFertig && h(Mascot, { size: 56, mood: 'right' }), h('h2', { className: 'zh-h2' }, 'Dein Bericht')),
+          r.nurUebung && h('p', { className: 'zh-frei', id: 'nur-uebung', role: 'status' }, LERNZEIT_UM),
           h('div', { className: 'zh-bignum' }, r.done, h('small', null, 'geschafft')),
           h('div', { className: `zh-repdots${r.results.length > 40 ? ' small' : ''}` },
             r.results.slice(0, 80).map((cat, i) => h('span', { key: i, className: `zh-rdot ${cat}` }))),
@@ -411,7 +417,7 @@ function App() {
             h('span', { className: 'zh-rdot clean' }), ' allein  ', h('span', { className: 'zh-rdot help' }), ' mit Hilfe  ',
             h('span', { className: 'zh-rdot retry' }), ' nach Korrektur'),
           h('div', { className: 'zh-rightlbl' }, r.correct, ' gleich richtig ✓'),
-          r.prevDone != null && h('div', { className: 'zh-compare' },
+          r.prevDone != null && !r.nurUebung && h('div', { className: 'zh-compare' },
             h('div', { className: 'zh-bw' },
               h('span', { className: 'zh-bn old' }, r.prevDone),
               h('span', { className: 'zh-bar old', style: { height: `${20 + r.prevDone / maxv * 80}px` } }),
@@ -442,7 +448,7 @@ function App() {
       h('h2', { className: 'zh-h2' }, 'Für Erwachsene'),
       h('div', { className: 'zh-card zh-block zh-text' },
         h('p', null, 'Numi übt Plus und Minus bis 20 in 9 Stufen. Eine Stufe ist sicher, wenn nach mindestens 25 Aufgaben von den letzten 20 mindestens 16 gleich richtig waren; dann kommt ein neuer Freund. „Zeig mir’s“ zeigt das Zwanzigerfeld und einen Rechentipp, nie das Ergebnis.'),
-        h('p', null, 'Eine Runde dauert 5 Minuten und beginnt mit der ersten Antwort. Die Uhr hält an, wenn eine Minute niemand antwortet oder das Spiel verlassen wird, und zählt zur gemeinsamen Lernzeit aller Spiele (einstellbar auf der Startseite unter „Für Erwachsene“). Sterne gibt es nur während einer Runde; ist die Lernzeit um, geht freies Üben ohne Sterne. Nach jeder fertigen Runde gibt es Konfetti und ein Lob von Numi.'),
+        h('p', null, 'Eine Runde dauert 5 Minuten und beginnt mit der ersten Antwort. Die Uhr hält an, wenn eine Minute niemand antwortet oder das Spiel verlassen wird, und zählt zur gemeinsamen Lernzeit aller Spiele (einstellbar auf der Startseite unter „Für Erwachsene“). Sterne, Lernstand und neue Freunde gibt es nur während einer Runde. Ist die Lernzeit um, geht freies Üben: Numi lobt weiter, aber es zählt nichts (keine Sterne, kein Lernstand, kein Eintrag bei „Letzte Übungen“). Nach jeder fertigen Runde gibt es Konfetti und ein Lob von Numi.'),
         h('p', { id: 'lernzeit-heute' }, `Lernzeit heute: ${Math.min(minHeute, minGesamt)} von ${minGesamt} Minuten.`),
         h('p', null, 'Alles bleibt auf diesem Gerät. Es wird nichts gesendet.')),
       h('div', { className: 'zh-card zh-block' },

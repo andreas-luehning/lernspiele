@@ -111,11 +111,18 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
   await page.reload(); await page.waitForTimeout(500);
   chk(/Lernzeit für heute ist um/.test(await page.textContent('.zh-main')) && await page.locator('#sterne.aus').count() === 1, 'Lernzeit um: Hinweis und blasser Sternzähler');
   const s0 = await sterne(page);
+  const vorher = await page.evaluate(() => { const z = JSON.parse(localStorage.getItem('lernspiele:probe:numi')); return JSON.stringify({ stages: z.stages, history: z.history, last: z.last, best: z.best }); });
   await page.click('#b-los'); await page.waitForTimeout(300);
   await antworten(page, true); await page.waitForTimeout(300);
   chk(await page.locator('.zh-opt.right').count() === 1 && await sterne(page) === s0, 'Freies Üben: richtig gelöst, aber kein Stern');
   chk(await page.evaluate(() => JSON.parse(localStorage.getItem('lernspiele:probe:numi')).runde === null), 'Freies Üben startet keine Runde');
   await page.waitForTimeout(1300);
+  for (let i = 0; i < 3; i++) { await antworten(page, true); await page.waitForTimeout(1500); }
+  const nachher = await page.evaluate(() => { const z = JSON.parse(localStorage.getItem('lernspiele:probe:numi')); return JSON.stringify({ stages: z.stages, history: z.history, last: z.last, best: z.best }); });
+  chk(nachher === vorher, 'Freies Üben ist nur Übung: Lernstand, Verlauf, Bestwert und „letztes Mal“ unverändert');
+  await page.click('#b-fertig'); await page.waitForTimeout(400);
+  chk(await page.locator('#nur-uebung').isVisible() && await page.locator('.zh-compare').count() === 0 && (await page.textContent('.zh-bignum')).startsWith('4'), 'Bericht nach freiem Üben: 4 geschafft, Satz zur Lernzeit, kein Vergleich');
+  await page.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-nur-uebung.png') });
   await page.evaluate(() => localStorage.removeItem('lernspiele:probe:lernzeit'));
 
   // 6. Manipulierter Speicher wird abgefangen

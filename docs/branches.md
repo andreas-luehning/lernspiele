@@ -41,7 +41,7 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | Branch | Was es ist | Entscheidung |
 |---|---|---|
 | `numi-einbauen` | Numi als eigene Welt in `numi/` (Regeln in `docs/numi.md`). Teil 1 gebaut (05.12.): Umzug, Tippen, Runde und Lernzeit, Speicher `lernspiele:numi`, Kachel nur im Probe-Modus. | Überholt durch `numi-farbverlauf` (enthält alles hiervon); darf nach dessen Merge weg. |
-| `numi-farbverlauf` | Baut auf `numi-einbauen` auf, dazu `main` (Zehnerweg bis 100): Numis Farbverlauf als eigene Welt (hell und Nacht), Knopf „Andere Stufe“ statt Numi-Symbol im Bericht, Untertitel der Startseite passt sich an (05.12.). | **Zum Testen auf dem Tablet deployen.** Teil 2 (Schreiben) folgt. |
+| `numi-farbverlauf` | Baut auf `numi-einbauen` auf, dazu `main` (Zehnerweg bis 100): Numis Farbverlauf als eigene Welt (hell und Nacht), Knopf „Andere Stufe“ statt Numi-Symbol im Bericht, Untertitel der Startseite passt sich an, nach der Lernzeit nur Übung (05.12.). | Tablet-Test gut (05.12.), per Pull Request nach `main`. Danach darf er weg. Teil 2 (Schreiben) auf eigenem Branch `numi-schreiben`. |
 | `zehner-und-einer-entwurf` | Entwurf „Zehner und Einer“ (17.11.): Aufgabe 7 vom Arbeitsblatt, Rechnen bis 100 ohne Zehnerübergang mit Ergänzungsaufgaben (64 − ▢ = 24); eigener Ordner `zehnerundeiner/`, `docs/zehnerundeiner.md`, Test. Nur über die eigene Adresse erreichbar. | Laut Lehrkraft vermutlich ein fehlgeschlagener Versuch (05.12.). Darf gelöscht werden; die Idee steht hier. |
 
 ## Gelöscht
