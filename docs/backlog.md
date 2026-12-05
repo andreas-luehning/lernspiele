@@ -73,6 +73,8 @@ Richtung für alle: **Steine zum Verschieben** (Kind bewegt die Steine mit Finge
 
 Grundsatz 7 beachten: Durchhalten bringt die Hauptbelohnung, Richtigrechnen bringt Extras.
 
+- [ ] **Mehr Kopfbedeckungen in Sets** (Natur & Garten, Klassiker, Berufe, Feste, Kurioses; etwa 70 Arten), umsetzen, wenn die bisherigen knapp werden (etwa Mitte Dezember). Liste und Ausschlüsse: `ideen-und-offene-fragen.md`, „Weitere Kopfbedeckungen“. Vorher Regeln und Tempo in `schneckenparade.md`. — **Opus**
+
 - [ ] Freischalten über Durchhalten (Übungstage, fertige Runden), nicht über Fehlerfreiheit; Erwachsene können alles freigeben. — **Opus**
 - [x] Belohnung, wenn der Zehnerweg über 20 geht: Fantasie-Kopfbedeckungen (erledigt 05.12., 8 Fantasie-Hüte, siehe `schneckenparade.md`). — **Sonnet**
 - [x] Weitere lustige Kopfbedeckungen: Blaulicht, Satellitenantenne, Bauarbeiterhelm (als Fantasie-Hüte für Aufgaben bis 100, 05.12.). — **Sonnet**
