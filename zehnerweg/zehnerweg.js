@@ -2,14 +2,15 @@
 import { ladeModell } from '../gemeinsam/ziffern.js';
 import { Schreibfeld, alleNeuZeichnen } from '../gemeinsam/schreibfeld.js';
 import { lesen, schreiben, vorhanden, altLesen } from '../gemeinsam/speicher.js';
-import { ORDER, neueAufgabe, tipp, zeichen, herzFeld, bewerten } from './aufgaben.js';
+import { ORDER, neueAufgabe, tipp, zeichen, herzFeld, bewerten, ZAHLENRAEUME } from './aufgaben.js';
 import { Runde, PROBE, uhrText } from '../gemeinsam/runde.js';
 import { ParadeStreifen, zeigeBlaetter, rueckblick } from '../gemeinsam/parade.js';
 import { richtig, falsch, parade, rechenhelfer, HATS, BLAETTER_PRO_HUT, MIN_RICHTIG } from '../gemeinsam/parade-logik.js';
 import { snailSVG, svgElement } from '../gemeinsam/parade-bilder.js';
+import { infoFeld } from '../gemeinsam/erwachsene.js';
 
 /* ---------- Gespeicherter Zustand ---------- */
-const STANDARD = { gespiegelt: false, modus: 'plus', schnecke: true };
+const STANDARD = { gespiegelt: false, modus: 'plus', schnecke: true, zahlenraum: 20 };
 const MODI = ['plus', 'minus', 'mix'];
 let zustand;
 if (vorhanden('zehnerweg')) {
@@ -19,6 +20,7 @@ if (vorhanden('zehnerweg')) {
   zustand = { ...STANDARD, gespiegelt: altLesen('zehnerweg-flip') === '1' };
 }
 if (!MODI.includes(zustand.modus)) zustand.modus = 'plus';
+if (!ZAHLENRAEUME.includes(zustand.zahlenraum)) zustand.zahlenraum = 20;
 const speichern = () => schreiben('zehnerweg', zustand);
 
 /* ---------- Geometrie (waagerecht; Hochformat dreht wie auf dem Blatt) ---------- */
@@ -144,7 +146,7 @@ for (const id of Object.keys(SHAPES)) {
   FIELDS[id] = new Schreibfeld(stage, {
     id, kind: SHAPES[id].kind,
     onErkannt: nachErkennung,
-    onStart: () => { grown.hidden = true; infoBtn.setAttribute('aria-expanded', 'false'); },
+    onStart: () => info?.schliessen(),
     onGeloescht: () => { stage.classList.remove('done'); updateTarget(); knoepfe('rechnen'); wandererZeigen(); },
   });
 }
@@ -186,9 +188,9 @@ function zeigeGleichung(loesung) {
 }
 const START_TIPP = 'Schreib mit dem Finger oder Stift in die leeren Felder.';
 function newTask() {
-  task = neueAufgabe(zustand.modus, task);
+  task = neueAufgabe(zustand.modus, task, Math.random, zustand.zahlenraum);
   zeigeGleichung(null);
-  for (const id in FIELDS) { FIELDS[id].freigeben(); FIELDS[id].setzeZeichen(zeichen(task.op)); }
+  for (const id in FIELDS) { FIELDS[id].freigeben(); FIELDS[id].setzeZeichen(zeichen(task.op)); FIELDS[id].maxZahl = task.raum === 100 ? 99 : 20; }
   FIELDS.start.vorgeben(task.a); FIELDS.big.vorgeben(task.b);
   stage.classList.remove('done', 'love'); stage.classList.toggle('minus', task.op === 'minus');
   setHint(START_TIPP);
@@ -394,13 +396,22 @@ $('b-clear').addEventListener('click', () => {
 });
 const schneckeBtn = $('b-schnecke');
 function schneckeKnopf() { schneckeBtn.setAttribute('aria-pressed', String(zustand.schnecke)); schneckeBtn.textContent = 'Schnecke geht mit: ' + (zustand.schnecke ? 'an' : 'aus'); }
+// Zahlenraum bis 20 / bis 100 (Schalter für Erwachsene im „?“, docs/zehnerweg.md)
+const raumBtn = $('b-raum');
+function raumKnopf() {
+  raumBtn.setAttribute('aria-pressed', String(zustand.zahlenraum === 100));
+  raumBtn.textContent = 'Zahlenraum: bis ' + zustand.zahlenraum;
+  $('untertitel').textContent = 'Rechnen bis ' + zustand.zahlenraum;
+}
+raumBtn.addEventListener('click', () => { zustand.zahlenraum = zustand.zahlenraum === 100 ? 20 : 100; speichern(); raumKnopf(); newTask(); });
 schneckeBtn.addEventListener('click', () => { zustand.schnecke = !zustand.schnecke; speichern(); schneckeKnopf(); wandererZeigen(); });
 flipBtn.addEventListener('click', () => {
   zustand.gespiegelt = !zustand.gespiegelt; speichern();
   flipBtn.setAttribute('aria-pressed', String(zustand.gespiegelt));
   layout();
 });
-infoBtn.addEventListener('click', () => { grown.hidden = !grown.hidden; infoBtn.setAttribute('aria-expanded', String(!grown.hidden)); });
+// Infofeld für Erwachsene: „?“, × im Feld, Tippen daneben (gemeinsam/erwachsene.js wie am Leuchttisch)
+const info = infoFeld({ knopf: infoBtn, feld: grown });
 // Neu anordnen, wenn sich der Platz ändert: Drehen, Fenstergröße, Kopfzeile bricht um (z. B. wenn die Schriften fertig geladen sind)
 let rt = 0; const spaeterAnordnen = () => { clearTimeout(rt); rt = setTimeout(layout, 120); };
 window.addEventListener('resize', spaeterAnordnen);
@@ -416,6 +427,7 @@ new MutationObserver(alleNeuZeichnen).observe(document.documentElement, { attrib
 /* ---------- Start ---------- */
 flipBtn.setAttribute('aria-pressed', String(zustand.gespiegelt));
 schneckeKnopf();
+raumKnopf();
 zeigeModus();
 layout(); newTask();
 zeigeParade(false); sagStart(); runde.tick();

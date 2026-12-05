@@ -18,8 +18,8 @@ Klein und klar umrissen (geeignet zum Abgeben, z. B. an Codex; dann `AGENTS.md` 
 
 ## 1. Kleine Fehler (Rückmeldungen vom Tablet-Test, 11.11.2026)
 
-- [ ] Ziffer 9: Deutsche 9 (Bogen unten) zuverlässig erkennen, nicht nur die amerikanische. — **Opus**
-- [ ] Schalter „Deutsche Schreibschrift“ statt „7 mit Querstrich“: stellt 7 mit Querstrich, deutsche 1 und 9 gemeinsam um. — **Opus**
+- [x] Ziffer 9: Deutsche 9 (Bogen unten) zuverlässig erkennen, nicht nur die amerikanische. (erledigt 05.12.: Formprüfung „rechts eingeknickt“, auch eingerollter Bogen; auf dem Tablet noch testen) — **Opus**
+- [x] Schalter „Deutsche Schreibschrift“ statt „7 mit Querstrich“: stellt 7 mit Querstrich, deutsche 1, 6 und 9 gemeinsam um. (erledigt 05.12., gilt auch für Leuchttisch und Burgen) — **Opus**
 - [ ] Zweimal Bommelmütze im Probe-Modus: prüfen, ob Fehler oder Zufall (doppelte Kopfbedeckungen sind erlaubt). — **Sonnet**
 - [x] Wachstumsstufen: Babyschnecke, Entdeckerschnecke, Abenteuerschnecke (erledigt 14.11.). — **Sonnet**
 - [x] Straße im Zehnerweg: Fahrbahnmarkierung gleichmäßig, Pfeilspitzen mit Abstand (erledigt 14.11.). — **Sonnet**
@@ -51,7 +51,9 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [ ] Aktuelle Fassung testen und als Pull Request nach `main` übernehmen; danach nur noch kleine Fehler. — **Sonnet**
 - [ ] Numi als eigene Welt einbauen (Repo `andreas-luehning/numi`; eigene Sammlung, gemeinsame Lernzeit; vorher klären: gleiche Adresse oder nur verlinkt, Vorschlag im Sprint). — **Opus**
 - [x] Burgen: erst als eigene Kachel umgesetzt (Probe, Branch `burgen-probe`, 27.–29.11.): vier Stufen, breite Burgen, „Licht aus“, Statistik statt Belohnung. Die eigene Belohnung und die übrigen Punkte stehen unter „1b. Burgen“. — **Opus**
-- [ ] Zehnerweg, höhere Stufe: Zehnerübergang mit größeren Zahlen, z. B. 70 + 8, 55 + 7. — **Opus**
+- [x] Zehnerweg, höhere Stufe: Zehnerübergang bis 100, z. B. 55 + 7, 63 − 7. Schalter „bis 20 / bis 100“ im „?“, kein automatisches Freischalten (erledigt 05.12., Regeln in `zehnerweg.md`). — **Opus**
+- [ ] Zehnerweg bis 100, Belohnung: eigene Hutschachtel mit Fantasie-Kopfbedeckungen und Albumseite „Fantasie“, nur aus Aufgaben bis 100 (vorher Regeln und Tempo in `schneckenparade.md`). — **Opus**
+- [ ] Zehnerweg: Rechnen ohne Zehnerübergang (z. B. 70 + 8) als Aufwärmen? Mit der Lehrkraft klären, ob es dafür ein Arbeitsblatt gibt. — **Sonnet**
 - [ ] Zahlenmauern auf dem Leuchttisch: Mauer auf dem Tisch, Schreibfelder in den Mauersteinen. — **Opus**
 - [ ] Hauptbelohnung für eine fertige Runde am Leuchttisch (bisher nur „Geschafft!“). — **Opus**
 

@@ -6,7 +6,7 @@ const BASE = process.env.BASE || 'http://localhost:8123/';
 const path = require('path'); const fs = require('fs');
 const SHOTS = path.join(__dirname, '..', 'screenshots'); fs.mkdirSync(SHOTS, { recursive: true });
 const VP = { 'ipad-hoch': [820, 1180], 'ipad-quer': [1180, 820], 'android-hoch': [800, 1280], 'android-quer': [1280, 800] };
-const { schreibe } = require('./hilfen.js');
+const { schreibe, loese } = require('./hilfen.js');
 (async () => {
   const b = await chromium.launch();
   let fehler = 0; const chk = (c, m) => { console.log((c ? 'ok    ' : 'FEHLER ') + m); if (!c) fehler++; };
@@ -115,6 +115,25 @@ const { schreibe } = require('./hilfen.js');
   await page.reload(); await page.waitForTimeout(500);
   const st = await page.evaluate(() => ({ m: document.querySelector('.seg [aria-pressed=true]').dataset.mode, f: document.getElementById('b-flip').getAttribute('aria-pressed'), img: !!document.querySelector('img') }));
   chk(st.m === 'plus' && st.f === 'false' && !st.img, 'Manipulierter Speicher wird bereinigt ' + JSON.stringify(st));
+  // Zahlenraum bis 100: Schalter im „?“, Untertitel, Aufgaben über den nächsten Zehner, gespeichert; ungültig → 20
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20' && await page.textContent('#b-raum') === 'Zahlenraum: bis 20', 'Zahlenraum: Standard bis 20');
+  await page.click('#b-info'); await page.click('#b-raum'); await page.waitForTimeout(200);
+  await page.click('#grown .grown-zu'); await page.waitForTimeout(100);
+  chk(await page.locator('#grown').isHidden(), 'Infofeld schließt mit ×');
+  const r100 = [];
+  for (let i = 0; i < 8; i++) { const m = (await page.textContent('#eq')).match(/(\d+)\s*([+−])\s*(\d+)/); r100.push(+m[1]); await page.click('#b-next'); await page.waitForTimeout(60); }
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 100' && await page.getAttribute('#b-raum', 'aria-pressed') === 'true', 'Zahlenraum: Schalter auf bis 100');
+  chk(r100.every(a => a >= 11 && a <= 99), 'Zahlenraum bis 100: Startzahlen zweistellig ' + r100.join(','));
+  { const { loesungen } = require('./hilfen.js'); const soll = await loesungen(page);
+    const geloest = await loese(page);
+    if (geloest) chk(await page.locator('#f-ten').evaluate(e => e.classList.contains('ok')), `Zahlenraum bis 100: Aufgabe gelöst, Zehner ${soll.ten} im mittleren Kästchen`);
+    else console.log('hinweis bis 100: nicht alles richtig erkannt (synthetische Ziffern), Tipp: ' + await page.textContent('#hint')); }
+  await page.screenshot({ path: path.join(SHOTS, 'zehnerweg-bis-100.png') });
+  await page.reload(); await page.waitForTimeout(400);
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 100', 'Zahlenraum bis 100 bleibt nach Neuladen');
+  await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', JSON.stringify({ version: 1, zahlenraum: 1000 })));
+  await page.reload(); await page.waitForTimeout(400);
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20', 'Ungültiger Zahlenraum wird zu bis 20');
   await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', '{kaputt'));
   await page.reload(); await page.waitForTimeout(300);
   chk(await page.locator('#f-start .given').textContent() !== '', 'Kaputter Speicher: Spiel startet trotzdem');

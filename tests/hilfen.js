@@ -28,8 +28,9 @@ async function schreibe(page, sel, zahl) {
 /** Lösungen der aktuellen Zehnerweg-Aufgabe aus der Gleichung oben ablesen. */
 async function loesungen(page) {
   const eq = await page.textContent('#eq'); const m = eq.match(/(\d+)\s*([+−])\s*(\d+)/);
-  const a = +m[1], op = m[2], b = +m[3], p1 = op === '+' ? 10 - a : a - 10;
-  return { part1: p1, ten: 10, part2: b - p1, goal: op === '+' ? a + b : a - b };
+  const a = +m[1], op = m[2], b = +m[3];
+  const ten = op === '+' ? Math.ceil(a / 10) * 10 : Math.floor(a / 10) * 10, p1 = Math.abs(ten - a); // bis 20 immer 10, bis 100 der nächste Zehner
+  return { part1: p1, ten, part2: b - p1, goal: op === '+' ? a + b : a - b };
 }
 
 /** Eine Aufgabe komplett lösen. */

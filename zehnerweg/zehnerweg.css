@@ -46,7 +46,10 @@ header { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
   position: absolute; z-index: 5; top: 62px;
   right: max(16px, env(safe-area-inset-right, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
   margin-left: auto; max-width: 62ch;
+  max-height: calc(100% - 80px); overflow-y: auto; box-sizing: border-box;
 }
+.grown-zu { float: right; width: 48px; height: 48px; margin: -6px -6px 0 8px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 700 1.8rem/1 var(--body); cursor: pointer; }
+.grown-zu:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 /* Bühne */
 .stage-wrap { flex: 1 1 0; display: flex; justify-content: center; align-items: center; min-height: 0; }
