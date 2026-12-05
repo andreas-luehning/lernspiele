@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../gemeinsam/theme.css">
 <link rel="stylesheet" href="../leuchttisch/leuchttisch.css">
 <link rel="stylesheet" href="burgen.css">
+<link rel="stylesheet" href="meine-burg.css">
 <script src="../gemeinsam/thema.js"></script>
 <script type="module" src="../gemeinsam/app.js"></script>
 <script type="module" src="burgen.js"></script>
@@ -39,6 +40,15 @@
       <button type="button" data-stufe="3" aria-pressed="false">Versteckt</button>
     </div>
     <div class="meta">
+      <div class="uhr" id="uhr" role="timer" aria-label="Restzeit"><span id="uhrzeit">5:00</span><div class="sand" aria-hidden="true"><i id="sand"></i></div></div>
+      <a class="kiste" id="kiste" href="../meine-burg/" aria-label="Zu meiner Burg">
+        <svg class="kiste-burg" viewBox="0 0 40 36" aria-hidden="true">
+          <rect class="kb-turm" x="3" y="12" width="9" height="22" rx="2"/><rect class="kb-turm" x="28" y="12" width="9" height="22" rx="2"/>
+          <rect class="kb-mitte" x="13" y="18" width="14" height="16" rx="2"/>
+          <path class="kb-dach" d="M7.5 3 L13 12 H2 Z M32.5 3 L38 12 H27 Z M20 10 L28 18 H12 Z"/>
+        </svg>
+        <span id="kistezahl">0</span>
+      </a>
       <button type="button" class="info-btn" data-thema-knopf aria-label="Nachtmodus einschalten"></button>
       <button type="button" class="info-btn" id="b-info" aria-expanded="false" aria-controls="grown" aria-label="Infos für Erwachsene">?</button>
     </div>
@@ -46,7 +56,7 @@
 
   <div class="grown" id="grown" hidden>
     <h2>Für Erwachsene</h2>
-    <p>Probe-Version. Eine Burg aus Acryl-Bausteinen liegt auf dem Leuchttisch: Turm, Mitte, Turm. Jedes Teil zählt als 1.</p>
+    <p>Probe-Version. Eine Burg aus Acryl-Bausteinen liegt auf dem Leuchttisch: Turm, Mitte, Turm. Jedes Teil zählt als 1. Nach der richtigen Antwort kommt von selbst die nächste Burg.</p>
     <p><b>Stufen:</b> Klein (6–10 Teile, Turm · Mitte · Turm), Groß (10–20, breite Burg mit gleichen Türmen und gleichen Mauern: geschickt verdoppeln), Ungleich (8–15, die Türme sind verschieden), Versteckt (8–18, breite Burg: nach einer Sekunde geht auf der rechten Hälfte das Licht aus, das Kind ergänzt sie mit Hilfe der linken). Bei Klein und Groß kommt ab und zu eine andere Frage: ein Turm oder eine Farbe.</p>
     <div class="einst">
       <span>Antwort</span>
@@ -70,8 +80,24 @@
       </div>
     </div>
     <p>Beim Schreiben läuft die Zahlenerkennung auf dem Gerät, es wird nichts übertragen oder gespeichert. Leiste rechts ist für Rechtshänder bequemer, links für Linkshänder. „Bewegt“: weiche Lichtflecken wandern langsam unter dem Tisch; auf der dunklen Seite bei „Versteckt“ bleibt es dunkel.</p>
-    <p>„Zeig mir's“ zeigt den Weg, aber nie das Ergebnis. Fehler kosten nichts. Es gibt keine Uhr.</p>
-    <p>Noch keine Belohnung und keine Lernzeit. Statt dessen steht unten eine kleine Statistik für die gewählte Stufe. Sie bleibt auf dem Gerät; „Probe zurücksetzen“ auf der Startseite löscht sie.</p>
+    <p>„Zeig mir's“ zeigt den Weg, aber nie das Ergebnis. Fehler kosten nichts.</p>
+    <p><b>Belohnung „Meine Burg“:</b> Die Uhr zählt zur gemeinsamen Lernzeit aller Spiele. Eine fertige 5-Minuten-Runde mit mindestens 2 richtig gelösten Burgen bringt ein Bauwerk: Das Kind sucht sich einen Turm, eine Mauer oder ein Mittelteil aus. Ist die Burg voll, kommt sie zu den fertigen Burgen. Ist die Lernzeit für heute um, geht freies Üben ohne Bauwerke.</p>
+    <div class="einst">
+      <span>Bauwerke pro Burg</span>
+      <div class="seg" id="bauwerke" role="group" aria-label="Bauwerke pro Burg">
+        <button type="button" data-bauwerke="5" aria-pressed="false">5</button>
+        <button type="button" data-bauwerke="7" aria-pressed="true">7</button>
+        <button type="button" data-bauwerke="10" aria-pressed="false">10</button>
+      </div>
+    </div>
+    <p>Eine Runde bringt ein Bauwerk; mit 7 Bauwerken dauert eine Burg bei einer Runde am Tag etwa eine Woche. Angefangene und fertige Burgen bleiben, wie sie sind.</p>
+    <p><b>Statistik</b> für die gewählte Stufe (bleibt auf dem Gerät; „Probe zurücksetzen“ auf der Startseite löscht sie):</p>
+    <dl class="statistik" id="statistik" aria-label="Statistik">
+      <div><dt>gelöst</dt><dd id="s-geloest">0</dd></div>
+      <div><dt>gleich richtig</dt><dd id="s-gleich">0</dd></div>
+      <div><dt>mit Hilfe</dt><dd id="s-hilfe">0</dd></div>
+      <div><dt>Fehlversuche</dt><dd id="s-fehler">0</dd></div>
+    </dl>
   </div>
 
   <div class="frage" id="frage" aria-live="polite">Wie viele Bausteine hat die Burg?</div>
@@ -88,12 +114,7 @@
   </div>
 
   <div class="schatz">
-    <dl class="statistik" id="statistik" aria-label="Statistik">
-      <div><dt>gelöst</dt><dd id="s-geloest">0</dd></div>
-      <div><dt>gleich richtig</dt><dd id="s-gleich">0</dd></div>
-      <div><dt>mit Hilfe</dt><dd id="s-hilfe">0</dd></div>
-      <div><dt>Fehlversuche</dt><dd id="s-fehler">0</dd></div>
-    </dl>
+    <a class="burg-platz" id="burg-platz" href="../meine-burg/" aria-label="Meine Burg ansehen"></a>
     <div class="hinweis" id="hinweis" aria-live="polite"></div>
   </div>
 

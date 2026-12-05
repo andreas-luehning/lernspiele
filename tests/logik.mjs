@@ -2,6 +2,7 @@
 import { neueAufgabe, bewerten, tipp, ORDER, raumFuer, ZAHLENRAEUME } from '../zehnerweg/aufgaben.js';
 import * as LT from '../leuchttisch/aufgaben.js';
 import * as BU from '../burgen/burg-logik.js';
+import * as MB from '../burgen/meine-burg-logik.js';
 import * as NU from '../numi/logik.js';
 let fehler = 0; const chk = (c, m) => { if (!c) { fehler++; console.log('FEHLER', m); } };
 for (const modus of ['plus', 'minus', 'mix']) {
@@ -186,6 +187,66 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
   chk(st.geloest === 6 && st.gleichRichtig === 1 && st.mitHilfe === 1, 'burg statistik zählt ' + JSON.stringify(st)); }
 chk(['bogenH', 'halbbogen', 'zylinder', 'kugel'].every(t => teilArten.has(t)), 'burg: Hochkant-Bogen, Halbbogen, Zylinder und Kugel kommen vor');
 console.log('Burgen geprüft');
+
+// Meine Burg: 12 Bauwerke nach den Bauregeln, Angebot (Turm, Mauer, Mitte, drei Farben, Fehlendes zuerst), Aussuchen,
+// fertige Burg nach 5/7/10 Bauwerken, Bauwerk nur ab 2 richtigen Burgen in der Runde, Speicher bereinigen
+{
+  chk(MB.BAUWERKE.length === 12 && new Set(MB.BAUWERKE.map(b => b.art)).size === 12, 'meine burg: 12 verschiedene Bauwerke');
+  for (const b of MB.BAUWERKE) {
+    const L = b.liste;
+    if (b.typ === 'turm') chk(BU.istDach(L.at(-1).t) && L.slice(0, -1).every(p => !BU.istDach(p.t)), 'meine burg turm mit dach ' + b.art);
+    if (b.typ === 'mauer') chk(L.every(p => !BU.istDach(p.t)), 'meine burg mauer ohne dach ' + b.art);
+    if (b.typ === 'mitte') chk(['bogen', 'quaderH'].includes(L[0].t) && !(L[0].t === 'bogen' && L[0].flip) && L.slice(0, -1).every(p => !BU.istDach(p.t)), 'meine burg mitte: tor/quader unten ' + b.art);
+    L.forEach((p, k) => { if (k && L[k - 1].t === 'bogen' && L[k - 1].flip) chk(['quaderH', 'platteH', 'dachW', 'keilW'].includes(p.t), 'meine burg: auf dem Fenster nur glatte Teile ' + b.art); });
+    const l = BU.anordnen(MB.burgAusBauwerken([{ art: b.art, farbe: BU.PAL[0] }]));
+    chk(l.teile.length === BU.anzahlTeile(L) && l.teile.every(t => Number.isFinite(t.x + t.y + t.w + t.h)), 'meine burg: anordnen ' + b.art);
+  }
+  for (const g of MB.GRUPPEN) chk(MB.BAUWERKE.some(b => b.typ === g.typ), 'meine burg gruppe ' + g.typ);
+  const z = MB.zustandPruefen({});
+  chk(z.bauwerkeProBurg === 7 && !z.meineBurg.length && !z.offen && !z.angebot.length && z.runde === null && z.stufe === 0, 'meine burg: Standard ' + JSON.stringify(z));
+  // Runde: mit 1 richtigen kein Bauwerk, mit 2 eins
+  z.runde = { ende: 1, geloest: 0 }; MB.geloestInRunde(z);
+  chk(!MB.rundeBeendenBurg(z).bauwerk && z.offen === 0 && z.runde === null, 'meine burg: 1 richtige Burg bringt kein Bauwerk');
+  z.runde = { ende: 1, geloest: 0 }; MB.geloestInRunde(z); MB.geloestInRunde(z);
+  chk(MB.rundeBeendenBurg(z).bauwerk && z.offen === 1 && z.angebot.length === 3, 'meine burg: 2 richtige Burgen bringen ein Bauwerk');
+  chk(MB.waehlen(z, 5) === null && z.offen === 1, 'meine burg: ungültige Wahl ändert nichts');
+  chk(MB.waehlen(z, 2) && z.offen === 0 && z.meineBurg.length === 1, 'meine burg: erstes Bauwerk');
+  // Viele Runden: Angebot und Album
+  let fertig = 0, gewaehlt = 0;
+  const alle = new Set();
+  for (let i = 0; i < 40; i++) {
+    z.runde = { ende: 1, geloest: 3 }; MB.rundeBeendenBurg(z);
+    const a = z.angebot;
+    chk(a.length === 3 && a.map(b => MB.BAUWERK[b.art].typ).join() === 'turm,mauer,mitte' && new Set(a.map(b => b.farbe)).size === 3 && a.every(b => BU.PAL.includes(b.farbe)), 'meine burg angebot ' + JSON.stringify(a));
+    const da = MB.gefundeneArten(z);
+    for (const g of MB.GRUPPEN) { const fehlt = MB.BAUWERKE.filter(b => b.typ === g.typ && !da.has(b.art)); const im = a.find(b => MB.BAUWERK[b.art].typ === g.typ);
+      chk(!fehlt.length || fehlt.some(b => b.art === im.art), 'meine burg: Fehlendes zuerst ' + g.typ); }
+    const vorher = z.meineBurg.length, e = MB.waehlen(z, i % 3);
+    gewaehlt++; alle.add(e.bauwerk.art);
+    chk(e && e.bauwerk.art === a[i % 3].art && e.neu === !da.has(e.bauwerk.art) && e.burg.length === vorher + 1, 'meine burg: wählen');
+    if (e.fertig) { fertig++; chk(e.burg.length === 7 && z.meineBurg.length === 0 && z.burgenFertig.at(-1).length === 7, 'meine burg: nach 7 Bauwerken fertig'); }
+    chk(z.offen === 0 && z.angebot.length === 0, 'meine burg: nichts mehr offen');
+  }
+  chk(fertig === Math.floor(41 / 7) && z.burgenFertig.length === fertig, 'meine burg: fertige Burgen ' + fertig);
+  chk(MB.gefundeneArten(z).size === 12, 'meine burg: Album füllt sich ganz ' + MB.gefundeneArten(z).size);
+  // Mehrere offen, Größe ändern: angefangene Burg bleibt, ist mit dem nächsten fertig
+  z.bauwerkeProBurg = 10; for (let i = 0; i < 6; i++) { z.runde = { ende: 1, geloest: 2 }; MB.rundeBeendenBurg(z); }
+  chk(z.offen === 6, 'meine burg: mehrere offen');
+  while (z.meineBurg.length < 8) MB.waehlen(z, 0);
+  z.bauwerkeProBurg = 5; const e = MB.waehlen(z, 1);
+  chk(e.fertig && e.burg.length === 9 && !z.meineBurg.length, 'meine burg: kleinere Zahl: mit dem nächsten fertig');
+  for (let i = 0; i < 30; i++) { z.runde = { ende: 1, geloest: 2 }; MB.rundeBeendenBurg(z); }
+  chk(z.offen === MB.MAX_OFFEN, 'meine burg: höchstens 20 offen');
+  // Speicher bereinigen
+  const b = MB.zustandPruefen({ bauwerkeProBurg: 99, meineBurg: [{ art: 'tor', farbe: '#22C973' }, { art: '<img src=x>', farbe: '#22C973' }, { art: 'tor', farbe: 'red' }, { art: '__proto__', farbe: '#22C973' }, 'x'],
+    burgenFertig: [[{ art: 'mauer', farbe: '#2E9BFF' }], Array(7).fill({ art: 'palast', farbe: '#FFC400' }), 5], offen: 2.5, angebot: [{ art: 'tor', farbe: '#22C973' }],
+    runde: { ende: 5, geloest: -1, tag: '<b>' }, stufe: 2, stat: { klein: { geloest: 4 } } });
+  chk(b.bauwerkeProBurg === 7 && JSON.stringify(b.meineBurg) === '[{"art":"tor","farbe":"#22C973"}]' && b.burgenFertig.length === 1 && b.burgenFertig[0].length === 7
+    && b.offen === 0 && !b.angebot.length && b.runde.geloest === 0 && b.runde.tag === '' && b.stufe === 2 && b.stat.klein.geloest === 4, 'meine burg: Speicher bereinigt ' + JSON.stringify(b));
+  const c = MB.zustandPruefen({ offen: 3, angebot: [{ art: 'tor', farbe: '#22C973' }] });
+  chk(c.offen === 3 && c.angebot.length === 3, 'meine burg: kaputtes Angebot wird neu erstellt');
+  console.log('Meine Burg geprüft');
+}
 
 // Numi: Aufgaben je Stufe, Antworten, Tipps verraten nie das Ergebnis, Freunde, Sterne nur in der Runde, Speicher bereinigen
 for (const st of NU.STAGES) {

@@ -12,19 +12,26 @@
 .burg-funkeln { opacity: 0; transform-box: fill-box; transform-origin: center; animation: burg-funkeln 1.2s ease-in-out; }
 @keyframes burg-funkeln { 0% { opacity: 0; transform: scale(.3); } 45% { opacity: .75; transform: scale(1) rotate(45deg); } 100% { opacity: 0; transform: scale(.3) rotate(90deg); } }
 
-/* Statistik (vorläufig statt Belohnung) */
-.statistik { flex: none; display: grid; grid-template-columns: repeat(2, auto); gap: 4px 14px; margin: 0; padding: 10px 12px;
+/* Statistik für Erwachsene (im „?“-Feld) */
+.statistik { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; margin: 0 0 6px; padding: 6px 8px;
   border: 2px solid var(--rule); border-radius: 16px; background: var(--sheet); }
-.statistik div { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
-.statistik dt { font: 700 .78rem var(--body); color: var(--muted); text-align: center; }
-.statistik dd { margin: 0; font: 800 1.3rem var(--display); font-variant-numeric: tabular-nums; }
+.statistik div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.statistik dt { font: 700 .72rem var(--body); line-height: 1.15; color: var(--muted); text-align: center; }
+.statistik dd { margin: 0; font: 800 1.15rem var(--display); font-variant-numeric: tabular-nums; }
 
-/* Statistik als schmale Zeile über dem Hinweis, damit die Rechnung Platz hat */
-.app .schatz { flex-direction: column; align-items: stretch; gap: 10px; }
-.statistik { grid-template-columns: repeat(4, 1fr); gap: 4px 8px; padding: 6px 8px; }
-.statistik div { min-width: 0; }
-.statistik dt { font-size: .72rem; line-height: 1.15; }
-.statistik dd { font-size: 1.15rem; }
+/* Meine Burg im Spiel: unten klein neben dem Hinweis, oben ein Knopf zur Seite „Meine Burg“ */
+/* Schmale Zeile über dem Hinweis, damit die Rechnung (bis zu 5 Zahlen) die ganze Breite hat */
+.app .schatz { flex-direction: column; align-items: stretch; gap: 8px; }
+.burg-platz { display: flex; align-items: center; gap: 12px; flex: none; color: inherit; text-decoration: none; border-radius: 16px; }
+.burg-platz .mb-tisch { flex: none; width: 112px; aspect-ratio: 16 / 9; border-radius: 10px; }
+.burg-platz .a-text { text-align: left; font-size: 1rem; }
+.burg-platz.pop .mb-tisch { animation: pop .7s ease; }
+.burg-platz.heute-fertig .mb-tisch { opacity: .45; filter: grayscale(.7); }
+.kiste-burg { width: 40px; height: 36px; display: block; }
+.kiste-burg .kb-turm { fill: #2E9BFF; fill-opacity: .45; stroke: #2E9BFF; stroke-width: 2; }
+.kiste-burg .kb-mitte { fill: #FFC400; fill-opacity: .45; stroke: #e0a800; stroke-width: 2; }
+.kiste-burg .kb-dach { fill: #FF3D5A; fill-opacity: .55; stroke: #FF3D5A; stroke-width: 2; stroke-linejoin: round; }
+.kiste.pop .kiste-burg { animation: pop .7s ease; }
 
 /* Acryl wirkt wie ein Farbfilter über dem Licht des Tisches: Farbe multipliziert sich mit der Platte */
 .acryl-koerper { mix-blend-mode: multiply; }

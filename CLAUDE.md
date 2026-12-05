@@ -56,10 +56,13 @@ leuchttisch/            Spiel 2 (Entwurf): Edelsteine zählen und zerlegen, Amul
   index.html, leuchttisch.css, leuchttisch.js (Seite)
   aufgaben.js           Aufgaben, Streuen, Amulett-Regeln (ohne DOM, direkt testbar)
   steine.js             Edelsteine und Amulett als SVG (Amulett: Rahmen in Materialfarbe, ein großer Stein, füllt sich in 10 Schritten)
-burgen/                 Spiel 3 (Probe, Kachel nur im Probe-Modus): Burg aus Acryl-Bausteinen zählen, 4 Stufen, Statistik statt Belohnung
+burgen/                 Spiel 3 (Probe, Kachel nur im Probe-Modus): Burg aus Acryl-Bausteinen zählen, 4 Stufen, Runde und Lernzeit, Belohnung „Meine Burg“
   index.html, burgen.css, burgen.js (Seite; Layout und Tisch aus leuchttisch/leuchttisch.css)
-  burg-logik.js         Stufen, Generator (schmal: Turm·Mitte·Turm; breit: mit Mauern), Fragen, Anordnung, Antworten, Speicher (ohne DOM, direkt testbar)
+  burg-logik.js         Stufen, Generator (schmal: Turm·Mitte·Turm; breit: mit Mauern), Fragen, Anordnung, Antworten, Statistik (ohne DOM, direkt testbar)
   burg.js               Bauteile als SVG (Formen wie im Prototyp), Lichtschein, Zählplaketten und Ringe, „Licht aus“, Funkeln
+  meine-burg-logik.js   Meine Burg: 12 Bauwerke, Angebot, Aussuchen, fertige Burgen, Runde, ganzer Speicher `lernspiele:burgen` (ohne DOM)
+  meine-burg.js, .css   Meine Burg als Bild, drei Bauwerke zum Aussuchen, Fenster nach der Runde (im Spiel und auf meine-burg/)
+meine-burg/             Belohnungsseite der Burgen: Aussuchen (falls offen), angefangene Burg, fertige Burgen, Album der 12 Bauwerke
 numi/                   Spiel 4 (Probe, Kachel nur im Probe-Modus): Numi, Plus und Minus bis 20 in 9 Stufen, Sterne und „Numis Freunde“
   index.html, numi.css  Seite (fester Kopf: Zurück, Tag/Nacht, „?“), Aussehen mit Tokens aus theme.css
   app.js                Oberfläche mit React (ES-Modul, React global aus vendor/), Runde und Lernzeit aus gemeinsam/
@@ -73,7 +76,7 @@ docs/                   Beschreibungen, Regeln, Fotos der Arbeitsblätter
   uebergaben/           Gelieferte Aufträge zu den Leuchttisch-Prototypen (nicht verändern)
 prototypen/             Die Prototypen aus der Ideenphase (nicht verändern, nur als Vorlage)
 werkzeuge/              Trainingsskript für das Ziffern-Modell, icons.js (App-Symbole erzeugen)
-tests/                  logik.mjs, parade-logik.mjs (Node); browser.js, parade-browser.js, ziffern-browser.js, app-browser.js, layout-browser.js, leuchttisch-browser.js, burgen-browser.js, numi-browser.js (Playwright, Server auf Port 8123)
+tests/                  logik.mjs, parade-logik.mjs (Node); browser.js, parade-browser.js, ziffern-browser.js, app-browser.js, layout-browser.js, leuchttisch-browser.js, burgen-browser.js, meine-burg-browser.js, numi-browser.js (Playwright, Server auf Port 8123)
 ```
 
 ## Stand
@@ -86,7 +89,8 @@ tests/                  logik.mjs, parade-logik.mjs (Node); browser.js, parade-b
 - **Zehnerweg bis 100 und Deutsche Schreibschrift (05.12., Branch `claude/loving-lamport-0gk82c`):** Im „?“ des Zehnerwegs schalten Erwachsene „Große Zahlen bis 100“ frei, dann wählt das Kind oben neben Plus/Minus/Gemischt „bis 20 / bis 100 / beides“ (über den nächsten Zehner, z. B. 55 + 7, Ergebnisse bis 99; Erkennung liest dann 10–99). Schalter „Deutsche Schreibschrift“ auf der Startseite statt „7 mit Querstrich“ (Paket aus 1, 6, 7 und 9: 1 mit Anstrich, 6 mit großer Schlaufe, 7 mit Querstrich, 9 mit Bogen unten, auch eingerollt). Infofeld im Zehnerweg mit × und Tippen daneben. Fantasie-Hüte (8, in derselben Hutschachtel): kommt das fünfte Salatblatt aus einer Aufgabe bis 100; Album-Teil „Fantasie-Hüte“ erscheint mit dem ersten Fund. Regeln: `docs/zehnerweg.md`.
 - **Numi einbauen (Branch `numi-einbauen`, Teil 1 gebaut 05.12.):** Numi liegt ganz in `numi/` (React lokal, kein Build, `app.js` als ES-Modul), eigener Speicher `lernspiele:numi` ohne Übernahme des alten Standes, gemeinsame Runde und Lernzeit statt Minuten-Uhr (Runde startet mit der ersten Antwort), Sterne nur während einer Runde, „Numis Freunde" (Sammlung), Konfetti und Lob nach jeder fertigen Runde, Antwort tippen, kein Vorlesen. Kachel nur im Probe-Modus. Nach der Lernzeit nur Übung (kein Lernstand, keine Freunde, keine Sterne). Tablet-Test gut (05.12.). Offen: Teil 2 (Schreiben, Einstellung im „?“), danach Kachel für Kinder. Regeln: `docs/numi.md`.
 - **Numi mit Farbverlauf (Branch `numi-farbverlauf`, 05.12., enthält `numi-einbauen` und `main`):** Numis Himmel (Pfirsich → Rosa → Himmelblau, nachts Abendhimmel) als eigene Welt, Kopfzeile und Knöpfe wie überall; im Bericht „Andere Stufe“ statt Numi-Gesicht; Untertitel der Startseite „Rechnen bis 100“, sobald große Zahlen freigeschaltet sind.
-- **Danach:** Rundenbelohnung am Leuchttisch, eigene Belohnung für die Burgen, später Profile für mehrere Kinder, Numi als eigene Welt.
+- **Burgen-Belohnung „Meine Burg“ (05.12., Branch `ccr-5c6798b3-l87ub8`):** Burgen an Runde und Lernzeit angeschlossen (Uhr, erste Antwort startet), automatisch weiter nach der richtigen Antwort. Eine fertige Runde mit mindestens 2 richtigen Burgen = ein Bauwerk zum Aussuchen (Turm, Mauer, Mittelteil; Fehlendes zuerst), nach 7 Bauwerken (einstellbar 5/7/10) ist die Burg fertig. Eigene Belohnungsseite `meine-burg/` (Kachel nur im Probe-Modus). Statistik jetzt im „?“. Keine Extras für richtiges Rechnen (Laterne, Fahnen, Bewohner später). Regeln: `docs/burgen.md`.
+- **Danach:** Rundenbelohnung am Leuchttisch, Extras für die Burgen, später Profile für mehrere Kinder, Numi als eigene Welt.
 - `prototypen/zehnerweg.html` ist ein funktionierender Prototyp in einer Datei (Modell eingebettet). `prototypen/zehnerweg.quelle.html` ist dieselbe Datei mit dem Platzhalter `__MODEL__` statt der Gewichte; die Gewichte liegen in `werkzeuge/ziffern-modell/model.json`.
 - `prototypen/schneckenparade.html` ist eine Probe der Belohnung. Die Aufgaben werden dort per Knopf simuliert.
 - Genaue Regeln: `docs/zehnerweg.md`, `docs/schneckenparade.md`. Ideen und offene Fragen: `docs/ideen-und-offene-fragen.md`.

@@ -47,6 +47,8 @@
 .k-silber { fill: #dfe5ee; stroke: #7f8ba0; stroke-width: 3; } .k-kristall { fill: #cfeaff; stroke: #3f7fbf; stroke-width: 3; }
 .k-b { stroke-width: 2.4; stroke-linejoin: round; fill-opacity: .4; }
 .k-b-turm { fill: #2E9BFF; stroke: #2E9BFF; } .k-b-mitte { fill: #FFC400; stroke: #e0a800; } .k-b-dach { fill: #FF3D5A; stroke: #FF3D5A; }
+.k-b-mauer { fill: #22C973; stroke: #1aa35d; } .k-b-turm2 { fill: #FF6B1A; stroke: #FF6B1A; }
+.k-frei { fill: none; stroke: #8494c2; stroke-width: 2.4; stroke-dasharray: 5 5; }   /* Platz für das nächste Bauwerk */
 .k-h1 { stop-color: #ffe9c7; } .k-h2 { stop-color: #ffd6e0; } .k-h3 { stop-color: #cdefff; }
 :root[data-theme="dark"] .k-h1 { stop-color: #2c2452; } :root[data-theme="dark"] .k-h2 { stop-color: #3a2248; } :root[data-theme="dark"] .k-h3 { stop-color: #13284c; }
 .k-numi { fill: #ffc93c; } .k-numi-bauch { fill: #ffe08a; } .k-pupille { fill: #2a2342; }
