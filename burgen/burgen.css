@@ -65,3 +65,17 @@
   .rechnung .chip { min-width: 34px; height: 34px; font-size: 1.1rem; border-radius: 10px; }
   .rechnung .plus { font-size: 1.1rem; }
 }
+
+/* Stufen-Knöpfe: kleiner Stein in der Farbe der Burg, die man dort baut (Sandstein, Backstein, Marmor, Kristall) */
+#stufen button::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; vertical-align: 1px; rotate: 45deg; border-radius: 2px;
+  border: 2px solid var(--line); background: var(--stein);
+}
+#stufen button[data-stufe="0"] { --stein: #f3d79e; }
+#stufen button[data-stufe="1"] { --stein: #f19a78; }
+#stufen button[data-stufe="2"] { --stein: #eef1f8; }
+#stufen button[data-stufe="3"] { --stein: linear-gradient(135deg, #f2fbff, #9fd2f7); }
+@media (max-width: 600px) {                     /* Handy: Stein kleiner, damit die vier Stufen in eine Zeile passen */
+  #stufen button { padding-inline: 7px; }
+  #stufen button::before { width: 7px; height: 7px; margin-right: 4px; border-width: 1.5px; }
+}

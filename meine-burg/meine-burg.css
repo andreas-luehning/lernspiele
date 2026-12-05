@@ -37,11 +37,11 @@
 .karte figcaption, .karte .name { font: 700 .9rem var(--body); color: var(--muted); text-align: center; line-height: 1.2; }
 .karte.fehlt { background: transparent; border-style: dashed; }
 .karte.fehlt figcaption { font: 800 1.1rem var(--display); color: var(--muted); }
-.fehlt-bild { aspect-ratio: 1; display: grid; place-items: center; font: 800 2.2rem var(--display); color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.fehlt-bild { position: relative; aspect-ratio: 1; display: grid; place-items: center; font: 800 2.2rem var(--display); color: color-mix(in srgb, var(--muted) 55%, transparent); }
 .album .reihe { grid-column: 1 / -1; margin: 10px 0 0; font: 800 1.05rem var(--display); }
 .album-teil { grid-column: 1 / -1; }
 .album-burgen { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
-.album-schmuck { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
+.album-schmuck { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 760px; gap: 8px; }
 .leer { color: var(--muted); font-size: 1.05rem; margin: 0; grid-column: 1 / -1; }
 
 /* Schatztruhe: Knöpfe; was an der Burg ist, hat einen kräftigen Rahmen und einen Haken */
@@ -59,3 +59,22 @@
 .fortschritt { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-weight: 700; }
 .balken { flex: 1; max-width: 360px; height: 14px; border-radius: 999px; background: var(--rule); overflow: hidden; }
 .balken i { display: block; height: 100%; width: 0; background: var(--star); border-radius: 999px; }
+
+/* Steine im Album: zeigen, auf welcher Stufe es das Fehlende gibt */
+.fehlt-bild .mb-stein { top: 10px; right: 10px; border-color: var(--line); }
+.mb-stein[data-material="sandstein"] { background: #f3d79e; }
+.mb-stein[data-material="backstein"] { background: #f19a78; }
+.mb-stein[data-material="marmor"] { background: #eef1f8; }
+
+/* Angefangene Burgen der anderen Stufen: klein, zum Antippen */
+.baustellen { flex: 1 1 100%; display: flex; gap: 10px; flex-wrap: wrap; }
+.baustelle {
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 112px; padding: 6px; cursor: pointer;
+  border: 2px solid var(--rule); border-radius: 16px; background: var(--sheet); color: var(--fg); box-shadow: 0 4px 0 var(--rule);
+  font: 700 .9rem var(--body); touch-action: manipulation;
+}
+.baustelle .mb-bild { border-radius: 10px; }
+.baustelle[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.baustelle:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.baustelle:active { translate: 0 3px; box-shadow: 0 1px 0 var(--rule); }
+.album-schmuck .fehlt-bild .mb-stein { top: 5px; right: 5px; width: 10px; height: 10px; }

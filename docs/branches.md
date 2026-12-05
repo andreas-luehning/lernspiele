@@ -13,7 +13,8 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 |---|---|
 | `main` | Stand für alle, Pages |
 | `claude/loving-lamport-0gk82c` | Zehnerweg bis 100 (bis 20 / bis 100 / beides), Fantasie-Hüte, Schalter „Deutsche Schreibschrift“ (1, 6, 7, 9) (05.12.). Pull Request nach `main` offen; nach dem Merge löschen. |
-| `ccr-5c6798b3-l87ub8` | Burgen-Belohnung „Meine Burg“: Runde und Lernzeit, automatisch weiter, gezeichnete Burg Bauteil für Bauteil, Schmuck aussuchen, Schatztruhe, Seite `meine-burg/` (05.12., von `main`). Technischer Name einer Claude-Sitzung; zum Ausprobieren in Pages wählen, dann per Pull Request nach `main`, danach löschen. |
+| `burgen-meine-burg` | Burgen-Belohnung „Meine Burg“: Runde und Lernzeit, automatisch weiter, gezeichnete Burg Bauteil für Bauteil, eine Burg pro Stufe, Schmuck aussuchen (mit besonderen Stücken auf schweren Stufen), Schatztruhe, Seite `meine-burg/` (05.12., von `main`). Zum Ausprobieren in Pages wählen, dann per Pull Request nach `main`. |
+| `ccr-5c6798b3-l87ub8` | Alter Name von `burgen-meine-burg` (technischer Name einer Claude-Sitzung), Stand ohne „eine Burg pro Stufe“. Darf gelöscht werden, sobald Pages auf `burgen-meine-burg` steht. |
 
 ## Kann gelöscht werden (Inhalt in `main`)
 

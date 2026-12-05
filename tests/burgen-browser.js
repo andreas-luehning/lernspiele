@@ -37,7 +37,7 @@ const SHOTS = process.env.SHOTS || '/tmp';
         fleck: !!f.querySelector('.farbfleck'), text: f.textContent };
     });
     const stat = () => p.evaluate(() => ['s-geloest', 's-gleich', 's-hilfe', 's-fehler'].map(id => +document.getElementById(id).textContent));
-    const stufe = async i => { await p.click(`#stufen [data-stufe="${i}"]`); await p.waitForTimeout(250); };
+    const stufe = async i => { await p.click(`#stufen [data-stufe="${i}"]`); await p.waitForTimeout(250); await ersteBurg(); };   // erster Besuch: Form aussuchen
     // Speicher von außen setzen: erst weg von den Burgen, sonst speichert die laufende Runde beim Verlassen den alten Stand
     const speicherSetzen = async obj => { await p.goto(BASE); await p.evaluate(o => localStorage.setItem('lernspiele:probe:burgen', JSON.stringify(o)), obj); await p.goto(BASE + 'burgen/'); await p.waitForTimeout(400); await ersteBurg(); };
 

@@ -77,7 +77,7 @@ Entscheidungen der Lehrkraft (05.12.): Erst gebaut mit Bauwerken aus Acryl-Klöt
 | Bauteil für Bauteil (Richtigrechnen) | **Alle 2 richtig gelösten Burgen kommt ein Bauteil dazu** (für Erwachsene einstellbar: 1, 2 oder 3; wie die Steine im Amulett). Das neue Teil fliegt von oben herein. Unten neben dem Hinweis steht die Burg klein, mit Punkten bis zum nächsten Bauteil. |
 | Die 10 Bauteile | Hügel (Wasserburg: Wasser mit Brücke), Mauer, Turm links, Turm rechts, Tor, Zinnen, Bergfried, Fenster, Dächer (Märchenschloss: spitze Dächer; Ritter- und Wasserburg: Turmzinnen), Spitzen. |
 | Burg fertig | Mit dem 10. Bauteil: Abendhimmel, **Licht in den Fenstern**, Funkeln (Kristall: mehr Funkeln). Ein Fenster: „Deine Burg ist fertig!“, die Burg kommt zu den fertigen Burgen. Darunter: „Welche Burg baust du als Nächstes?“ mit drei Burgen zum Aussuchen. |
-| Burgen (wie Form × Material bei den Amuletten) | **Form:** Märchenschloss, Ritterburg, Wasserburg (das Kind sucht aus, mit Dachfarbe). **Material = Stufe:** Klein Sandstein, Groß Backstein, Ungleich Marmor, Versteckt Kristall. Die angefangene Burg nimmt das Material der Stufe, auf der gerade geübt wird; fertig ist sie in dem Material, in dem das letzte Bauteil kam. 3 × 4 = 12 Burgen im Album. Die erste Burg sucht das Kind beim ersten Öffnen aus; die Wahl gilt bis zur fertigen Burg. |
+| Burgen (wie Form × Material bei den Amuletten) | **Form:** Märchenschloss, Ritterburg, Wasserburg (das Kind sucht aus, mit Dachfarbe). **Material = Stufe:** Klein Sandstein, Groß Backstein, Ungleich Marmor, Versteckt Kristall. Jede Stufe hat ihre eigene angefangene Burg (siehe „Eine Burg pro Stufe“). 3 × 4 = 12 Burgen im Album. Die Form sucht das Kind beim ersten Besuch einer Stufe aus; die Wahl gilt bis zur fertigen Burg. |
 | Schmuck (Durchhalten) | **Eine fertige Runde mit mindestens 2 richtigen Burgen = ein Schmuckstück zum Aussuchen** (wie die Schnecke beim Zehnerweg). Drei zur Wahl: eine Fahne, ein Tier, etwas Fantasie; bevorzugt, was noch fehlt. Es kommt in die **Schatztruhe** und gleich an die Burg. Auf der Seite „Meine Burg“ tippt das Kind Schmuck aus der Truhe an, um ihn an- oder abzunehmen (je eine Fahne, ein Tier, ein Fantasie-Ding). Eine fertige Burg behält ihren Schmuck; die neue übernimmt ihn. |
 | Schmuck, erster Satz (12) | **Fahnen:** Herz, Stern, Streifen, Mond (oben auf dem Bergfried). **Tiere:** Katze, Eule, Rabe, kleiner Drache (auf der Mauer). **Fantasie:** Regenbogen, Zauberkugel, Glühwürmchen, Mond und Sterne (am Himmel). Bewusst beides, z. B. Herzfahne und Drache (Grundsatz 5). Eine Fahne braucht den Bergfried, ein Tier die Mauer. |
 | Offene Wahl | Burg- und Schmuck-Angebote bleiben gespeichert, bis gewählt ist (auch nach Neuladen gleich). Im Spiel geht das Fenster beim Öffnen auf, ebenso auf der Seite „Meine Burg“. |
@@ -88,24 +88,34 @@ Entscheidungen der Lehrkraft (05.12.): Erst gebaut mit Bauwerken aus Acryl-Klöt
 - Mit 2 richtigen pro Bauteil: **3–5 Bauteile pro Runde**, eine Burg (10 Bauteile) in **2–3 Runden**. Bei einer Burgen-Runde am Tag etwa alle 2–3 Tage eine fertige Burg; im Höchstfall (4 Runden Burgen am Tag) knapp 2 am Tag.
 - Mit 3 richtigen pro Bauteil etwa 4 Runden pro Burg, mit 1 etwa eine Runde.
 - **Album Burgen** (12): bei einer Runde am Tag etwa 1 Monat; die Stufen bestimmen das Material, man braucht also alle vier Stufen.
-- **Schmuck** (12): ein Stück pro Runde, bevorzugt Fehlendes, also nach etwa 12 Runden komplett (2 Wochen bei einer Runde am Tag).
+- **Schmuck** (12 + 3 besondere): ein Stück pro Runde, bevorzugt Fehlendes, also nach etwa 12 Runden komplett (2 Wochen bei einer Runde am Tag); die 3 besonderen nach 3 Runden auf „Ungleich“ oder „Versteckt“.
 
 Gespeichert unter `lernspiele:burgen` (im Probe-Modus `lernspiele:probe:burgen`): `{ version: 1, stufe, eingabe, licht, seite, stat, schritteProTeil, fortschritt, burg: { form, material, dach, teile, schmuck: { fahne, tier, fantasie } }, burgenFertig: [{ form, material, dach, schmuck }], burgWahl: [{ form, dach }], truhe: [Schmuck], schmuckOffen, schmuckAngebot: [Schmuck], runde }`. Beim Lesen werden nur bekannte Formen, Materialien, Farben und Schmuckstücke übernommen; höchstens 200 fertige Burgen, höchstens 20 offene Schmuckstücke.
 
 **Datenschutz:** Alles bleibt auf dem Gerät; die Bilder sind SVG aus dem Code, keine Dateien von außen. Gespeichert werden nur Burgen und Schmuck, keine Handschrift.
 
-**Geplant (05.12., noch nicht gebaut): eine Burg pro Stufe.** Bisher wechselt die angefangene Burg beim Stufenwechsel sofort ins Material der neuen Stufe; wer für das letzte Bauteil kurz auf „Versteckt“ geht, bekommt eine Kristallburg. Entscheidung der Lehrkraft (05.12.): kein Verrechnungsmodell, sondern **jede Stufe hat ihre eigene angefangene Burg** (Klein: Sandstein, Groß: Backstein, Ungleich: Marmor, Versteckt: Kristall).
+### Eine Burg pro Stufe (05.12., gebaut)
 
-- Beim Stufenwechsel wechselt unten auch die kleine Burg; Bauteile und Punkte bis zum nächsten Bauteil bleiben je Burg erhalten (nichts geht verloren).
-- Beginnt auf einer Stufe die erste Burg, sucht das Kind die Form aus.
-- **Schmuck:** Die Schatztruhe bleibt gemeinsam. Neuer Schmuck kommt an die Burg der Stufe, auf der die Runde gespielt wurde; auf der Seite „Meine Burg“ kann das Kind jedes Stück an jede Burg hängen (bestätigt 05.12.).
-- Seite „Meine Burg“: alle angefangenen Burgen, die zuletzt gespielte groß, die anderen kleiner.
+Vorher wechselte die angefangene Burg beim Stufenwechsel sofort ins Material der neuen Stufe; wer für das letzte Bauteil kurz auf „Versteckt“ ging, bekam eine Kristallburg. Entscheidung der Lehrkraft (05.12.): kein Verrechnungsmodell, sondern **jede Stufe hat ihre eigene angefangene Burg**.
+
+- Klein baut eine Sandsteinburg, Groß eine aus Backstein, Ungleich eine aus Marmor, Versteckt eine aus Kristall. Auf jedem Stufen-Knopf sitzt ein kleiner Stein in dieser Farbe, damit das Kind ohne Lesen sieht, wo es welche Burg gibt.
+- Beim Stufenwechsel wechselt unten auch die kleine Burg. Bauteile und Punkte bis zum nächsten Bauteil bleiben je Burg erhalten (nichts geht verloren).
+- Kommt das Kind zum ersten Mal auf eine Stufe, sucht es dort die Form aus („Welche Burg möchtest du hier bauen?“).
+- **Schmuck:** Die Schatztruhe ist gemeinsam. Neuer Schmuck kommt an die Burg der Stufe, auf der die Runde endet. Auf der Seite „Meine Burg“ kann jedes Stück an jede Burg (bestätigt 05.12.).
+- Seite „Meine Burg“: alle angefangenen Burgen; die zuletzt gespielte groß, die anderen klein daneben zum Antippen. Die Truhe wirkt auf die große Burg.
 - Nachteil: Wer oft wechselt, verteilt die Bauteile und braucht länger bis zur ersten fertigen Burg.
-- Speicher: `burg` wird zu `burgen: { klein, gross, ungleich, versteckt }` (je `{ form, dach, teile, fortschritt, schmuck }`); alter Stand wird übernommen als Burg der aktuellen Stufe.
 
-**Idee, noch offen: besonderer Schmuck nur auf schweren Stufen.** Ein paar zusätzliche Stücke (z. B. Einhorn, Wolkenburg, leuchtende Pilze) gibt es nur, wenn in der Runde mindestens 2 Burgen auf „Ungleich“ oder „Versteckt“ richtig waren; wie die Fantasie-Hüte im Zehnerweg, die es nur mit Aufgaben bis 100 gibt. Dazu auf den Stufen-Knöpfen ein kleiner Stein in der Materialfarbe, damit das Kind ohne Lesen sieht, wo es welche Burg gibt. Nicht: schneller bauen auf schweren Stufen (sonst wirken die leichten Stufen wie zweite Wahl).
+### Besondere Stücke auf den schweren Stufen (05.12., gebaut)
 
-**Ideen für später:** mehr Schmuck (Wappen mit Tieren, Zugbrücke, Fackeln, Rosenranken, Wetterhahn, Einhorn, Regenbogenbrücke, Wolkenburg, leuchtende Pilze), Schmuck frei an der Burg verschieben, weitere Formen (Zauberturm, Eisburg), Burgenland (alle fertigen Burgen in einer Landschaft).
+Was lockt in die schweren Stufen? Entscheidung (05.12.): **besondere Schmuckstücke gibt es nur auf „Ungleich“ und „Versteckt“**, so wie die Fantasie-Hüte im Zehnerweg nur mit Aufgaben bis 100 kommen. Auf den leichten Stufen bleibt alles wie bisher; schneller gebaut wird auf schweren Stufen nicht (sonst wirken die leichten wie zweite Wahl).
+
+- Drei besondere Stücke, eins je Gruppe: **Kronenfahne**, **Einhorn**, **Leuchtpilze**. Im Album mit einem kleinen Kristall-Stein markiert; fehlen sie noch, zeigt das „?“ den Stein, damit man sieht: Die gibt es auf der Kristall-Stufe.
+- Eine fertige Runde mit mindestens 2 richtigen Burgen auf „Ungleich“ oder „Versteckt“ bringt ein **besonderes Angebot**: Fehlt ein besonderes Stück der Gruppe, steht es zur Wahl, sonst wie üblich etwas, das noch fehlt. Kurz umschalten reicht nicht, es zählen die richtigen Burgen auf der schweren Stufe.
+- Speicher: Die Runde zählt `schwer` (richtige Burgen auf schweren Stufen); `besondersOffen` zählt die offenen besonderen Angebote.
+
+Speicher ab jetzt: `baustellen: { klein, gross, ungleich, versteckt }` (nur besuchte Stufen; je `{ form, dach, teile, fortschritt, schmuck, wahl }`) statt `burg`, `fortschritt`, `burgWahl`; ein alter Stand wird als Burg der zuletzt gespielten Stufe übernommen. Dazu `besondersOffen` und `angebotBesonders`.
+
+**Ideen für später:** mehr Schmuck (Wappen mit Tieren, Zugbrücke, Fackeln, Rosenranken, Wetterhahn, Regenbogenbrücke, Wolkenburg, weitere besondere Stücke), Schmuck frei an der Burg verschieben, weitere Formen (Zauberturm, Eisburg), Burgenland (alle fertigen Burgen in einer Landschaft).
 
 ## „Licht aus“ statt Tuch (Stufe „Versteckt“, 29.11.)
 
@@ -130,4 +140,4 @@ Rückmeldung 28.11.: Das hochkant über den Turm gestülpte Tuch wirkte unpassen
 2. ~~**Belohnung**~~ — „Meine Burg“ im Amulett-Stil, Bauteil für Bauteil, Schmuck zum Aussuchen (05.12.).
 3. ~~Antwort: tippen oder schreiben~~ — beides, die Erwachsenen stellen es ein (29.11.).
 4. ~~**Weiter**~~ — automatisch weiter wie bei den Steinen (05.12.).
-5. **Was lockt in die schweren Stufen?** Vorschlag: besonderer Schmuck nur aus „Ungleich“ und „Versteckt“, Material-Stein auf den Stufen-Knöpfen (siehe oben).
+5. ~~**Was lockt in die schweren Stufen?**~~ — besondere Stücke nur auf „Ungleich“ und „Versteckt“, Material-Stein auf den Stufen-Knöpfen (05.12.).

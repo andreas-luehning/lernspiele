@@ -79,12 +79,14 @@ function bauteile(b, m, licht, mitFahne) {
 
 /* ---------- Schmuck (um den Punkt 0/0 gezeichnet; die Burg setzt ihn an seinen Platz) ---------- */
 function fahne(id) {
-  const farben = { 'fahne-herz': '#ff8fb8', 'fahne-stern': '#5aa8ff', 'fahne-streifen': '#4cc26a', 'fahne-mond': '#4b5ea8' };
+  const farben = { 'fahne-herz': '#ff8fb8', 'fahne-stern': '#5aa8ff', 'fahne-streifen': '#4cc26a', 'fahne-mond': '#4b5ea8', 'fahne-krone': '#8a5cf0' };
   const stoff = 'M0 -34 Q16 -40 32 -32 L32 -16 Q16 -24 0 -18 Z';
   const teile = [e('line', { x1: 0, y1: 0, x2: 0, y2: -38, stroke: K, 'stroke-width': 3, 'stroke-linecap': 'round' }), e('path', { d: stoff, fill: farben[id], ...kont({ 'stroke-width': 2.5 }) })];
   if (id === 'fahne-herz') teile.push(e('path', { d: 'M16 -21 C8 -26 9 -33 13 -32 C15 -32 16 -30 16 -29 C16 -30 17 -32 19 -32 C23 -33 24 -26 16 -21 Z', fill: '#fff', ...kont({ 'stroke-width': 1.4 }) }));
   if (id === 'fahne-stern') teile.push(e('path', { d: sternPfad(16, -27, 0.75), fill: '#ffd45e', ...kont({ 'stroke-width': 1.4 }) }));
   if (id === 'fahne-streifen') teile.push(e('path', { d: 'M1 -26 Q16 -33 31 -25 L31 -21 Q16 -29 1 -22 Z', fill: '#ffd45e' }), e('path', { d: stoff, fill: 'none', ...kont({ 'stroke-width': 2.5 }) }));
+  if (id === 'fahne-krone') teile.push(e('path', { d: 'M9 -21 L8 -31 L12.5 -26.5 L16 -33 L19.5 -26.5 L24 -31 L23 -21 Z', fill: '#ffd45e', ...kont({ 'stroke-width': 1.4 }) }),
+    e('circle', { cx: 16, cy: -24, r: 1.6, fill: '#ff6b6b' }));
   if (id === 'fahne-mond') teile.push(e('path', { d: 'M17 -34 A7 7 0 1 0 17 -20 A8.5 8.5 0 0 1 17 -34 Z', fill: '#ffd45e', ...kont({ 'stroke-width': 1.4 }) }));
   teile.push(e('circle', { cx: 0, cy: -39, r: 3, fill: '#ffd45e', ...kont({ 'stroke-width': 2 }) }));
   return g(teile);
@@ -114,6 +116,20 @@ function tier(id) {
     e('circle', { cx: 7, cy: -18.5, r: 1.6, fill: '#fff' }),
     e('path', { d: 'M-8 -10 Q-2 -4 5 -8', fill: 'none', stroke: '#6b7192', 'stroke-width': 2, 'stroke-linecap': 'round' }),
   ]);
+  if (id === 'einhorn') return g([                               // liegt auf der Mauer, Mähne und Schweif in Regenbogenfarben
+    e('path', { d: 'M-10 -8 Q-20 -9 -18 -19', fill: 'none', stroke: K, 'stroke-width': 5, 'stroke-linecap': 'round' }),
+    e('path', { d: 'M-10 -8 Q-20 -9 -18 -19', fill: 'none', stroke: '#ff8fb8', 'stroke-width': 3, 'stroke-linecap': 'round' }),
+    e('ellipse', { cx: -1, cy: -8, rx: 11, ry: 8, fill: '#fffafc', ...kont(k2) }),
+    e('path', { d: 'M3 -11 Q3 -17 6 -20', fill: 'none', stroke: K, 'stroke-width': 7.5, 'stroke-linecap': 'round' }),
+    e('path', { d: 'M3 -11 Q3 -17 6 -20', fill: 'none', stroke: '#fffafc', 'stroke-width': 3.5, 'stroke-linecap': 'round' }),
+    e('path', { d: 'M5 -25 L4.5 -30 L8 -26.5 Z', fill: '#fffafc', ...kont({ 'stroke-width': 1.6 }) }),
+    e('path', { d: 'M3 -22 Q4 -27.5 9.5 -27 Q14 -26.5 15.5 -22 L18.5 -17.5 Q19.5 -14 16 -13.5 Q12.5 -13.2 10 -14.5 Q4.5 -14.5 3 -18.5 Z', fill: '#fffafc', ...kont(k2) }),
+    e('circle', { cx: 17, cy: -16.5, r: 0.9, fill: K }),
+    e('path', { d: 'M9 -26.6 L12.5 -35.5 L13.8 -25.8 Z', fill: '#ffd45e', ...kont({ 'stroke-width': 1.6 }) }),
+    e('path', { d: 'M5 -25 Q0 -24 0.5 -18 Q1 -14 -1 -12', fill: 'none', stroke: '#a98bff', 'stroke-width': 3, 'stroke-linecap': 'round' }),
+    e('path', { d: 'M7 -26.5 Q2.5 -27 2.5 -22', fill: 'none', stroke: '#5aa8ff', 'stroke-width': 2.6, 'stroke-linecap': 'round' }),
+    e('circle', { cx: 10.5, cy: -21, r: 1.5, fill: K }), e('ellipse', { cx: 11, cy: -17, rx: 1.8, ry: 1.1, fill: '#ffb3c9' }),
+  ]);
   return g([                                                    // kleiner, freundlicher Drache
     e('path', { d: 'M-8 -5 Q-20 -4 -18 -14', fill: 'none', stroke: K, 'stroke-width': 4.5, 'stroke-linecap': 'round' }),
     e('path', { d: 'M-8 -5 Q-20 -4 -18 -14', fill: 'none', stroke: '#6fd08c', 'stroke-width': 2.5, 'stroke-linecap': 'round' }),
@@ -139,6 +155,14 @@ const gluehwuermchen = (punkte = LICHTER, r = 3) => g(punkte.flatMap(([x, y]) =>
   e('circle', { class: 'mb-schein', cx: x, cy: y, r: r * 2.6, fill: '#fff3a3', 'fill-opacity': 0.5 }),
   e('circle', { cx: x, cy: y, r, fill: '#ffe066', stroke: '#e0a800', 'stroke-width': 1 }),
 ]));
+/** Leuchtpilze: kleine Pilze, die sanft leuchten (um den Fuß 0/0). */
+const pilz = (x, y, s, hut) => g([
+  e('circle', { class: 'mb-schein', cx: x, cy: y - 10 * s, r: 13 * s, fill: '#d6fff0', 'fill-opacity': 0.55 }),
+  e('path', { d: `M${x - 3 * s} ${y} L${x - 2.5 * s} ${y - 9 * s} H${x + 2.5 * s} L${x + 3 * s} ${y} Z`, fill: '#fff6e6', ...kont({ 'stroke-width': 2 }) }),
+  e('path', { d: `M${x - 10 * s} ${y - 8 * s} Q${x - 9 * s} ${y - 19 * s} ${x} ${y - 19 * s} Q${x + 9 * s} ${y - 19 * s} ${x + 10 * s} ${y - 8 * s} Z`, fill: hut, ...kont({ 'stroke-width': 2.2 }) }),
+  e('circle', { cx: x - 4 * s, cy: y - 13 * s, r: 1.8 * s, fill: '#fff' }), e('circle', { cx: x + 3.5 * s, cy: y - 15 * s, r: 1.4 * s, fill: '#fff' }),
+]);
+const leuchtpilze = () => g([pilz(-8, 6, 1.2, '#5ee0c0'), pilz(10, 8, 0.85, '#a98bff'), pilz(-20, 10, 0.7, '#5aa8ff')]);
 const mond = () => g([
   e('path', { d: 'M0 -14 A14 14 0 1 0 0 14 A17 17 0 0 1 0 -14 Z', fill: '#ffe08a', ...kont({ 'stroke-width': 2.5 }) }),
   e('path', { d: sternPfad(-22, 10, 0.4), fill: '#fff', ...kont({ 'stroke-width': 1 }) }), e('path', { d: sternPfad(14, 18, 0.35), fill: '#fff', ...kont({ 'stroke-width': 1 }) }),
@@ -147,7 +171,7 @@ function schmuckZeichnung(id) {
   const gr = SCHMUCK_INFO[id]?.gruppe;
   if (gr === 'fahne') return fahne(id);
   if (gr === 'tier') return tier(id);
-  return { regenbogen, zauberkugel, gluehwuermchen: () => gluehwuermchen(), mond }[id]?.() || g();
+  return { regenbogen, zauberkugel, gluehwuermchen: () => gluehwuermchen(), mond, leuchtpilze }[id]?.() || g();
 }
 
 /* ---------- Ganze Burg ---------- */
@@ -177,6 +201,7 @@ export function burgSvg(b, { neu = -1, label = '' } = {}) {
   if (fahneDa && teile < 9) s.append(fahnePlatz(b, teile, sch.fahne));
   if (tierDa) s.append(g([tier(sch.tier)], { transform: `translate(152 ${teile >= 6 ? 117 : 128})`, class: 'mb-schmuck' }));
   if (sch.fantasie === 'zauberkugel') s.append(g([zauberkugel()], { transform: 'translate(22 18)', class: 'mb-schmuck' }));
+  if (sch.fantasie === 'leuchtpilze' && teile >= 1) s.append(g([pilz(10, 197, 1.1, '#5ee0c0'), pilz(26, 200, 0.75, '#a98bff'), pilz(226, 199, 0.95, '#5aa8ff'), pilz(210, 202, 0.65, '#5ee0c0')], { class: 'mb-schmuck' }));
   if (sch.fantasie === 'gluehwuermchen') s.append(g([gluehwuermchen()], { transform: 'translate(120 110)', class: 'mb-schmuck' }));
   if (fertig) {
     s.append(stern(212, 52, 1.1), stern(30, 62, 0.8));
@@ -192,7 +217,7 @@ function fahnePlatz(b, teile, id) {
 /** Ein Schmuckstück allein (Truhe, Album, Aussuchen). */
 export function schmuckSvg(id, { label = '' } = {}) {
   const gr = SCHMUCK_INFO[id]?.gruppe;
-  const box = gr === 'fahne' ? '-8 -46 46 50' : gr === 'tier' ? '-21 -33 42 37' : id === 'regenbogen' ? '-48 -50 96 56' : id === 'gluehwuermchen' ? '-28 -26 56 52' : '-26 -24 52 48';
+  const box = gr === 'fahne' ? '-8 -46 46 50' : id === 'einhorn' ? '-23 -40 44 44' : gr === 'tier' ? '-21 -33 42 37' : id === 'leuchtpilze' ? '-30 -22 50 36' : id === 'regenbogen' ? '-48 -50 96 56' : id === 'gluehwuermchen' ? '-28 -26 56 52' : '-26 -24 52 48';
   const s = e('svg', { viewBox: box, class: 'mb-schmuck-bild', role: 'img', 'aria-label': label || SCHMUCK_INFO[id]?.name || 'Schmuck' });
   s.append(id === 'gluehwuermchen' ? gluehwuermchen([[-16, -12], [6, -16], [16, 4], [-6, 8], [-18, 14], [12, 18]], 3.2) : schmuckZeichnung(id));
   return s;
