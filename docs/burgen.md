@@ -94,6 +94,17 @@ Gespeichert unter `lernspiele:burgen` (im Probe-Modus `lernspiele:probe:burgen`)
 
 **Datenschutz:** Alles bleibt auf dem Gerät; die Bilder sind SVG aus dem Code, keine Dateien von außen. Gespeichert werden nur Burgen und Schmuck, keine Handschrift.
 
+**Geplant (05.12., noch nicht gebaut): eine Burg pro Stufe.** Bisher wechselt die angefangene Burg beim Stufenwechsel sofort ins Material der neuen Stufe; wer für das letzte Bauteil kurz auf „Versteckt“ geht, bekommt eine Kristallburg. Entscheidung der Lehrkraft (05.12.): kein Verrechnungsmodell, sondern **jede Stufe hat ihre eigene angefangene Burg** (Klein: Sandstein, Groß: Backstein, Ungleich: Marmor, Versteckt: Kristall).
+
+- Beim Stufenwechsel wechselt unten auch die kleine Burg; Bauteile und Punkte bis zum nächsten Bauteil bleiben je Burg erhalten (nichts geht verloren).
+- Beginnt auf einer Stufe die erste Burg, sucht das Kind die Form aus.
+- **Schmuck:** Die Schatztruhe bleibt gemeinsam. Neuer Schmuck kommt an die Burg der Stufe, auf der die Runde gespielt wurde; auf der Seite „Meine Burg“ kann das Kind jedes Stück an jede Burg hängen (bestätigt 05.12.).
+- Seite „Meine Burg“: alle angefangenen Burgen, die zuletzt gespielte groß, die anderen kleiner.
+- Nachteil: Wer oft wechselt, verteilt die Bauteile und braucht länger bis zur ersten fertigen Burg.
+- Speicher: `burg` wird zu `burgen: { klein, gross, ungleich, versteckt }` (je `{ form, dach, teile, fortschritt, schmuck }`); alter Stand wird übernommen als Burg der aktuellen Stufe.
+
+**Idee, noch offen: besonderer Schmuck nur auf schweren Stufen.** Ein paar zusätzliche Stücke (z. B. Einhorn, Wolkenburg, leuchtende Pilze) gibt es nur, wenn in der Runde mindestens 2 Burgen auf „Ungleich“ oder „Versteckt“ richtig waren; wie die Fantasie-Hüte im Zehnerweg, die es nur mit Aufgaben bis 100 gibt. Dazu auf den Stufen-Knöpfen ein kleiner Stein in der Materialfarbe, damit das Kind ohne Lesen sieht, wo es welche Burg gibt. Nicht: schneller bauen auf schweren Stufen (sonst wirken die leichten Stufen wie zweite Wahl).
+
 **Ideen für später:** mehr Schmuck (Wappen mit Tieren, Zugbrücke, Fackeln, Rosenranken, Wetterhahn, Einhorn, Regenbogenbrücke, Wolkenburg, leuchtende Pilze), Schmuck frei an der Burg verschieben, weitere Formen (Zauberturm, Eisburg), Burgenland (alle fertigen Burgen in einer Landschaft).
 
 ## „Licht aus“ statt Tuch (Stufe „Versteckt“, 29.11.)
@@ -119,3 +130,4 @@ Rückmeldung 28.11.: Das hochkant über den Turm gestülpte Tuch wirkte unpassen
 2. ~~**Belohnung**~~ — „Meine Burg“ im Amulett-Stil, Bauteil für Bauteil, Schmuck zum Aussuchen (05.12.).
 3. ~~Antwort: tippen oder schreiben~~ — beides, die Erwachsenen stellen es ein (29.11.).
 4. ~~**Weiter**~~ — automatisch weiter wie bei den Steinen (05.12.).
+5. **Was lockt in die schweren Stufen?** Vorschlag: besonderer Schmuck nur aus „Ungleich“ und „Versteckt“, Material-Stein auf den Stufen-Knöpfen (siehe oben).

@@ -11,6 +11,7 @@ Regel aus `CLAUDE.md`: Vor Änderungen an Regeln erst die passende Datei in `doc
 1. ~~**Amulett-Hürde:** Steine pro Amulett einstellbar (1c).~~ Erledigt (PR #5, 05.12.).
 2. **Frontend der Burgen fertig:** Leiste links/rechts, Licht ruhig/bewegt, Infofeld mit × schließen, Tippen oder Schreiben (1b): erledigt (PR #5, 05.12.). Offen bleibt die deutsche Schreibweise der Ziffern (Schalter „Deutsche Schreibschrift“ unter 1).
 3. ~~**Belohnung für die Burgen** (1b, mit Tempo-Rechnung, einstellbar).~~ Gebaut 05.12.: „Meine Burg“ (siehe 1b), zweite Fassung mit gezeichneter Burg und Schmuck; auf dem Tablet testen.
+3b. **Meine Burg: eine Burg pro Stufe** (entschieden 05.12., Plan in `burgen.md`): eigene angefangene Burg je Stufe statt Materialwechsel; danach evtl. besonderer Schmuck aus schweren Stufen (noch offen). — **Opus**
 4. **Burgen in die Kindersicht:** Kachel nicht mehr nur im Probe-Modus, sondern für alle sichtbar (letzter Schritt, wenn 1–3 auf dem Tablet getestet sind).
 5. Danach: Elternbereich schützen (1c), **Profile für mehrere Kinder** (1c).
 
