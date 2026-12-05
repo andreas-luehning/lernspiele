@@ -12,6 +12,7 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | Branch | Wofür |
 |---|---|
 | `main` | Stand für alle, Pages |
+| `numi-schreiben` | Numi Teil 2: Antwort „tippen / schreiben“ (Einstellung in Numis „?“), Schreibfeld mit `gemeinsam/eingabe.js` (05.12.). Baut auf `main` auf; nach dem Merge löschen. |
 | `claude/loving-lamport-0gk82c` | Zehnerweg bis 100 (bis 20 / bis 100 / beides), Fantasie-Hüte, Schalter „Deutsche Schreibschrift“ (1, 6, 7, 9) (05.12.). Pull Request nach `main` offen; nach dem Merge löschen. |
 
 ## Kann gelöscht werden (Inhalt in `main`)

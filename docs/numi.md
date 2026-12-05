@@ -1,6 +1,6 @@
 # Numi einbauen
 
-Stand: 05.12.2026. Branch: `numi-einbauen`. Aufgabe 4 in `sprint.md`; die dortigen Schritte A/B sind durch die Entscheidungen unten ersetzt. **Teil 1 (Umzug mit Tippen) ist gebaut**, siehe „Regeln im Spiel“.
+Stand: 05.12.2026. Branch: `numi-einbauen`; Teil 2 (Schreiben) auf `numi-schreiben`. Aufgabe 4 in `sprint.md`; die dortigen Schritte A/B sind durch die Entscheidungen unten ersetzt. **Teil 1 (Umzug mit Tippen) und Teil 2 (Schreiben) sind gebaut**, siehe „Regeln im Spiel“ und „Teil 2 – Schreiben“.
 
 ## Entscheidungen der Lehrkraft
 
@@ -30,7 +30,16 @@ Stand: 05.12.2026. Branch: `numi-einbauen`. Aufgabe 4 in `sprint.md`; die dortig
 - **Freies Üben ist nur Übung** (Entscheidung 6): Ist die Lernzeit um, ändert eine Antwort nichts am Gespeicherten: keine Sterne, kein Lernstand je Stufe (Versuche, Serie, sicher, Gold), also auch keine neuen Freunde und keine neue Empfehlung; die Übung kommt nicht in „Letzte Übungen“ und nicht in Bestwert oder „letztes Mal“. Numi lobt trotzdem (Gesicht, Ton, kleines Konfetti), „Zeig mir's“ geht wie immer, und der Bericht zeigt die Übung mit dem Satz zur Lernzeit. Maßgeblich ist jede einzelne Antwort: Zählt sie nur, solange eine Runde läuft.
 - **Kopfzeile wie bei den anderen Spielen:** Zurück zur Startseite, Titel, Uhr mit Sanduhr-Balken, Sterne, Ton an/aus, Tag/Nacht, „?“. Das „?“ öffnet Numis Seite „Für Erwachsene“ (Lernstand, Letzte Übungen, Ton, Zurücksetzen); im Spiel beendet es vorher die Übung wie „‹ Fertig“. Nochmal „?“ führt zurück zum Startbild.
 - **Zurücksetzen** auf Numis Erwachsenen-Seite löscht Sterne, Lernstand, Freunde und Übungen von Numi (im Probe-Modus nur die Probe-Daten), nicht die Lernzeit und nichts aus anderen Spielen.
-- **Gespeichert** (`lernspiele:numi`): Sterne, Lernstand je Stufe (Versuche, richtig, letzte 20 Ergebnisse als richtig/falsch, beste Serie, sicher, Gold), letzte Übung (Anzahl, richtig), Bestwert, die letzten 10 Übungen (Zeitpunkt, Stufe, Anzahl, richtig, Dauer), Ton an/aus, laufende Runde. Freunde werden aus dem Lernstand berechnet, nicht gespeichert.
+- **Gespeichert** (`lernspiele:numi`): Antwort-Art (tippen/schreiben), Sterne, Lernstand je Stufe (Versuche, richtig, letzte 20 Ergebnisse als richtig/falsch, beste Serie, sicher, Gold), letzte Übung (Anzahl, richtig), Bestwert, die letzten 10 Übungen (Zeitpunkt, Stufe, Anzahl, richtig, Dauer), Ton an/aus, laufende Runde. Freunde werden aus dem Lernstand berechnet, nicht gespeichert.
+
+## Teil 2 – Schreiben (so gebaut)
+
+- **Einstellung:** Auf Numis „Für Erwachsene“-Seite (Block „Antwort“) wählen Erwachsene „Tippen“ oder „Schreiben“. Standard „Tippen“. Gespeichert in `lernspiele:numi` als `eingabe`; `numiPruefen` lässt nur `'tippen'` und `'schreiben'` zu, alles andere wird `'tippen'`. „Numi zurücksetzen“ lässt die Einstellung wie den Ton stehen.
+- **Im Spiel:** Beim Schreiben ersetzt ein großes Schreibfeld die vier Zahlenknöpfe (Baustein `gemeinsam/eingabe.js`, wie Leuchttisch und Burgen; dort ändert sich nichts). Erkennung 0–20, „Deutsche Schreibschrift“ von der Startseite gilt automatisch. Die erkannte Zahl steht unter dem Feld mit ×.
+- **Prüfung:** Die erkannte Zahl geht in dieselbe Prüfung wie ein getippter Knopf (`handlePick`): Sterne, Lernstand, Serie, Freunde, Hilfe und Lernzeit-Regeln gelten gleich. Die Runde startet erst mit der ersten **erkannten** Zahl (richtig oder falsch); Gekritzel, „Zeig mir’s“ und Löschen starten nichts.
+- **Falsche Antwort:** Das Feld wackelt kurz und wird geleert; „Zeig mir’s“ bleibt wie bisher. Richtig: Feld grün, nach kurzer Zeit kommt die nächste Aufgabe mit leerem Feld.
+- **Technik:** React zeichnet nur einen leeren Container (mit `ref`); `eingabeEinrichten` läuft einmal in `useEffect`, React zeichnet nie in den Container. Neue Aufgabe: Feld freigeben.
+- **Datenschutz:** Handschrift wird nie gespeichert oder gesendet; die Erkennung läuft im Browser. Gespeichert wird nur das Wort „tippen“ oder „schreiben“. Kein Inline-Skript, keine Inline-Styles (Schreibfeld-Aussehen in `numi/numi.css`).
 
 ## Technik (Teil 1)
 
@@ -44,7 +53,7 @@ Stand: 05.12.2026. Branch: `numi-einbauen`. Aufgabe 4 in `sprint.md`; die dortig
 
 - **Kugeln über dem Verlauf (Variante B):** Numis Himmel bleibt, darüber die drei Kugeln an denselben Stellen wie auf den anderen Seiten (links oben, rechts oben, rechts unten), aber **weiß und halb durchsichtig** (hell etwa 30–45 % Deckkraft). Im Nachtmodus deutlich blasser (etwa 5–8 %), sonst stechen sie heraus (Skizze vom 05.12. war nachts zu hell). Variante A (die farbigen Kugeln der anderen Seiten) wurde nicht gewählt. Technisch: `.app`-Hintergrund in `numi/numi.css` = drei `radial-gradient` + `var(--n-himmel)`, Kugelfarben als Tokens hell/dunkel.
 - **Numi-Kachel auf der Startseite ohne Verlauf:** wieder weiß wie die anderen Kacheln (den kleinen Himmel `k-himmel` in `index.html`/`startseite.css` entfernen). Die Kugeln schlagen die Brücke, die Kachel muss nichts ankündigen.
-- **Teil 2 – Schreiben** (siehe Entscheidung 8 und Ablauf): statt der vier Knöpfe ein großes Schreibfeld, Baustein `gemeinsam/eingabe.js` wie am Leuchttisch und bei den Burgen; Erkennung 0–20, „Deutsche Schreibschrift“ gilt mit; Runde startet erst mit der ersten erkannten Zahl; falsche Antwort: kurz wackeln, Feld leeren. **Entschieden (05.12.):** Die Erwachsenen stellen „tippen / schreiben“ in Numis „?“ ein, Standard „tippen“.
+- **Teil 2 – Schreiben (gebaut, 05.12., Branch `numi-schreiben`; Beschreibung unten):** statt der vier Knöpfe ein großes Schreibfeld, Baustein `gemeinsam/eingabe.js` wie am Leuchttisch und bei den Burgen; Erkennung 0–20, „Deutsche Schreibschrift“ gilt mit; Runde startet erst mit der ersten erkannten Zahl; falsche Antwort: kurz wackeln, Feld leeren. **Entschieden (05.12.):** Die Erwachsenen stellen „tippen / schreiben“ in Numis „?“ ein, Standard „tippen“.
 - **Numis Freunde wie Garten und Schatzkammer:** eigene Ansicht, erreichbar über einen Bild-Knopf in Numis Kopfzeile (an der Stelle des Garten-Knopfs im Zehnerweg). Vorerst **keine eigene Kachel** auf der Startseite (noch zu bestätigen), siehe nächster Punkt.
 - **Startseite später nach Welten ordnen (alle Spiele):** Heute stehen Spiele und Sammlungen gleichberechtigt als Kacheln da; die Schatzkammer wirkt wie ein eigenes Spiel. Idee: Jede Kachel ist ein Spiel mit einem kleinen runden Sammel-Knopf darauf (Schnecke am Zehnerweg, Truhe am Leuchttisch, Freund bei Numi, später Burgen). Alternative: Reihe „Spielen“ und Reihe „Sammeln“. Guter Zeitpunkt: wenn die Burgen ihre Belohnung bekommen. Noch zu entscheiden.
 
@@ -52,7 +61,7 @@ Stand: 05.12.2026. Branch: `numi-einbauen`. Aufgabe 4 in `sprint.md`; die dortig
 
 1. **Teil 1 – Umzug mit Tippen (erledigt, 05.12.):** `numi/` anlegen (`index.html`, `app.js`, `vendor/`, nötige Symbole); Inline-Skript und -Style in eigene Dateien; CSP-, Referrer- und Robots-Meta wie `zehnerweg/index.html`; Numis Service Worker weglassen (`gemeinsam/app.js` und `sw.js` nutzen, Dateien in `DATEIEN`, `VERSION` erhöhen); Vorlesen und Minuten-Uhr ausbauen; Runde, Lernzeit, Speicher, Theme anschließen; Kachel im Probe-Modus.
 2. **Tablet-Test** durch die Lehrkraft.
-3. **Teil 2 – Schreiben:** Schreibfeld und Zahlenerkennung, Einstellung „tippen / schreiben“ im „?“.
+3. **Teil 2 – Schreiben (gebaut, 05.12.):** Schreibfeld und Zahlenerkennung, Einstellung „tippen / schreiben“ im „?“. Tablet-Test steht aus.
 4. **Kachel für Kinder** freischalten, **erst nach Teil 2** (Entscheidung 05.12.). Gleichzeitig im alten Repo den Hinweis „umgezogen“ veröffentlichen (Branch `numi-umgezogen-hinweis` im Repo `numi`), vorher nicht, sonst führt der Link ins Leere.
 
 Tests: `node tests/app-browser.js` (Dateiliste), ein Playwright-Test `tests/numi-browser.js` (lädt ohne Fehler, keine fremden Anfragen, keine CSP-Verstöße), Logik-Tests für Sterne, Freunde und Speicher.

@@ -3,6 +3,7 @@
 // Speicher lernspiele:numi (geprüft, kein numi-save-v1), Kachel nur im Probe-Modus, Hoch-/Querformat, Nachtmodus.
 // Aufruf: python3 -m http.server 8123 (im Projektordner), dann: node tests/numi-browser.js
 const { chromium } = require('playwright');
+const { schreibe } = require('./hilfen.js');
 const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8123/';
 const ROOT = path.join(__dirname, '..');
@@ -179,6 +180,47 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
       chk(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'Nachtmodus bleibt nach Neuladen');
       await p.click('[data-thema-knopf]');
     }
+    await p.context().close();
+  }
+
+  // 9. Schreiben (Teil 2): Einstellung im „?“, Schreibfeld statt Knöpfe, Gekritzel startet nichts, erkannte Zahl wie ein Tipp
+  for (const [w, hh] of [[820, 1180], [1180, 820], [800, 1280], [1280, 800]]) {
+    const p = await neueSeite({ width: w, height: hh });
+    const tag = `Schreiben ${w}×${hh}: `;
+    await p.goto(BASE + 'numi/?probe'); await probeLeeren(p); await p.reload(); await p.waitForTimeout(500);
+    await p.click('#b-info');
+    chk(await p.locator('[data-eingabe=tippen][aria-pressed=true]').count() === 1, tag + 'Standard ist „Tippen“');
+    await p.click('[data-eingabe=schreiben]');
+    chk(await p.evaluate(() => JSON.parse(localStorage.getItem('lernspiele:probe:numi')).eingabe) === 'schreiben', tag + 'Einstellung gespeichert');
+    await p.click('#b-info'); await p.click('#b-los'); await p.waitForTimeout(1800);
+    chk(await p.locator('.zh-opt').count() === 0 && await p.locator('#schreiben canvas').isVisible(), tag + 'Schreibfeld statt Zahlenknöpfen');
+    const box = await p.locator('#schreiben canvas').boundingBox();
+    chk(box.width >= 280 && box.height >= 140 && box.x >= 0 && box.x + box.width <= w && box.y + box.height <= hh, tag + 'Feld groß genug und im Bild');
+    await p.mouse.move(box.x + box.width * .25, box.y + box.height * .3); await p.mouse.down();
+    for (let i = 0; i < 24; i++) await p.mouse.move(box.x + box.width * (i % 2 ? .75 : .25), box.y + box.height * (.3 + .4 * i / 24), { steps: 3 });
+    await p.mouse.up(); await p.waitForTimeout(2200);
+    chk(await p.textContent('#uhrzeit') === '1:00', tag + 'Gekritzel startet keine Runde');
+    await p.evaluate(() => document.querySelector('#schreiben .tag .clr')?.click());
+    const t = await p.evaluate(() => [...document.querySelectorAll('#aufgabe span')].map(s => s.textContent));
+    const loes = t[1] === '+' ? +t[0] + +t[2] : +t[0] - +t[2];
+    const falsch = loes === 7 ? 4 : 7;
+    await schreibe(p, '#schreiben canvas', falsch); await p.waitForTimeout(1400);
+    chk(await p.evaluate(() => !!JSON.parse(localStorage.getItem('lernspiele:probe:numi')).runde), tag + 'Erste erkannte Zahl (falsch) startet die Runde');
+    await p.waitForTimeout(900);
+    chk(await p.locator('#schreiben .tag').isHidden() && await p.locator('.zh-blank').textContent() === '?', tag + 'Falsche Antwort: Feld geleert, Aufgabe offen');
+    chk(await sterne(p) === 0, tag + 'Falsche Antwort gibt keinen Stern');
+    chk(await p.locator('.zh-frame').isVisible(), tag + 'Nach der falschen Antwort zeigt „Zeig mir’s“ das Zwanzigerfeld wie beim Tippen');
+    await schreibe(p, '#schreiben canvas', loes); await p.waitForTimeout(1200);
+    chk((await p.textContent('.zh-blank')).trim() === String(loes) && await sterne(p) === 1, tag + `Richtige Zahl ${loes} wie ein Tipp: gelöst, 1 Stern`);
+    await p.waitForTimeout(1600);
+    chk(await p.textContent('.zh-doneN') === 'Aufgabe 2' && await p.locator('#schreiben .tag').isHidden(), tag + 'Nächste Aufgabe mit leerem Feld');
+    const spei = await p.evaluate(() => Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('\n'));
+    chk(!/strokes|"x":|canvas/.test(spei), tag + 'Keine Handschrift im Speicher');
+    await p.reload(); await p.waitForTimeout(500);
+    chk(await p.evaluate(() => JSON.parse(localStorage.getItem('lernspiele:probe:numi')).eingabe) === 'schreiben', tag + 'Einstellung bleibt nach Neuladen');
+    await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('lernspiele:probe:numi')); o.eingabe = '<img>'; localStorage.setItem('lernspiele:probe:numi', JSON.stringify(o)); });
+    await p.reload(); await p.waitForTimeout(500); await p.click('#b-los'); await p.waitForTimeout(500);
+    chk(await p.locator('.zh-opt').count() === 4, tag + 'Ungültiger Wert im Speicher: Tippen');
     await p.context().close();
   }
 
