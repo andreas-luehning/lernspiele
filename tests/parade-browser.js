@@ -106,6 +106,13 @@ const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(
   await page.click('#r-album'); await page.waitForTimeout(200);
   chk(await page.locator('.sticker').count() === 71 && /von 71 entdeckt/.test(await page.textContent('#album-zahl')), 'Sammelalbum: 71 Felder (48 Häuser)');
   chk(await page.locator('.haeuser-teil ~ .seite-teil .sticker:not(.miss)').first().locator('svg').count() === 1, 'Gefundene Kopfbedeckung im Album als Bild');
+  // Fantasie-Hut (aus einer Aufgabe bis 100): Album bekommt den Teil „Fantasie-Hüte“, der Hut liegt in derselben Schachtel
+  await page.evaluate(() => { const k = Object.keys(localStorage).find(x => x.endsWith('parade')); const o = JSON.parse(localStorage.getItem(k)); o.hutschachtel.push('einhorn'); o.hueteGefunden.push('einhorn'); localStorage.setItem(k, JSON.stringify(o)); });
+  await page.reload(); await page.waitForTimeout(300); await page.click('#r-album'); await page.waitForTimeout(200);
+  chk(await page.locator('.sticker').count() === 79 && /von 79 entdeckt/.test(await page.textContent('#album-zahl')) && (await page.textContent('#album')).includes('Fantasie-Hüte'), 'Sammelalbum mit Fantasie-Hut: 79 Felder, Teil „Fantasie-Hüte“');
+  await page.screenshot({ path: path.join(SHOTS, 'garten-album-fantasie.png'), fullPage: true });
+  await page.click('#r-garten'); await page.waitForTimeout(200);
+  chk(await page.locator('.hs-hut[aria-label="Einhornhorn"]').count() === 1, 'Fantasie-Hut liegt in der Hutschachtel');
   await page.click('#r-garten');
 
   // Nächster Tag (Probe): Lernzeit wieder voll

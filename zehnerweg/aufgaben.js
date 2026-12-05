@@ -6,8 +6,10 @@ export const ORDER = ['part1', 'ten', 'part2', 'goal'];
 
 const zufall = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
 
-/** Erlaubte Zahlenräume (Schalter für Erwachsene im „?“). */
-export const ZAHLENRAEUME = [20, 100];
+/** Zahlenraum (Schalter für Erwachsene im „?“): nur bis 20, nur bis 100 oder beides gemischt. */
+export const ZAHLENRAEUME = ['bis20', 'bis100', 'beides'];
+/** Zahlenraum der nächsten Aufgabe: 20 oder 100 (bei „beides“ zufällig). */
+export const raumFuer = (zahlenraum, rnd = Math.random) => (zahlenraum === 'bis100' ? 100 : zahlenraum === 'beides' ? (rnd() < 0.5 ? 20 : 100) : 20);
 
 /**
  * Neue Aufgabe erzeugen.

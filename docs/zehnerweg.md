@@ -30,7 +30,7 @@ Eine Straße verbindet zwei Kästchen: Start und Ergebnis. Auf der Straße liegt
 
 ### Zahlenraum bis 100 (Schalter für Erwachsene)
 
-Im „?“ stellen die Erwachsenen den Zahlenraum ein: **bis 20** (Standard) oder **bis 100**. Kein automatisches Freischalten (Entscheidung 05.12.). Unter dem Titel steht dann „Rechnen bis 100“. Gespeichert in `lernspiele:zehnerweg` als `zahlenraum: 20 | 100`; andere Werte werden zu 20.
+Im „?“ stellen die Erwachsenen den Zahlenraum ein, wie Plus/Minus/Gemischt mit drei Knöpfen: **bis 20** (Standard), **bis 100** oder **beides** (jede Aufgabe zufällig aus einem der beiden). Kein automatisches Freischalten und keine Aufgaben ohne Zehnerübergang (Entscheidung 05.12.). Unter dem Titel steht „Rechnen bis 20“, „Rechnen bis 100“ oder „Rechnen bis 20 und 100“. Gespeichert in `lernspiele:zehnerweg` als `zahlenraum: 'bis20' | 'bis100' | 'beides'`; andere Werte werden zu `bis20`.
 
 Der Rechenweg bleibt derselbe, nur geht es statt bis zur 10 **bis zum nächsten Zehner**. Das Kind schreibt diesen Zehner ins mittlere Kästchen.
 
@@ -53,7 +53,7 @@ Der Rechenweg bleibt derselbe, nur geht es statt bis zur 10 **bis zum nächsten 
   - Mittleres Kästchen: „55 + 5 = ? Dort kommst du nach dem ersten Schritt an.“
   - Zweiter Kreis: „Zerlege die 7: 5 und wie viel noch?“
   - Ergebnis, Plus: „Rechne jetzt 60 + 2.“ Minus: „60 − 4: Welche Zahl ist in die 4 verliebt? Sie kommt hinten ins Ergebnis.“
-- **Belohnung:** Hauptbelohnung unverändert (eine fertige Runde = eine Schnecke, egal welcher Zahlenraum). **Geplant (Schritt 2):** Salatblätter aus Aufgaben bis 100 füllen zusätzlich eine eigene Hutschachtel mit Fantasie-Kopfbedeckungen (z. B. Einhornhorn, Feenflügel, Blaulicht, Satellitenantenne, Bauarbeiterhelm) und eine Albumseite „Fantasie“. Extras für Richtigrechnen, Grundsatz 7. Genaue Regeln und Tempo-Rechnung folgen in `schneckenparade.md`, bevor gebaut wird.
+- **Belohnung:** Hauptbelohnung unverändert (eine fertige Runde = eine Schnecke, egal welcher Zahlenraum). Kommt das fünfte Salatblatt aus einer Aufgabe bis 100, gibt es einen **Fantasie-Hut** in der Hutschachtel (Regeln und Tempo: `schneckenparade.md`). Der Streifen sagt dann: „Fünf Blätter! Für die großen Aufgaben gibt es einen Fantasie-Hut: …“
 
 ## Prüfen und Tipps
 

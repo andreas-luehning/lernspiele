@@ -95,7 +95,7 @@ function waehle(s, knopf) {
 const HUT_BILD = h => `<svg viewBox="26 -10 56 40" aria-hidden="true">${hatSVG(h)}</svg>`;
 function stickerBild(gruppe, key) {
   if (gruppe === 'Häuser') { const [color, pattern] = key.split('|'); return snailSVG({ color, pattern, hat: null, special: null, stage: 1 }); }
-  if (gruppe === 'Hüte') return HUT_BILD(key);
+  if (gruppe === 'Hüte' || gruppe === 'Fantasie-Hüte') return HUT_BILD(key);
   if (gruppe === 'Besonderes') {
     if (key === 'kaefer') return bugSVG();
     return snailSVG({ color: 'gelb', pattern: 'uni', hat: null, special: key === 'regenbogen' ? 'regenbogen' : null, stage: key === 'glitzer' ? 3 : 1 });
@@ -128,7 +128,7 @@ function zeigeAlbum() {
     const h = el('h3'); h.append(el('span', null, gruppe.titel), el('span', 'teil-zahl', `${da} von ${gruppe.eintraege.length}`));
     const raster = el('div', 'sticker-raster' + (gruppe.titel === 'Häuser' ? ' sechs' : ''));
     for (const e of gruppe.eintraege) {
-      const f = el('span', 'sticker' + (e.da ? '' : ' miss') + (gruppe.titel === 'Garten-Deko' || gruppe.titel === 'Hüte' ? ' klein' : ''));
+      const f = el('span', 'sticker' + (e.da ? '' : ' miss') + (['Garten-Deko', 'Hüte', 'Fantasie-Hüte'].includes(gruppe.titel) ? ' klein' : ''));
       f.setAttribute('role', 'img'); f.setAttribute('aria-label', e.da ? e.name : 'noch nicht gefunden');
       if (e.da) f.append(svgElement(stickerBild(gruppe.titel, e.key))); else f.textContent = '?';
       raster.append(f);

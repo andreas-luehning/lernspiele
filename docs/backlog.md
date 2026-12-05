@@ -52,8 +52,7 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [ ] Numi als eigene Welt einbauen (Repo `andreas-luehning/numi`; eigene Sammlung, gemeinsame Lernzeit; vorher klären: gleiche Adresse oder nur verlinkt, Vorschlag im Sprint). — **Opus**
 - [x] Burgen: erst als eigene Kachel umgesetzt (Probe, Branch `burgen-probe`, 27.–29.11.): vier Stufen, breite Burgen, „Licht aus“, Statistik statt Belohnung. Die eigene Belohnung und die übrigen Punkte stehen unter „1b. Burgen“. — **Opus**
 - [x] Zehnerweg, höhere Stufe: Zehnerübergang bis 100, z. B. 55 + 7, 63 − 7. Schalter „bis 20 / bis 100“ im „?“, kein automatisches Freischalten (erledigt 05.12., Regeln in `zehnerweg.md`). — **Opus**
-- [ ] Zehnerweg bis 100, Belohnung: eigene Hutschachtel mit Fantasie-Kopfbedeckungen und Albumseite „Fantasie“, nur aus Aufgaben bis 100 (vorher Regeln und Tempo in `schneckenparade.md`). — **Opus**
-- [ ] Zehnerweg: Rechnen ohne Zehnerübergang (z. B. 70 + 8) als Aufwärmen? Mit der Lehrkraft klären, ob es dafür ein Arbeitsblatt gibt. — **Sonnet**
+- [x] Zehnerweg bis 100, Belohnung: Hutschachtel um 8 Fantasie-Hüte erweitert (fünftes Blatt aus einer Aufgabe bis 100), Album-Teil „Fantasie-Hüte“; Zahlenraum „bis 20 / bis 100 / beides“. Ohne Zehnerübergang wird nicht gebraucht (Entscheidung 05.12.). — **Opus**
 - [ ] Zahlenmauern auf dem Leuchttisch: Mauer auf dem Tisch, Schreibfelder in den Mauersteinen. — **Opus**
 - [ ] Hauptbelohnung für eine fertige Runde am Leuchttisch (bisher nur „Geschafft!“). — **Opus**
 
@@ -75,8 +74,8 @@ Richtung für alle: **Steine zum Verschieben** (Kind bewegt die Steine mit Finge
 Grundsatz 7 beachten: Durchhalten bringt die Hauptbelohnung, Richtigrechnen bringt Extras.
 
 - [ ] Freischalten über Durchhalten (Übungstage, fertige Runden), nicht über Fehlerfreiheit; Erwachsene können alles freigeben. — **Opus**
-- [ ] Belohnung, wenn der Zehnerweg über 20 geht: Fantasie-Kopfbedeckungen (Einhornhorn, Feenflügel). — **Sonnet**
-- [ ] Weitere lustige Kopfbedeckungen: Blaulicht mit Sirene, Satellitenantenne, Bauarbeiterhelm. — **Sonnet**
+- [x] Belohnung, wenn der Zehnerweg über 20 geht: Fantasie-Kopfbedeckungen (erledigt 05.12., 8 Fantasie-Hüte, siehe `schneckenparade.md`). — **Sonnet**
+- [x] Weitere lustige Kopfbedeckungen: Blaulicht, Satellitenantenne, Bauarbeiterhelm (als Fantasie-Hüte für Aufgaben bis 100, 05.12.). — **Sonnet**
 - [ ] Halloween-Kostüme, vielleicht nur im Oktober. — **Sonnet**
 - [ ] Besondere Schnecken-Arten als Belohnung (Tigerschnecke, Rennschnecke mit Streifen). — **Sonnet**
 - [ ] Malblatt für die Schnecken (Bilder nur auf dem Gerät, nicht oder nur bis zum Schließen speichern). — **Opus**

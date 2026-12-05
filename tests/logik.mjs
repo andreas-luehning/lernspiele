@@ -1,5 +1,5 @@
 // Prüft die Aufgabenlogik von Zehnerweg und Leuchttisch ohne Browser. Aufruf: node tests/logik.mjs
-import { neueAufgabe, bewerten, tipp, ORDER } from '../zehnerweg/aufgaben.js';
+import { neueAufgabe, bewerten, tipp, ORDER, raumFuer, ZAHLENRAEUME } from '../zehnerweg/aufgaben.js';
 import * as LT from '../leuchttisch/aufgaben.js';
 import * as BU from '../burgen/burg-logik.js';
 let fehler = 0; const chk = (c, m) => { if (!c) { fehler++; console.log('FEHLER', m); } };
@@ -36,6 +36,9 @@ for (const modus of ['plus', 'minus', 'mix']) {
   console.log('bis 100', modus, [...ops]);
 }
 { const t = neueAufgabe('plus', null, Math.random, 100); console.log('Beispiel bis 100', t.a, '+', t.b, '→', tipp(t, 'part1'), '|', tipp(t, 'goal')); }
+// Zahlenraum: bis20 → 20, bis100 → 100, beides gemischt, Unbekanntes → 20
+{ const n = { 20: 0, 100: 0 }; for (let i = 0; i < 2000; i++) n[raumFuer('beides')]++;
+  chk(ZAHLENRAEUME.join() === 'bis20,bis100,beides' && raumFuer('bis20') === 20 && raumFuer('bis100') === 100 && raumFuer('x') === 20 && n[20] > 800 && n[100] > 800, 'zahlenraum ' + JSON.stringify(n)); }
 // Bis 20: Tipps unverändert wie in docs/zehnerweg.md
 { const t = { op: 'plus', a: 8, b: 5, ans: { part1: 2, ten: 10, part2: 3, goal: 13 } };
   chk(tipp(t, 'part1') === 'Welche Zahl ist in die 8 verliebt? Zusammen ergeben sie 10.' && tipp(t, 'goal') === 'Rechne jetzt 10 + 3.', 'tipp bis 20 plus');

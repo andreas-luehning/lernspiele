@@ -115,23 +115,27 @@ const { schreibe, loese } = require('./hilfen.js');
   await page.reload(); await page.waitForTimeout(500);
   const st = await page.evaluate(() => ({ m: document.querySelector('.seg [aria-pressed=true]').dataset.mode, f: document.getElementById('b-flip').getAttribute('aria-pressed'), img: !!document.querySelector('img') }));
   chk(st.m === 'plus' && st.f === 'false' && !st.img, 'Manipulierter Speicher wird bereinigt ' + JSON.stringify(st));
-  // Zahlenraum bis 100: Schalter im „?“, Untertitel, Aufgaben über den nächsten Zehner, gespeichert; ungültig → 20
-  chk(await page.textContent('#untertitel') === 'Rechnen bis 20' && await page.textContent('#b-raum') === 'Zahlenraum: bis 20', 'Zahlenraum: Standard bis 20');
-  await page.click('#b-info'); await page.click('#b-raum'); await page.waitForTimeout(200);
+  // Zahlenraum: drei Knöpfe im „?“ (bis 20 / bis 100 / beides), Untertitel, Aufgaben, gespeichert; ungültig → bis 20
+  const raumStart = () => page.evaluate(() => +document.querySelector('#eq').textContent.match(/\d+/)[0]);
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20' && await page.getAttribute('#raum [data-raum="bis20"]', 'aria-pressed') === 'true', 'Zahlenraum: Standard bis 20');
+  await page.click('#b-info'); await page.click('#raum [data-raum="bis100"]'); await page.waitForTimeout(200);
+  chk(await page.getAttribute('.seg [data-mode="plus"]', 'aria-pressed') === 'true', 'Zahlenraum-Knöpfe ändern die Rechenart nicht');
   await page.click('#grown .grown-zu'); await page.waitForTimeout(100);
   chk(await page.locator('#grown').isHidden(), 'Infofeld schließt mit ×');
-  const r100 = [];
-  for (let i = 0; i < 8; i++) { const m = (await page.textContent('#eq')).match(/(\d+)\s*([+−])\s*(\d+)/); r100.push(+m[1]); await page.click('#b-next'); await page.waitForTimeout(60); }
-  chk(await page.textContent('#untertitel') === 'Rechnen bis 100' && await page.getAttribute('#b-raum', 'aria-pressed') === 'true', 'Zahlenraum: Schalter auf bis 100');
+  const r100 = []; for (let i = 0; i < 8; i++) { r100.push(await raumStart()); await page.click('#b-next'); await page.waitForTimeout(60); }
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 100', 'Zahlenraum: bis 100 gewählt');
   chk(r100.every(a => a >= 11 && a <= 99), 'Zahlenraum bis 100: Startzahlen zweistellig ' + r100.join(','));
   { const { loesungen } = require('./hilfen.js'); const soll = await loesungen(page);
     const geloest = await loese(page);
     if (geloest) chk(await page.locator('#f-ten').evaluate(e => e.classList.contains('ok')), `Zahlenraum bis 100: Aufgabe gelöst, Zehner ${soll.ten} im mittleren Kästchen`);
     else console.log('hinweis bis 100: nicht alles richtig erkannt (synthetische Ziffern), Tipp: ' + await page.textContent('#hint')); }
   await page.screenshot({ path: path.join(SHOTS, 'zehnerweg-bis-100.png') });
+  await page.click('#b-info'); await page.click('#raum [data-raum="beides"]'); await page.click('#grown .grown-zu');
+  const rb = []; for (let i = 0; i < 30; i++) { rb.push(await raumStart()); await page.click('#b-next'); await page.waitForTimeout(40); }
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20 und 100' && rb.some(a => a <= 9 || (a <= 18 && rb.some(x => x > 20))) && rb.some(a => a > 20), 'Zahlenraum beides: leichte und große Aufgaben ' + rb.join(','));
   await page.reload(); await page.waitForTimeout(400);
-  chk(await page.textContent('#untertitel') === 'Rechnen bis 100', 'Zahlenraum bis 100 bleibt nach Neuladen');
-  await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', JSON.stringify({ version: 1, zahlenraum: 1000 })));
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20 und 100', 'Zahlenraum bleibt nach Neuladen');
+  await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', JSON.stringify({ version: 1, zahlenraum: '<b>x</b>' })));
   await page.reload(); await page.waitForTimeout(400);
   chk(await page.textContent('#untertitel') === 'Rechnen bis 20', 'Ungültiger Zahlenraum wird zu bis 20');
   await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', '{kaputt'));
