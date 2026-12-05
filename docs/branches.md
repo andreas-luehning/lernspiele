@@ -12,7 +12,7 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | Branch | Wofür |
 |---|---|
 | `main` | Stand für alle, Pages |
-| `numi-schreiben` | Numi Teil 2: Antwort „tippen / schreiben“ (Einstellung in Numis „?“), Schreibfeld mit `gemeinsam/eingabe.js` (05.12.). Baut auf `main` auf; nach dem Merge löschen. |
+| `numi-schreiben` | Numi fertig (05.12.): Antwort tippen oder schreiben (Einstellung in Numis „?“, `gemeinsam/eingabe.js`), weiße Kugeln über dem Himmel, Numi-Kachel ohne Verlauf, Kachel für Kinder freigeschaltet. Tablet-Test des Schreibens steht aus. Pull Request nach `main`; nach dem Merge löschen und den Hinweis „umgezogen“ im alten Repo `numi` veröffentlichen. |
 
 ## Kann gelöscht werden (Inhalt in `main`)
 

@@ -16,7 +16,7 @@ Stand: 05.12.2026. Branch: `numi-einbauen`; Teil 2 (Schreiben) auf `numi-schreib
    - Freunde für gemeisterte Stufen (Sammlung „Numis Freunde“, getrennt von Schnecken und Amuletten).
    - **Neu:** Konfetti und ein Lob von Numi nach **jeder** fertigen Runde (Grundsatz 7: Durchhalten wird belohnt), nicht nur ab 70 %.
 8. **Antwort tippen oder schreiben.** Einstellung im Bereich für Erwachsene, Standard „tippen“ (wie Leuchttisch). Schreiben nutzt `gemeinsam/schreibfeld.js` und `gemeinsam/ziffern.js`; die erkannte Zahl steht unter dem Feld mit ×. Handschrift wird nie gespeichert.
-9. **Kachel** auf der Startseite zuerst nur im Probe-Modus sichtbar (wie die Burgen).
+9. **Kachel** auf der Startseite zuerst nur im Probe-Modus sichtbar (wie die Burgen). **Freigegeben am 05.12.:** Nach Teil 2 und dem Tablet-Test (gut) ist die Kachel „Numi“ für alle sichtbar, Untertitel „Plus und Minus bis 20“. Die Burgen bleiben im Probe-Modus.
 
 ## Regeln im Spiel (Teil 1, so gebaut)
 
@@ -61,11 +61,11 @@ Stand: 05.12.2026. Branch: `numi-einbauen`; Teil 2 (Schreiben) auf `numi-schreib
 ## Ablauf
 
 1. **Teil 1 – Umzug mit Tippen (erledigt, 05.12.):** `numi/` anlegen (`index.html`, `app.js`, `vendor/`, nötige Symbole); Inline-Skript und -Style in eigene Dateien; CSP-, Referrer- und Robots-Meta wie `zehnerweg/index.html`; Numis Service Worker weglassen (`gemeinsam/app.js` und `sw.js` nutzen, Dateien in `DATEIEN`, `VERSION` erhöhen); Vorlesen und Minuten-Uhr ausbauen; Runde, Lernzeit, Speicher, Theme anschließen; Kachel im Probe-Modus.
-2. **Tablet-Test** durch die Lehrkraft.
-3. **Teil 2 – Schreiben (gebaut, 05.12.):** Schreibfeld und Zahlenerkennung, Einstellung „tippen / schreiben“ im „?“. Tablet-Test steht aus.
-4. **Kachel für Kinder** freischalten, **erst nach Teil 2** (Entscheidung 05.12.). Gleichzeitig im alten Repo den Hinweis „umgezogen“ veröffentlichen (Branch `numi-umgezogen-hinweis` im Repo `numi`), vorher nicht, sonst führt der Link ins Leere.
+2. **Tablet-Test** durch die Lehrkraft (erledigt, gut, 05.12.).
+3. **Teil 2 – Schreiben (gebaut, 05.12.):** Schreibfeld und Zahlenerkennung, Einstellung „tippen / schreiben“ im „?“. Tablet-Test gut.
+4. **Kachel für Kinder** freischalten, **erst nach Teil 2** (Entscheidung 05.12.). **Erledigt 05.12.** (Branch `numi-schreiben`): Kachel für alle sichtbar, Untertitel „Plus und Minus bis 20“. Gleichzeitig im alten Repo den Hinweis „umgezogen“ veröffentlichen (Branch `numi-umgezogen-hinweis` im Repo `numi`), vorher nicht, sonst führt der Link ins Leere.
 
-Tests: `node tests/app-browser.js` (Dateiliste), ein Playwright-Test `tests/numi-browser.js` (lädt ohne Fehler, keine fremden Anfragen, keine CSP-Verstöße), Logik-Tests für Sterne, Freunde und Speicher.
+Tests: `node tests/app-browser.js` (Dateiliste; Numi-Kachel ohne Probe-Modus sichtbar, Burgen-Kachel nicht), ein Playwright-Test `tests/numi-browser.js` (lädt ohne Fehler, keine fremden Anfragen, keine CSP-Verstöße), Logik-Tests für Sterne, Freunde und Speicher.
 
 ## Datenschutz
 

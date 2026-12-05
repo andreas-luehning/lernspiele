@@ -1,6 +1,6 @@
 // Prüft Numi (numi/): lädt ohne Fehler, keine fremden Anfragen, keine CSP-Verstöße, Aufgabe per Tippen lösen,
 // Runde startet erst mit der ersten Antwort, Sterne nur in einer Runde, Lob mit Konfetti nach der Runde,
-// Speicher lernspiele:numi (geprüft, kein numi-save-v1), Kachel nur im Probe-Modus, Hoch-/Querformat, Nachtmodus.
+// Speicher lernspiele:numi (geprüft, kein numi-save-v1), Kachel für alle sichtbar, Hoch-/Querformat, Nachtmodus.
 // Aufruf: python3 -m http.server 8123 (im Projektordner), dann: node tests/numi-browser.js
 const { chromium } = require('playwright');
 const { schreibe } = require('./hilfen.js');
@@ -141,15 +141,17 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
   await page.reload(); await page.waitForTimeout(500);
   chk(await page.locator('#b-los').isVisible() && await sterne(page) === 0, 'Kaputtes JSON → Standardwerte');
 
-  // 7. Kachel auf der Startseite nur im Probe-Modus
+  // 7. Kachel auf der Startseite für alle sichtbar (Burgen nur im Probe-Modus)
   const kachel = page.locator('.kachel[href="numi/"]');
   await page.goto(BASE); await page.waitForTimeout(300);
-  chk(await kachel.isVisible(), 'Probe-Modus: Kachel „Numi“ sichtbar');
+  chk(await kachel.isVisible(), 'Kachel „Numi“ sichtbar');
   await kachel.click(); await page.waitForURL(/numi/); await page.waitForTimeout(300);
   chk(await page.locator('#b-los').isVisible(), 'Kachel öffnet Numi');
   const echt = await neueSeite();
   await echt.goto(BASE); await echt.waitForTimeout(300);
-  chk(await echt.locator('.kachel[href="numi/"]').isHidden(), 'Ohne Probe-Modus: keine Numi-Kachel');
+  chk(await echt.locator('.kachel[href="numi/"]').isVisible(), 'Ohne Probe-Modus: Numi-Kachel sichtbar');
+  chk(await echt.locator('.kachel[href="numi/"] .was').textContent() === 'Plus und Minus bis 20', 'Numi-Kachel: Untertitel „Plus und Minus bis 20“');
+  chk(await echt.locator('.kachel[href="burgen/"]').isHidden(), 'Ohne Probe-Modus: Burgen-Kachel bleibt verborgen');
   await echt.context().close();
 
   // 8. Hoch- und Querformat, Knöpfe mindestens 48 px, alles im Bild, Nachtmodus

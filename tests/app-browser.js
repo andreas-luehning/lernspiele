@@ -117,6 +117,21 @@ const ROOT = path.join(__dirname, '..');
   chk(await page.locator('.g-snail').count() >= 1, 'Offline: Garten öffnet');
   await page.goto(BASE); await page.waitForTimeout(300);
   chk(await page.locator('.kachel').count() >= 2, 'Offline: Startseite öffnet');
+  // Startseite ohne Probe-Modus (frischer Browser-Kontext), Hoch- und Querformat: Numi sichtbar, Burgen nicht, nichts abgeschnitten
+  for (const [w, hh] of [[820, 1180], [1180, 820], [800, 1280], [1280, 800]]) {
+    const c2 = await b.newContext({ viewport: { width: w, height: hh } }); const sp = await c2.newPage();
+    await sp.goto(BASE); await sp.waitForTimeout(400);
+    const info = await sp.evaluate(() => {
+      const k = [...document.querySelectorAll('.kachel')].filter(e => e.offsetParent);
+      return { n: k.length, raus: k.filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; }).length, breit: document.documentElement.scrollWidth > innerWidth + 1 };
+    });
+    chk(await sp.locator('.kachel[href="numi/"]').isVisible() && await sp.locator('.kachel[href="burgen/"]').isHidden(), `Startseite ${w}×${hh} ohne Probe-Modus: Numi-Kachel sichtbar, Burgen-Kachel nicht`);
+    chk(info.raus === 0 && !info.breit, `Startseite ${w}×${hh}: ${info.n} Kacheln, nichts seitlich abgeschnitten`);
+    await sp.locator('.kachel[href="numi/"]').scrollIntoViewIfNeeded();
+    const r = await sp.locator('.kachel[href="numi/"]').boundingBox();
+    chk(r.x >= 0 && r.x + r.width <= w, `Startseite ${w}×${hh}: Numi-Kachel liegt im Bild`);
+    await c2.close();
+  }
   await ctx.setOffline(false);
 
   chk(!probleme.length, 'Keine Fehler/CSP-Verstöße ' + probleme.join(' | '));
