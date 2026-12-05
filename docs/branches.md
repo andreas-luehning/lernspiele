@@ -12,6 +12,7 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | Branch | Wofür |
 |---|---|
 | `main` | Stand für alle, Pages |
+| `claude/loving-lamport-0gk82c` | Zehnerweg bis 100 (bis 20 / bis 100 / beides), Fantasie-Hüte, Schalter „Deutsche Schreibschrift“ (1, 6, 7, 9) (05.12.). Pull Request nach `main` offen; nach dem Merge löschen. |
 
 ## Kann gelöscht werden (Inhalt in `main`)
 
@@ -33,7 +34,6 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | `burgen-probe` | Burgen (Probe), dazu der Backlog-Nachtrag vom 29.11. | PR #4, Nachtrag PR #6 |
 | `burgen-frontend-amulette` | Amulett-Größe, Infofeld ×, Burgen mit Leiste/Licht/Schreiben, neue Bögen (05.12.) | PR #5 |
 | `ccr-19136fb2-snrply` | Technischer Branch einer Claude-Sitzung (Backlog-Nachtrag, diese Datei) | PR #6, #7 |
-| `claude/loving-lamport-0gk82c` | Technischer Branch einer anderen Claude-Sitzung, gleicher Stand wie `main` (05.12.) | – |
 
 ## Nicht in `main`
 
