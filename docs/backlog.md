@@ -49,7 +49,7 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [ ] Variante „Schnecke läuft den Rechenweg ab“ am Ende der Aufgabe (kurz, überspringbar), nur falls „geht mit“ nicht reicht. — **Opus**
 
 - [ ] Aktuelle Fassung testen und als Pull Request nach `main` übernehmen; danach nur noch kleine Fehler. — **Sonnet**
-- [ ] Numi als eigene Welt einbauen (Repo `andreas-luehning/numi`; eigene Sammlung, gemeinsame Lernzeit; vorher klären: gleiche Adresse oder nur verlinkt, Vorschlag im Sprint). — **Opus**
+- [ ] Numi als eigene Welt einbauen (Repo `andreas-luehning/numi`). Entschieden, Plan in `numi.md` (Branch `numi-einbauen`): [x] Plan, [ ] Teil 1 Umzug mit Tippen, [ ] Tablet-Test, [ ] Teil 2 Schreiben, [ ] Kachel für Kinder. — **Opus**
 - [x] Burgen: erst als eigene Kachel umgesetzt (Probe, Branch `burgen-probe`, 27.–29.11.): vier Stufen, breite Burgen, „Licht aus“, Statistik statt Belohnung. Die eigene Belohnung und die übrigen Punkte stehen unter „1b. Burgen“. — **Opus**
 - [ ] Zehnerweg, höhere Stufe: Zehnerübergang mit größeren Zahlen, z. B. 70 + 8, 55 + 7. — **Opus**
 - [ ] Zahlenmauern auf dem Leuchttisch: Mauer auf dem Tisch, Schreibfelder in den Mauersteinen. — **Opus**
