@@ -64,6 +64,7 @@ schatzkammer/           Amulette ansehen: angefangenes Amulett, fertige Amulette
 docs/                   Beschreibungen, Regeln, Fotos der Arbeitsblätter
   leuchttisch.md        Leuchttisch: Regeln, Abgleich mit den Prototypen, offene Fragen
   burgen.md             Burgen: Regeln, Statistik, offene Fragen (Schwierigkeit, Belohnung)
+  branches.md           Welcher Branch wofür, was gelöscht werden darf, Löschvermerke
   uebergaben/           Gelieferte Aufträge zu den Leuchttisch-Prototypen (nicht verändern)
 prototypen/             Die Prototypen aus der Ideenphase (nicht verändern, nur als Vorlage)
 werkzeuge/              Trainingsskript für das Ziffern-Modell, icons.js (App-Symbole erzeugen)
@@ -118,4 +119,5 @@ Die Nutzer sind Kinder. Bei jeder neuen Funktion kurz prüfen und in der Antwort
 - Vor Änderungen an Regeln erst die passende Datei in `docs/` anpassen, dann den Code.
 - Die Prototypen nicht verändern; Teile daraus in `gemeinsam/` und die Spielordner übernehmen.
 - Mit Playwright (Chromium) im Hoch- und Querformat Tablet-Größen prüfen, z. B. iPad 820×1180 und Android 800×1280.
+- **Branches in `docs/branches.md` eintragen** (Zweck, Stand); beim Löschen dort einen Vermerk machen. Gemergte Branches dürfen weg.
 - **Branch-Namen sprechend und eindeutig** (z. B. `leuchttisch-mit-belohnung`), damit die Lehrkraft in GitHub Pages den richtigen Branch auswählen kann. In der Antwort immer nennen, welcher Branch was enthält und welcher deployt werden soll.
