@@ -10,7 +10,8 @@ Regel aus `CLAUDE.md`: Vor Änderungen an Regeln erst die passende Datei in `doc
 
 1. ~~**Amulett-Hürde:** Steine pro Amulett einstellbar (1c).~~ Erledigt (PR #5, 05.12.).
 2. **Frontend der Burgen fertig:** Leiste links/rechts, Licht ruhig/bewegt, Infofeld mit × schließen, Tippen oder Schreiben (1b): erledigt (PR #5, 05.12.). Offen bleibt die deutsche Schreibweise der Ziffern (Schalter „Deutsche Schreibschrift“ unter 1).
-3. **Belohnung für die Burgen** (1b, mit Tempo-Rechnung, einstellbar).
+3. ~~**Belohnung für die Burgen** (1b, mit Tempo-Rechnung, einstellbar).~~ Gebaut 05.12.: „Meine Burg“ (siehe 1b), zweite Fassung mit gezeichneter Burg und Schmuck; auf dem Tablet testen.
+3b. ~~**Meine Burg: eine Burg pro Stufe**~~ Gebaut 05.12. (Branch `burgen-meine-burg`): eigene angefangene Burg je Stufe, Stein auf den Stufen-Knöpfen, besondere Stücke nur auf „Ungleich“ und „Versteckt“; auf dem Tablet testen.
 4. **Burgen in die Kindersicht:** Kachel nicht mehr nur im Probe-Modus, sondern für alle sichtbar (letzter Schritt, wenn 1–3 auf dem Tablet getestet sind).
 5. Danach: Elternbereich schützen (1c), **Profile für mehrere Kinder** (1c).
 
@@ -34,7 +35,7 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [x] **Licht unter dem Tisch: Ruhig / Bewegt** wie am Leuchttisch; bei „Licht aus“ auf der dunklen Seite kein bewegtes Licht. (erledigt 29.11.) — **Sonnet**
 - [x] **Infofeld für Erwachsene (das „?“) leichter schließen:** bisher nur über das „?“. Zusätzlich ein ×-Knopf im Feld und Schließen durch Tippen daneben. Am Edelstein-Leuchttisch prüfen und gleich mitmachen. (erledigt 29.11., Leuchttisch und Burgen: ×-Knopf, Tippen daneben) — **Sonnet**
 - [ ] **Torbögen begrenzen, falls es beim Ausprobieren stört:** Bisher gibt es kein Limit (Tor, Fenster und Hochkant-Bögen zusammen: im Schnitt 1–2 pro Burg, selten 7 bis 10; Messung 30.11.). Ein echtes Set hat nur wenige Torbögen; Vorschlag höchstens 4–5 pro Burg, sonst Burg neu würfeln oder Würfel/Quader statt Bogen. Erst nach Rückmeldung vom Ausprobieren. — **Sonnet**
-- [ ] **Belohnungssystem für die Burgen**, eigene Sammlung wie die Amulette (Grundsatz 7), ersetzt die vorläufige Statistik; dabei Runde und Lernzeit anschließen. Ideen in `burgen.md` (z. B. Schatzburg, die wächst). **Von Anfang an mit Tempo-Rechnung planen** (wie viele Aufgaben schafft ein Kind pro Runde, wie oft gibt es etwas Neues; Vorbild: Tempo-Simulation in `schneckenparade.md`) und das **Tempo für Erwachsene einstellbar** machen, damit es nicht zu schnell geht (Erfahrung mit den Amuletten, 29.11.). — **Opus**
+- [x] **Belohnungssystem für die Burgen**, eigene Sammlung wie die Amulette (Grundsatz 7), ersetzt die vorläufige Statistik; dabei Runde und Lernzeit anschließen. (erledigt 05.12.: „Meine Burg“, zweite Fassung: gezeichnete Burg wächst Bauteil für Bauteil mit richtigen Burgen (1/2/3 pro Bauteil einstellbar), fertig mit Licht, nächste Burg aussuchen; Schmuck (Fahnen, Tiere, Fantasie) für jede fertige Runde, Schatztruhe, Album, Seite `meine-burg/`, Statistik im „?“, automatisch weiter; Regeln und Tempo-Rechnung in `burgen.md`. Noch offen: Tablet-Test, weitere Schmuck-Sätze) Ideen in `burgen.md` (z. B. Schatzburg, die wächst). **Von Anfang an mit Tempo-Rechnung planen** (wie viele Aufgaben schafft ein Kind pro Runde, wie oft gibt es etwas Neues; Vorbild: Tempo-Simulation in `schneckenparade.md`) und das **Tempo für Erwachsene einstellbar** machen, damit es nicht zu schnell geht (Erfahrung mit den Amuletten, 29.11.). — **Opus**
 
 ## 1d. Numi (Notizen vom 05.12.2026, Details in `numi.md`, „Für später notiert“)
 

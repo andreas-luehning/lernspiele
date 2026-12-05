@@ -6,7 +6,7 @@
 //
 // Bei jeder Änderung an den Dateien VERSION erhöhen. Neue Dateien in DATEIEN eintragen
 // (tests/app-browser.js prüft, dass nichts fehlt).
-const VERSION = 'v52';
+const VERSION = 'v55';
 const CACHE = 'lernspiele-' + VERSION;
 const DATEIEN = [
   './', 'index.html', 'startseite.css', 'manifest.webmanifest',
@@ -22,6 +22,8 @@ const DATEIEN = [
   'leuchttisch/', 'leuchttisch/index.html', 'leuchttisch/leuchttisch.css', 'leuchttisch/leuchttisch.js', 'leuchttisch/aufgaben.js', 'leuchttisch/steine.js',
   'schatzkammer/', 'schatzkammer/index.html', 'schatzkammer/schatzkammer.css', 'schatzkammer/schatzkammer.js',
   'burgen/', 'burgen/index.html', 'burgen/burgen.css', 'burgen/burgen.js', 'burgen/burg.js', 'burgen/burg-logik.js',
+  'burgen/meine-burg-logik.js', 'burgen/meine-burg-bild.js', 'burgen/meine-burg.js', 'burgen/meine-burg.css',
+  'meine-burg/', 'meine-burg/index.html', 'meine-burg/meine-burg.css', 'meine-burg/meine-burg.js',
   'numi/', 'numi/index.html', 'numi/numi.css', 'numi/app.js', 'numi/logik.js',
   'numi/vendor/react.production.min.js', 'numi/vendor/react-dom.production.min.js',
 ];

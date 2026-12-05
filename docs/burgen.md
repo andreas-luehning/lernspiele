@@ -1,13 +1,13 @@
 # Burgen (Leuchttisch)
 
-Stand: 29.11.2026. **Probe-Version** mit vier Stufen, breiten Burgen und „Licht aus“, nur für Erwachsene sichtbar.
+Stand: 05.12.2026. **Probe-Version** mit vier Stufen, breiten Burgen und „Licht aus“, nur für Erwachsene sichtbar. **Neu (05.12.):** Belohnung „Meine Burg“ (gezeichnete Burg, Bauteil für Bauteil, Schmuck), angeschlossen an Runde und Lernzeit, automatisch weiter nach der richtigen Antwort.
 
 ## Entscheidungen (27.11.)
 
 - **Eigene Kachel „Burgen“** mit eigenem Ordner `burgen/` und später **eigener Belohnung** (ähnlich wie die Amulette, eigene Sammlung nach Grundsatz 7). Später lassen sich die Leuchttisch-Kacheln vielleicht zusammenlegen.
 - **Erst nur im Probe-Modus:** Die Kachel erscheint auf der Startseite nur, wenn unter „Für Erwachsene“ der Probe-Modus läuft. Kinder sehen sie noch nicht.
-- **Noch keine Belohnung**, stattdessen eine **kleine Statistik** für Erwachsene. Sie wird später durch die Belohnung ersetzt.
-- Noch nicht angeschlossen an Runde und Lernzeit (keine Uhr). Das kommt mit der Belohnung.
+- ~~Noch keine Belohnung, stattdessen eine kleine Statistik~~ → seit 05.12. Belohnung „Meine Burg“ (siehe unten); die Statistik steht jetzt im „?“ für Erwachsene.
+- ~~Noch nicht angeschlossen an Runde und Lernzeit~~ → seit 05.12. mit Uhr, Runde und gemeinsamer Lernzeit.
 
 ## Regeln (aus `prototypen/burgen.html`, Generator erweitert am 28.11.)
 
@@ -21,7 +21,7 @@ Stand: 29.11.2026. **Probe-Version** mit vier Stufen, breiten Burgen und „Lich
 | Farben | Türme, Mauern und Mitte je eine Farbe aus dem Prototyp, Dächer rot. |
 | Acryl-Look | **Klar und scharf wie echte Acryl-Bausteine** (Rückmeldung 28.11.: mit dem Glühen aus dem Prototyp wirkten die Teile verschwommen). Kräftige, durchsichtige Farbe; am Rand dichter als in der Mitte (dort ist das Acryl dicker); helle Lichtkante oben links, dunklere Kante unten rechts; ein schwacher Glanz von oben; dunklere, scharfe Umrisslinie. Kein Weichzeichner auf den Teilen. |
 | Frage | Meist „Wie viele Bausteine hat die Burg?“. In den Stufen „Kleine Burg“ und „Große Burg“ kommt ab und zu (etwa jede vierte Burg) eine andere Frage: „Wie viele Bausteine hat ein Turm?“ oder „Wie viele [Farbe] Bausteine?“ (mit einem Farbfleck neben der Frage, weil die Kinder noch nicht sicher lesen). Vier Antworten zum Tippen, eine stimmt. |
-| Richtig | Der Tisch leuchtet einmal auf. „Stimmt! Zusammen N.“ mit der Rechnung aller Teile von links nach rechts, z. B. 3 + 2 + 4 + 2 + 3 = 14 (bei den anderen Fragen nur der Satz, z. B. „Stimmt! Ein Turm hat N Bausteine.“). Weiter mit „Neue Burg“. |
+| Richtig | Der Tisch leuchtet einmal auf. „Stimmt! Zusammen N.“ mit der Rechnung aller Teile von links nach rechts, z. B. 3 + 2 + 4 + 2 + 3 = 14 (bei den anderen Fragen nur der Satz, z. B. „Stimmt! Ein Turm hat N Bausteine.“). **Nach etwa 3 Sekunden kommt von selbst die nächste Burg** (Entscheidung 05.12., wie bei den Steinen); „Neue Burg“ bleibt zum Überspringen. |
 | Falsch | Sanftes Wackeln, ein Tipp (bei der ganzen Burg die Rechnung mit **?**), beliebig oft probieren. Kein Abzug. |
 | „Zeig mir's“ | Ganze Burg: zählt die Teile einzeln durch, Teil für Teil von links nach rechts, dann die Rechnung mit **?**. Ein Turm oder eine Farbe: die gemeinten Teile werden nacheinander umkreist, **ohne Zahlen**, das Kind zählt mit. Das Ergebnis wird nie verraten. |
 | Kein Zeitdruck | Keine Uhr, kein Blitzblick (Übergabe, Entscheidung 7). |
@@ -56,16 +56,66 @@ Dieselbe Platte wie bei den Edelsteinen (Rahmen, Milchglas, Aufleuchten bei rich
 - **Funkeln:** Ab und zu (alle 4–8 Sekunden) funkelt **sehr subtil** ein kleiner Stern auf einem Bauteil. Nicht bei „Zeig mir's“, nicht nach der richtigen Antwort (damit es nicht wie das Aufleuchten wirkt). Bei „Bewegung reduzieren“ am Gerät kein Funkeln.
 - Die Formen und Umrisse der Bauteile bleiben wie im Prototyp.
 
-## Statistik (vorläufig, statt Belohnung)
+## Statistik (für Erwachsene, im „?“)
 
-Unter dem Tisch, klein, für Erwachsene beim Ausprobieren, **für die gewählte Stufe**:
+Bis 05.12. stand sie unter dem Tisch, jetzt **im „?“-Feld** (dort ist jetzt die eigene Burg). Für die gewählte Stufe:
 
 - **gelöst**
 - **gleich richtig** (ohne Fehlversuch und ohne „Zeig mir's“)
 - **mit Hilfe** („Zeig mir's“ benutzt)
 - **Fehlversuche** (falsche Antworten insgesamt)
 
-Gespeichert unter `lernspiele:burgen` (im Probe-Modus `lernspiele:probe:burgen`): `{ version: 1, stufe, stat: { klein: {…}, gross: {…}, ungleich: {…}, versteckt: {…} } }`, je Stufe `{ geloest, gleichRichtig, mitHilfe, fehlversuche }`, nur Zahlen. Beim Lesen wird alles andere verworfen. „Probe zurücksetzen“ auf der Startseite löscht sie.
+Gezählt wird immer, auch beim freien Üben nach der Lernzeit. Gespeichert im Burgen-Speicher (siehe unten), je Stufe `{ geloest, gleichRichtig, mitHilfe, fehlversuche }`, nur Zahlen. Beim Lesen wird alles andere verworfen. „Probe zurücksetzen“ auf der Startseite löscht sie.
+
+## Belohnung: „Meine Burg“ (05.12., zweite Fassung)
+
+Entscheidungen der Lehrkraft (05.12.): Erst gebaut mit Bauwerken aus Acryl-Klötzchen zum Aussuchen. Das war „kaum etwas Besonderes“, weil die Belohnung aussah wie die Aufgabe. **Neu:** eine gezeichnete Burg im **Stil der Amulette und Schnecken** (kräftige Flächen, dicke Kontur, Glanz), die **Bauteil für Bauteil** wächst. Dazu **Schmuck zum Aussuchen** (Fahnen, Tiere, Fantasie) in einer Schatztruhe. Vorschaubild vom 05.12. gefiel („so find ich's besser“).
+
+| Was | Regel |
+|---|---|
+| Runde und Lernzeit | Dieselbe 5-Minuten-Runde und gemeinsame Lernzeit wie am Leuchttisch (`gemeinsam/runde.js`, eigener Rundenstand im Burgen-Speicher). Die **erste Antwort** startet die Uhr. Bauteile und Schmuck gibt es nur während einer Runde. Ist die Lernzeit um: freies Üben, die kleine Burg wird blass, „Morgen baust du weiter!“. |
+| Bauteil für Bauteil (Richtigrechnen) | **Alle 2 richtig gelösten Burgen kommt ein Bauteil dazu** (für Erwachsene einstellbar: 1, 2 oder 3; wie die Steine im Amulett). Das neue Teil fliegt von oben herein. Unten neben dem Hinweis steht die Burg klein, mit Punkten bis zum nächsten Bauteil. |
+| Die 10 Bauteile | Hügel (Wasserburg: Wasser mit Brücke), Mauer, Turm links, Turm rechts, Tor, Zinnen, Bergfried, Fenster, Dächer (Märchenschloss: spitze Dächer; Ritter- und Wasserburg: Turmzinnen), Spitzen. |
+| Burg fertig | Mit dem 10. Bauteil: Abendhimmel, **Licht in den Fenstern**, Funkeln (Kristall: mehr Funkeln). Ein Fenster: „Deine Burg ist fertig!“, die Burg kommt zu den fertigen Burgen. Darunter: „Welche Burg baust du als Nächstes?“ mit drei Burgen zum Aussuchen. |
+| Burgen (wie Form × Material bei den Amuletten) | **Form:** Märchenschloss, Ritterburg, Wasserburg (das Kind sucht aus, mit Dachfarbe). **Material = Stufe:** Klein Sandstein, Groß Backstein, Ungleich Marmor, Versteckt Kristall. Jede Stufe hat ihre eigene angefangene Burg (siehe „Eine Burg pro Stufe“). 3 × 4 = 12 Burgen im Album. Die Form sucht das Kind beim ersten Besuch einer Stufe aus; die Wahl gilt bis zur fertigen Burg. |
+| Schmuck (Durchhalten) | **Eine fertige Runde mit mindestens 2 richtigen Burgen = ein Schmuckstück zum Aussuchen** (wie die Schnecke beim Zehnerweg). Drei zur Wahl: eine Fahne, ein Tier, etwas Fantasie; bevorzugt, was noch fehlt. Es kommt in die **Schatztruhe** und gleich an die Burg. Auf der Seite „Meine Burg“ tippt das Kind Schmuck aus der Truhe an, um ihn an- oder abzunehmen (je eine Fahne, ein Tier, ein Fantasie-Ding). Eine fertige Burg behält ihren Schmuck; die neue übernimmt ihn. |
+| Schmuck, erster Satz (12) | **Fahnen:** Herz, Stern, Streifen, Mond (oben auf dem Bergfried). **Tiere:** Katze, Eule, Rabe, kleiner Drache (auf der Mauer). **Fantasie:** Regenbogen, Zauberkugel, Glühwürmchen, Mond und Sterne (am Himmel). Bewusst beides, z. B. Herzfahne und Drache (Grundsatz 5). Eine Fahne braucht den Bergfried, ein Tier die Mauer. |
+| Offene Wahl | Burg- und Schmuck-Angebote bleiben gespeichert, bis gewählt ist (auch nach Neuladen gleich). Im Spiel geht das Fenster beim Öffnen auf, ebenso auf der Seite „Meine Burg“. |
+| Seite „Meine Burg“ | Belohnungsseite `meine-burg/` wie Schatzkammer und Schneckengarten (Kachel vorerst nur im Probe-Modus): offene Wahl, die angefangene Burg groß („Noch 4 Bauteile“), Schatztruhe, fertige Burgen (neueste zuerst), Album: 12 Burgen und 12 Schmuckstücke (fehlende als „?“). |
+
+**Tempo-Rechnung** (geschätzt; eine Burg zählen dauert etwa 25–40 s, mit automatischem Weiter etwa 6–10 Burgen pro Runde):
+
+- Mit 2 richtigen pro Bauteil: **3–5 Bauteile pro Runde**, eine Burg (10 Bauteile) in **2–3 Runden**. Bei einer Burgen-Runde am Tag etwa alle 2–3 Tage eine fertige Burg; im Höchstfall (4 Runden Burgen am Tag) knapp 2 am Tag.
+- Mit 3 richtigen pro Bauteil etwa 4 Runden pro Burg, mit 1 etwa eine Runde.
+- **Album Burgen** (12): bei einer Runde am Tag etwa 1 Monat; die Stufen bestimmen das Material, man braucht also alle vier Stufen.
+- **Schmuck** (12 + 3 besondere): ein Stück pro Runde, bevorzugt Fehlendes, also nach etwa 12 Runden komplett (2 Wochen bei einer Runde am Tag); die 3 besonderen nach 3 Runden auf „Ungleich“ oder „Versteckt“.
+
+Gespeichert unter `lernspiele:burgen` (im Probe-Modus `lernspiele:probe:burgen`): `{ version: 1, stufe, eingabe, licht, seite, stat, schritteProTeil, fortschritt, burg: { form, material, dach, teile, schmuck: { fahne, tier, fantasie } }, burgenFertig: [{ form, material, dach, schmuck }], burgWahl: [{ form, dach }], truhe: [Schmuck], schmuckOffen, schmuckAngebot: [Schmuck], runde }`. Beim Lesen werden nur bekannte Formen, Materialien, Farben und Schmuckstücke übernommen; höchstens 200 fertige Burgen, höchstens 20 offene Schmuckstücke.
+
+**Datenschutz:** Alles bleibt auf dem Gerät; die Bilder sind SVG aus dem Code, keine Dateien von außen. Gespeichert werden nur Burgen und Schmuck, keine Handschrift.
+
+### Eine Burg pro Stufe (05.12., gebaut)
+
+Vorher wechselte die angefangene Burg beim Stufenwechsel sofort ins Material der neuen Stufe; wer für das letzte Bauteil kurz auf „Versteckt“ ging, bekam eine Kristallburg. Entscheidung der Lehrkraft (05.12.): kein Verrechnungsmodell, sondern **jede Stufe hat ihre eigene angefangene Burg**.
+
+- Klein baut eine Sandsteinburg, Groß eine aus Backstein, Ungleich eine aus Marmor, Versteckt eine aus Kristall. Auf jedem Stufen-Knopf sitzt ein kleiner Stein in dieser Farbe, damit das Kind ohne Lesen sieht, wo es welche Burg gibt.
+- Beim Stufenwechsel wechselt unten auch die kleine Burg. Bauteile und Punkte bis zum nächsten Bauteil bleiben je Burg erhalten (nichts geht verloren).
+- Kommt das Kind zum ersten Mal auf eine Stufe, sucht es dort die Form aus („Welche Burg möchtest du hier bauen?“).
+- **Schmuck:** Die Schatztruhe ist gemeinsam. Neuer Schmuck kommt an die Burg der Stufe, auf der die Runde endet. Auf der Seite „Meine Burg“ kann jedes Stück an jede Burg (bestätigt 05.12.).
+- Seite „Meine Burg“: alle angefangenen Burgen; die zuletzt gespielte groß, die anderen klein daneben zum Antippen. Die Truhe wirkt auf die große Burg.
+- Nachteil: Wer oft wechselt, verteilt die Bauteile und braucht länger bis zur ersten fertigen Burg.
+
+### Besondere Stücke auf den schweren Stufen (05.12., gebaut)
+
+Was lockt in die schweren Stufen? Entscheidung (05.12.): **besondere Schmuckstücke gibt es nur auf „Ungleich“ und „Versteckt“**, so wie die Fantasie-Hüte im Zehnerweg nur mit Aufgaben bis 100 kommen. Auf den leichten Stufen bleibt alles wie bisher; schneller gebaut wird auf schweren Stufen nicht (sonst wirken die leichten wie zweite Wahl).
+
+- Drei besondere Stücke, eins je Gruppe: **Kronenfahne**, **Einhorn**, **Leuchtpilze**. Im Album mit einem kleinen Kristall-Stein markiert; fehlen sie noch, zeigt das „?“ den Stein, damit man sieht: Die gibt es auf der Kristall-Stufe.
+- Eine fertige Runde mit mindestens 2 richtigen Burgen auf „Ungleich“ oder „Versteckt“ bringt ein **besonderes Angebot**: Fehlt ein besonderes Stück der Gruppe, steht es zur Wahl, sonst wie üblich etwas, das noch fehlt. Kurz umschalten reicht nicht, es zählen die richtigen Burgen auf der schweren Stufe.
+- Speicher: Die Runde zählt `schwer` (richtige Burgen auf schweren Stufen); `besondersOffen` zählt die offenen besonderen Angebote.
+
+Speicher ab jetzt: `baustellen: { klein, gross, ungleich, versteckt }` (nur besuchte Stufen; je `{ form, dach, teile, fortschritt, schmuck, wahl }`) statt `burg`, `fortschritt`, `burgWahl`; ein alter Stand wird als Burg der zuletzt gespielten Stufe übernommen. Dazu `besondersOffen` und `angebotBesonders`.
+
+**Ideen für später:** mehr Schmuck (Wappen mit Tieren, Zugbrücke, Fackeln, Rosenranken, Wetterhahn, Regenbogenbrücke, Wolkenburg, weitere besondere Stücke), Schmuck frei an der Burg verschieben, weitere Formen (Zauberturm, Eisburg), Burgenland (alle fertigen Burgen in einer Landschaft).
 
 ## „Licht aus“ statt Tuch (Stufe „Versteckt“, 29.11.)
 
@@ -87,6 +137,7 @@ Rückmeldung 28.11.: Das hochkant über den Turm gestülpte Tuch wirkte unpassen
 ## Offene Fragen (an die Lehrkraft)
 
 1. **Schwierigkeit:** Passen die vier Stufen und ihre Reihenfolge?
-2. **Belohnung:** Eine eigene Sammlung, z. B. eine **Schatzburg**, die mit jeder Burg ein Stück wächst (Turm, Fahne, Tor), oder eigene Wappen/Fahnen?
+2. ~~**Belohnung**~~ — „Meine Burg“ im Amulett-Stil, Bauteil für Bauteil, Schmuck zum Aussuchen (05.12.).
 3. ~~Antwort: tippen oder schreiben~~ — beides, die Erwachsenen stellen es ein (29.11.).
-4. **Weiter:** Nach der richtigen Antwort selbst „Neue Burg“ tippen (wie im Prototyp) oder automatisch weiter (wie bei den Steinen)?
+4. ~~**Weiter**~~ — automatisch weiter wie bei den Steinen (05.12.).
+5. ~~**Was lockt in die schweren Stufen?**~~ — besondere Stücke nur auf „Ungleich“ und „Versteckt“, Material-Stein auf den Stufen-Knöpfen (05.12.).

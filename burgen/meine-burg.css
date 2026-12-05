@@ -1,0 +1,52 @@
+/* „Meine Burg“: gezeichnete Burgen und Schmuck, Aussuchen (Fenster im Spiel und Belohnungsseite). */
+
+/* Bild in einem Rahmen; der Himmel ist Teil der Zeichnung (Tag: hell, fertig: Abendhimmel) */
+.mb-bild { border-radius: 14px; overflow: hidden; border: 2px solid var(--rule); background: #fff; line-height: 0; }
+.mb-bild > svg { display: block; width: 100%; height: auto; }
+.mb-schmuck-rahmen { background: linear-gradient(180deg, #e7f4ff, #fff6e6); display: grid; place-items: center; aspect-ratio: 1; }
+.mb-schmuck-rahmen > svg { width: 78%; height: 78%; }
+/* Besondere Stücke (nur auf „Ungleich“ und „Versteckt“): kleiner Kristall oben rechts */
+.mb-besonders { position: relative; background: linear-gradient(180deg, #efe6ff, #e3f4ff); }
+.mb-besonders::after, .mb-stein {
+  content: ""; position: absolute; top: 7px; right: 7px; width: 13px; height: 13px; rotate: 45deg; border-radius: 3px;
+  background: linear-gradient(135deg, #f2fbff, #9fd2f7); border: 2px solid #3f7fbf;
+}
+
+/* Das Bauteil, das gerade dazukam, fliegt von oben herein und landet mit einem kleinen Hüpfer */
+.mb-neu { animation: mb-rein .9s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes mb-rein { 0% { opacity: 0; transform: translateY(-70px); } 60% { opacity: 1; } 100% { transform: none; } }
+
+/* Fertige Burg: Sterne funkeln, das Licht in den Fenstern atmet */
+.mb-burg.fertig .mb-funkeln { transform-box: fill-box; transform-origin: center; animation: mb-funkeln 2.4s ease-in-out infinite; }
+.mb-burg.fertig .mb-funkeln:nth-of-type(2n) { animation-delay: -1.2s; }
+@keyframes mb-funkeln { 0%, 100% { transform: scale(.75) rotate(0); opacity: .7; } 50% { transform: scale(1.15) rotate(20deg); opacity: 1; } }
+.mb-schein { animation: mb-schein 3s ease-in-out infinite; }
+@keyframes mb-schein { 50% { fill-opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .mb-neu, .mb-burg .mb-funkeln, .mb-schein { animation: none !important; } }
+
+/* Drei zum Aussuchen */
+.mb-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mb-wahl-knopf {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 48px; padding: 8px; cursor: pointer;
+  border: 3px solid var(--rule); border-radius: 20px; background: var(--sheet); color: var(--fg);
+  box-shadow: 0 5px 0 var(--rule); font: 800 1rem var(--display); touch-action: manipulation;
+}
+.mb-wahl-knopf:active { translate: 0 3px; box-shadow: 0 2px 0 var(--rule); }
+.mb-wahl-knopf:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.mb-wahl-name { text-align: center; line-height: 1.15; }
+.mb-titel { outline: none; }
+
+/* Fenster im Spiel (wie der Rückblick beim Zehnerweg) */
+dialog.mb-dialog {
+  border: 2px solid var(--line); border-radius: 24px; background: var(--sheet); color: var(--fg);
+  padding: 18px 20px; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; text-align: center;
+}
+dialog.mb-dialog::backdrop { background: rgb(20 25 50 / .45); }
+dialog.mb-dialog h2 { font: 800 1.5rem var(--display); margin: 4px 0 10px; }
+dialog.mb-dialog h2 ~ h2 { margin-top: 14px; }
+dialog.mb-dialog p { margin: 8px auto; font-size: 1.1rem; line-height: 1.4; max-width: 34ch; text-wrap: balance; }
+dialog.mb-dialog .note { color: var(--muted); }
+dialog.mb-dialog > .mb-bild { max-width: 300px; margin: 6px auto; }
+dialog.mb-dialog .knoepfe { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+dialog.mb-dialog .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-width: 150px; box-sizing: border-box; }
+.mb-album-neu { font-weight: 700; color: var(--good); }
