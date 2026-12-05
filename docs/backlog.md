@@ -52,7 +52,7 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [ ] Numi als eigene Welt einbauen (Repo `andreas-luehning/numi`; eigene Sammlung, gemeinsame Lernzeit; vorher klären: gleiche Adresse oder nur verlinkt, Vorschlag im Sprint). — **Opus**
 - [x] Burgen: erst als eigene Kachel umgesetzt (Probe, Branch `burgen-probe`, 27.–29.11.): vier Stufen, breite Burgen, „Licht aus“, Statistik statt Belohnung. Die eigene Belohnung und die übrigen Punkte stehen unter „1b. Burgen“. — **Opus**
 - [x] Zehnerweg, höhere Stufe: Zehnerübergang bis 100, z. B. 55 + 7, 63 − 7. Schalter „bis 20 / bis 100“ im „?“, kein automatisches Freischalten (erledigt 05.12., Regeln in `zehnerweg.md`). — **Opus**
-- [x] Zehnerweg bis 100, Belohnung: Hutschachtel um 8 Fantasie-Hüte erweitert (fünftes Blatt aus einer Aufgabe bis 100), Album-Teil „Fantasie-Hüte“; Zahlenraum „bis 20 / bis 100 / beides“. Ohne Zehnerübergang wird nicht gebraucht (Entscheidung 05.12.). — **Opus**
+- [x] Zehnerweg bis 100, Belohnung: Hutschachtel um 8 Fantasie-Hüte erweitert (fünftes Blatt aus einer Aufgabe bis 100), Album-Teil „Fantasie-Hüte“; Erwachsene schalten „Große Zahlen bis 100“ im „?“ frei, das Kind wählt oben „bis 20 / bis 100 / beides“. Ohne Zehnerübergang wird nicht gebraucht (Entscheidung 05.12.). — **Opus**
 - [ ] Zahlenmauern auf dem Leuchttisch: Mauer auf dem Tisch, Schreibfelder in den Mauersteinen. — **Opus**
 - [ ] Hauptbelohnung für eine fertige Runde am Leuchttisch (bisher nur „Geschafft!“). — **Opus**
 

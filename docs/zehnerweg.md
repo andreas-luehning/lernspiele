@@ -30,7 +30,7 @@ Eine Straße verbindet zwei Kästchen: Start und Ergebnis. Auf der Straße liegt
 
 ### Zahlenraum bis 100 (Schalter für Erwachsene)
 
-Im „?“ stellen die Erwachsenen den Zahlenraum ein, wie Plus/Minus/Gemischt mit drei Knöpfen: **bis 20** (Standard), **bis 100** oder **beides** (jede Aufgabe zufällig aus einem der beiden). Kein automatisches Freischalten und keine Aufgaben ohne Zehnerübergang (Entscheidung 05.12.). Unter dem Titel steht „Rechnen bis 20“, „Rechnen bis 100“ oder „Rechnen bis 20 und 100“. Gespeichert in `lernspiele:zehnerweg` als `zahlenraum: 'bis20' | 'bis100' | 'beides'`; andere Werte werden zu `bis20`.
+**Freischalten im „?“, wählen durch das Kind (Entscheidung 05.12.):** Im „?“ schalten die Erwachsenen **„Große Zahlen bis 100“** ein (Standard aus). Dann erscheint oben neben Plus/Minus/Gemischt eine zweite Knopfreihe **bis 20 | bis 100 | beides**, und das Kind wählt selbst (bei „beides“ ist jede Aufgabe zufällig leicht oder groß). Ist der Schalter aus, ist die Reihe weg und es gibt nur Aufgaben bis 20; die letzte Wahl des Kindes bleibt gespeichert und gilt wieder, wenn die Erwachsenen erneut einschalten. Kein automatisches Freischalten, keine Aufgaben ohne Zehnerübergang. Unter dem Titel steht „Rechnen bis 20“, „Rechnen bis 100“ oder „Rechnen bis 20 und 100“. Gespeichert in `lernspiele:zehnerweg` als `grosseZahlen: true | false` (Erwachsene) und `zahlenraum: 'bis20' | 'bis100' | 'beides'` (Kind); andere Werte werden zu `false` bzw. `bis20`.
 
 Der Rechenweg bleibt derselbe, nur geht es statt bis zur 10 **bis zum nächsten Zehner**. Das Kind schreibt diesen Zehner ins mittlere Kästchen.
 

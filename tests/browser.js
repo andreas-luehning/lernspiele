@@ -113,31 +113,36 @@ const { schreibe, loese } = require('./hilfen.js');
   // Speicher: manipulierte Daten werden bereinigt
   await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', JSON.stringify({ version: 1, modus: '<img src=x onerror=alert(1)>', gespiegelt: 'ja', __proto__: { x: 1 } })));
   await page.reload(); await page.waitForTimeout(500);
-  const st = await page.evaluate(() => ({ m: document.querySelector('.seg [aria-pressed=true]').dataset.mode, f: document.getElementById('b-flip').getAttribute('aria-pressed'), img: !!document.querySelector('img') }));
+  const st = await page.evaluate(() => ({ m: document.querySelector('#modus [aria-pressed=true]').dataset.mode, f: document.getElementById('b-flip').getAttribute('aria-pressed'), img: !!document.querySelector('img') }));
   chk(st.m === 'plus' && st.f === 'false' && !st.img, 'Manipulierter Speicher wird bereinigt ' + JSON.stringify(st));
-  // Zahlenraum: drei Knöpfe im „?“ (bis 20 / bis 100 / beides), Untertitel, Aufgaben, gespeichert; ungültig → bis 20
+  // Große Zahlen: Erwachsene schalten im „?“ frei, das Kind wählt oben bis 20 / bis 100 / beides; gespeichert; ungültig → aus, bis 20
   const raumStart = () => page.evaluate(() => +document.querySelector('#eq').textContent.match(/\d+/)[0]);
-  chk(await page.textContent('#untertitel') === 'Rechnen bis 20' && await page.getAttribute('#raum [data-raum="bis20"]', 'aria-pressed') === 'true', 'Zahlenraum: Standard bis 20');
-  await page.click('#b-info'); await page.click('#raum [data-raum="bis100"]'); await page.waitForTimeout(200);
-  chk(await page.getAttribute('.seg [data-mode="plus"]', 'aria-pressed') === 'true', 'Zahlenraum-Knöpfe ändern die Rechenart nicht');
-  await page.click('#grown .grown-zu'); await page.waitForTimeout(100);
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20' && await page.locator('#raum').isHidden() && await page.textContent('#b-gross') === 'Große Zahlen bis 100: aus', 'Große Zahlen: Standard aus, keine Zahlenraum-Knöpfe für das Kind');
+  await page.click('#b-info'); await page.click('#b-gross'); await page.waitForTimeout(200);
+  await page.click('#grown .grown-zu'); await page.waitForTimeout(200);
   chk(await page.locator('#grown').isHidden(), 'Infofeld schließt mit ×');
+  chk(await page.locator('#raum').isVisible() && await page.getAttribute('#raum [data-raum="bis20"]', 'aria-pressed') === 'true', 'Freigeschaltet: Kind sieht bis 20 / bis 100 / beides, bis 20 gewählt');
+  await page.click('#raum [data-raum="bis100"]'); await page.waitForTimeout(150);
+  chk(await page.getAttribute('#modus [data-mode="plus"]', 'aria-pressed') === 'true', 'Zahlenraum-Knöpfe ändern die Rechenart nicht');
   const r100 = []; for (let i = 0; i < 8; i++) { r100.push(await raumStart()); await page.click('#b-next'); await page.waitForTimeout(60); }
-  chk(await page.textContent('#untertitel') === 'Rechnen bis 100', 'Zahlenraum: bis 100 gewählt');
-  chk(r100.every(a => a >= 11 && a <= 99), 'Zahlenraum bis 100: Startzahlen zweistellig ' + r100.join(','));
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 100' && r100.every(a => a >= 11 && a <= 99), 'Kind wählt bis 100: Startzahlen zweistellig ' + r100.join(','));
   { const { loesungen } = require('./hilfen.js'); const soll = await loesungen(page);
     const geloest = await loese(page);
     if (geloest) chk(await page.locator('#f-ten').evaluate(e => e.classList.contains('ok')), `Zahlenraum bis 100: Aufgabe gelöst, Zehner ${soll.ten} im mittleren Kästchen`);
     else console.log('hinweis bis 100: nicht alles richtig erkannt (synthetische Ziffern), Tipp: ' + await page.textContent('#hint')); }
   await page.screenshot({ path: path.join(SHOTS, 'zehnerweg-bis-100.png') });
-  await page.click('#b-info'); await page.click('#raum [data-raum="beides"]'); await page.click('#grown .grown-zu');
+  await page.click('#raum [data-raum="beides"]'); await page.waitForTimeout(100);
   const rb = []; for (let i = 0; i < 30; i++) { rb.push(await raumStart()); await page.click('#b-next'); await page.waitForTimeout(40); }
-  chk(await page.textContent('#untertitel') === 'Rechnen bis 20 und 100' && rb.some(a => a <= 9 || (a <= 18 && rb.some(x => x > 20))) && rb.some(a => a > 20), 'Zahlenraum beides: leichte und große Aufgaben ' + rb.join(','));
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20 und 100' && rb.some(a => a <= 9) && rb.some(a => a > 20), 'Zahlenraum beides: leichte und große Aufgaben ' + rb.join(','));
   await page.reload(); await page.waitForTimeout(400);
-  chk(await page.textContent('#untertitel') === 'Rechnen bis 20 und 100', 'Zahlenraum bleibt nach Neuladen');
-  await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', JSON.stringify({ version: 1, zahlenraum: '<b>x</b>' })));
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20 und 100' && await page.locator('#raum').isVisible(), 'Freigabe und Wahl bleiben nach Neuladen');
+  await page.click('#b-info'); await page.click('#b-gross'); await page.click('#grown .grown-zu'); await page.waitForTimeout(150);
+  const r20 = []; for (let i = 0; i < 8; i++) { r20.push(await raumStart()); await page.click('#b-next'); await page.waitForTimeout(40); }
+  chk(await page.locator('#raum').isHidden() && await page.textContent('#untertitel') === 'Rechnen bis 20' && r20.every(a => a <= 18), 'Wieder ausgeschaltet: Knöpfe weg, nur bis 20 ' + r20.join(','));
+  chk(await page.evaluate(() => JSON.parse(localStorage.getItem('lernspiele:zehnerweg')).zahlenraum) === 'beides', 'Die Wahl des Kindes bleibt gespeichert');
+  await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', JSON.stringify({ version: 1, grosseZahlen: 'ja', zahlenraum: '<b>x</b>' })));
   await page.reload(); await page.waitForTimeout(400);
-  chk(await page.textContent('#untertitel') === 'Rechnen bis 20', 'Ungültiger Zahlenraum wird zu bis 20');
+  chk(await page.textContent('#untertitel') === 'Rechnen bis 20' && await page.locator('#raum').isHidden(), 'Ungültige Werte: aus, bis 20');
   await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', '{kaputt'));
   await page.reload(); await page.waitForTimeout(300);
   chk(await page.locator('#f-start .given').textContent() !== '', 'Kaputter Speicher: Spiel startet trotzdem');

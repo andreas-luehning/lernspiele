@@ -10,7 +10,7 @@ import { snailSVG, svgElement } from '../gemeinsam/parade-bilder.js';
 import { infoFeld } from '../gemeinsam/erwachsene.js';
 
 /* ---------- Gespeicherter Zustand ---------- */
-const STANDARD = { gespiegelt: false, modus: 'plus', schnecke: true, zahlenraum: 'bis20' };
+const STANDARD = { gespiegelt: false, modus: 'plus', schnecke: true, grosseZahlen: false, zahlenraum: 'bis20' };
 const MODI = ['plus', 'minus', 'mix'];
 let zustand;
 if (vorhanden('zehnerweg')) {
@@ -21,6 +21,8 @@ if (vorhanden('zehnerweg')) {
 }
 if (!MODI.includes(zustand.modus)) zustand.modus = 'plus';
 if (!ZAHLENRAEUME.includes(zustand.zahlenraum)) zustand.zahlenraum = 'bis20';
+/** Zahlenraum, der gerade gilt: ohne Freigabe durch die Erwachsenen immer bis 20. */
+const aktuellerRaum = () => (zustand.grosseZahlen ? zustand.zahlenraum : 'bis20');
 const speichern = () => schreiben('zehnerweg', zustand);
 
 /* ---------- Geometrie (waagerecht; Hochformat dreht wie auf dem Blatt) ---------- */
@@ -188,7 +190,7 @@ function zeigeGleichung(loesung) {
 }
 const START_TIPP = 'Schreib mit dem Finger oder Stift in die leeren Felder.';
 function newTask() {
-  task = neueAufgabe(zustand.modus, task, Math.random, raumFuer(zustand.zahlenraum));
+  task = neueAufgabe(zustand.modus, task, Math.random, raumFuer(aktuellerRaum()));
   zeigeGleichung(null);
   for (const id in FIELDS) { FIELDS[id].freigeben(); FIELDS[id].setzeZeichen(zeichen(task.op)); FIELDS[id].maxZahl = task.raum === 100 ? 99 : 20; }
   FIELDS.start.vorgeben(task.a); FIELDS.big.vorgeben(task.b);
@@ -382,7 +384,7 @@ runde = new Runde({
 
 /* ---------- Knöpfe ---------- */
 const grown = $('grown'), infoBtn = $('b-info'), flipBtn = $('b-flip');
-const modusKnoepfe = document.querySelectorAll('header .seg button');
+const modusKnoepfe = document.querySelectorAll('#modus button');
 function zeigeModus() { modusKnoepfe.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === zustand.modus))); }
 modusKnoepfe.forEach(b => b.addEventListener('click', () => {
   if (!MODI.includes(b.dataset.mode)) return;
@@ -398,16 +400,25 @@ $('b-clear').addEventListener('click', () => {
 const schneckeBtn = $('b-schnecke');
 function schneckeKnopf() { schneckeBtn.setAttribute('aria-pressed', String(zustand.schnecke)); schneckeBtn.textContent = 'Schnecke geht mit: ' + (zustand.schnecke ? 'an' : 'aus'); }
 // Zahlenraum bis 20 / bis 100 (Schalter für Erwachsene im „?“, docs/zehnerweg.md)
-const raumKnoepfe = document.querySelectorAll('#raum button');
+// Die Erwachsenen schalten „Große Zahlen bis 100“ frei, das Kind wählt oben bis 20 / bis 100 / beides
+const raumKnoepfe = document.querySelectorAll('#raum button'), grossBtn = $('b-gross');
 const UNTERTITEL = { bis20: 'Rechnen bis 20', bis100: 'Rechnen bis 100', beides: 'Rechnen bis 20 und 100' };
 function raumKnopf() {
   raumKnoepfe.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.raum === zustand.zahlenraum)));
-  $('untertitel').textContent = UNTERTITEL[zustand.zahlenraum];
+  $('raum').hidden = !zustand.grosseZahlen;
+  grossBtn.setAttribute('aria-pressed', String(zustand.grosseZahlen));
+  grossBtn.textContent = 'Große Zahlen bis 100: ' + (zustand.grosseZahlen ? 'an' : 'aus');
+  $('untertitel').textContent = UNTERTITEL[aktuellerRaum()];
 }
 raumKnoepfe.forEach(b => b.addEventListener('click', () => {
   if (!ZAHLENRAEUME.includes(b.dataset.raum) || b.dataset.raum === zustand.zahlenraum) return;
   zustand.zahlenraum = b.dataset.raum; speichern(); raumKnopf(); newTask();
 }));
+grossBtn.addEventListener('click', () => {
+  const vorher = aktuellerRaum();
+  zustand.grosseZahlen = !zustand.grosseZahlen; speichern(); raumKnopf(); spaeterAnordnen();
+  if (aktuellerRaum() !== vorher) newTask();
+});
 schneckeBtn.addEventListener('click', () => { zustand.schnecke = !zustand.schnecke; speichern(); schneckeKnopf(); wandererZeigen(); });
 flipBtn.addEventListener('click', () => {
   zustand.gespiegelt = !zustand.gespiegelt; speichern();
