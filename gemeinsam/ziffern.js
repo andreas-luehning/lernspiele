@@ -182,10 +182,67 @@ export function obenUmlauf(strokes) {
   return best;
 }
 const NEUN_UMLAUF = 0.75;
+const SECHS_UMLAUF = 1.0;
+
+/**
+ * Wie weit läuft ein Strich unten um die Mitte der unteren Hälfte herum (in Umläufen)?
+ * Die 6 hat unten eine geschlossene Schlaufe (etwa 1 Umlauf), der Bauch der 5 ist links offen (etwa ein halber).
+ */
+export function untenUmlauf(strokes) {
+  const pts = punkteVon(strokes); if (pts.length < 3) return 0;
+  let y0 = Infinity, y1 = -Infinity; for (const p of pts) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const h = y1 - y0; if (h < 8) return 0;
+  const unten = pts.filter(p => p.y > y0 + 0.5 * h);
+  let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
+  for (const p of unten) { a = Math.min(a, p.x); b = Math.max(b, p.x); c = Math.min(c, p.y); d = Math.max(d, p.y); }
+  const cx = (a + b) / 2, cy = (c + d) / 2;
+  let best = 0;
+  for (const s of strokes) {
+    let sum = 0;
+    for (let i = 1; i < s.length; i++) {
+      if (s[i].y < y0 + 0.38 * h && s[i - 1].y < y0 + 0.38 * h) continue; // der obere Bogen zählt nicht mit
+      let dd = Math.atan2(s[i].y - cy, s[i].x - cx) - Math.atan2(s[i - 1].y - cy, s[i - 1].x - cx);
+      while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
+      sum += dd;
+    }
+    best = Math.max(best, Math.abs(sum) / (2 * Math.PI));
+  }
+  return best;
+}
+
+/**
+ * Wie tief knickt der rechte Rand in der Mitte ein? Anteil der Breite (0 = gerade durch).
+ * Eine 8 ist in der Mitte eingeschnürt: rechts oben und rechts unten weiter außen als in der Taille (gemessen ≥ 0,2).
+ * Die deutsche 9 hat rechts ihren Stamm von der Schlaufe bis zum Bogen (≤ 0,12). So wird die 9 mit eingerolltem
+ * Bogen unten (wie ein g), die das Modell für eine 8 hält, erkannt.
+ */
+export function rechtsEinknick(strokes) {
+  const pts = [];
+  for (const s of strokes) for (let i = 0; i < s.length; i++) {           // dicht machen: Lücken zwischen Punkten füllen
+    const a = s[i], c = s[i + 1] || a, n = Math.max(1, Math.ceil(Math.hypot(c.x - a.x, c.y - a.y) / 2));
+    for (let k = 0; k < n; k++) pts.push({ x: a.x + (c.x - a.x) * k / n, y: a.y + (c.y - a.y) * k / n });
+  }
+  if (pts.length < 3) return 1;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const h = y1 - y0, w = x1 - x0; if (h < 8 || w < 4) return 1;
+  const N = 20, rechts = new Array(N).fill(-Infinity);
+  for (const p of pts) { const i = Math.min(N - 1, Math.floor((p.y - y0) / h * N)); rechts[i] = Math.max(rechts[i], (p.x - x0) / w); }
+  let tief = 0;
+  for (let i = Math.round(N * 0.3); i <= Math.round(N * 0.7); i++) {
+    if (rechts[i] === -Infinity) continue;
+    const oben = Math.max(...rechts.slice(0, i)), unten = Math.max(...rechts.slice(i + 1));
+    tief = Math.max(tief, Math.min(oben, unten) - rechts[i]);
+  }
+  return tief;
+}
+const NEUN_EINKNICK = 0.1;
 
 /**
  * Wahrscheinlichkeiten des Modells nach der Form korrigieren.
- * Mit der Regel „7 nur mit Querstrich“ (Standard): 7 ohne Querstrich → 1, 1 mit Querstrich → 7.
+ * Mit „Deutsche Schreibschrift“ (Standard, gespeichert als siebenMitQuerstrich): 7 ohne Querstrich → 1,
+ * 1 mit Querstrich → 7, deutsche 1 mit Anstrich → 1, deutsche 9 mit Bogen unten → 9 (auch wenn das Modell 8 oder 3 sagt),
+ * 6 mit großer Schlaufe → 6 (auch wenn das Modell 5 sagt).
  * @returns {{p: Float32Array|number[], hinweis: string|null}}
  */
 function formKorrektur(p, strokes, siebenMitQuerstrich) {
@@ -196,6 +253,12 @@ function formKorrektur(p, strokes, siebenMitQuerstrich) {
     const quer = hatQuerstrich(strokes);
     if (top === 7 && !quer) return { p: zu(1), hinweis: 'siebenOhneQuerstrich' };
     if (top === 1 && quer) return { p: zu(7), hinweis: null };
+    // Deutsche 9 mit Bogen unten: Das Modell sagt 8 (Bogen eingerollt wie ein g) oder 3 (Schlaufe im Uhrzeigersinn
+    // oder klein). Die 9 hat oben eine Schlaufe und rechts einen durchgehenden Stamm; 8 und 3 knicken rechts in der Mitte ein.
+    // 6 mit großer runder Schlaufe: Das Modell sagt manchmal 5. Die Schlaufe der 6 läuft unten ganz herum (gemessen ≥ 1,07),
+    // der Bauch der 5 bleibt links offen (≤ 0,94, auch fast geschlossen).
+    if (top === 5 && untenUmlauf(strokes) >= SECHS_UMLAUF) return { p: zu(6), hinweis: null };
+    if ((top === 8 && obenUmlauf(strokes) >= NEUN_UMLAUF || top === 3 && obenUmlauf(strokes) >= 0.6) && rechtsEinknick(strokes) <= NEUN_EINKNICK) return { p: zu(9), hinweis: null };
     if (top !== 1 && top !== 7 && istDeutscheEins(strokes)) return { p: zu(1), hinweis: null };
     return { p, hinweis: null };
   }
@@ -246,7 +309,11 @@ export function istGekritzel(strokes, fieldW, fieldH) {
  * @param {{x:number,y:number}[][]} strokes  Striche in Feld-Koordinaten (Pixel)
  * @returns {{value:number, conf:number, hinweis:string|null} | null}  hinweis: 'siebenOhneQuerstrich', wenn eine 7 ohne Querstrich als 1 gelesen wurde
  */
-export function leseZahl(strokes, fieldW, fieldH) {
+/**
+ * Striche eines Feldes als Zahl lesen.
+ * @param {number} max größte Zahl, die im Feld vorkommen kann: 20 (Standard, Arbeitsblätter bis 20) oder 99 (Zehnerweg bis 100)
+ */
+export function leseZahl(strokes, fieldW, fieldH, max = 20) {
   if (!modellBereit()) return null;
   const real = strokes.filter(s => s.length > 0);
   if (!real.length) return null;
@@ -264,7 +331,11 @@ export function leseZahl(strokes, fieldW, fieldH) {
   const pick = (p, allowed) => { let bi = allowed[0]; for (const k of allowed) if (p[k] > p[bi]) bi = k; return bi; };
   const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   let digits, conf = 1;
-  if (probs.length === 2) {
+  if (probs.length === 2 && max > 20) {
+    // Zahlenraum bis 100: erste Ziffer 1–9 (keine führende 0), zweite 0–9
+    digits = [pick(probs[0], all.slice(1)), pick(probs[1], all)];
+    conf = Math.min(probs[0][digits[0]], probs[1][digits[1]]);
+  } else if (probs.length === 2) {
     // Auf dem Blatt kommen nur Zahlen bis 20 vor: erste Ziffer ist 1 oder 2, nach der 2 nur die 0.
     const d0 = pick(probs[0], [1, 2]);
     const d1 = d0 === 2 ? pick(probs[1], [0]) : pick(probs[1], all);

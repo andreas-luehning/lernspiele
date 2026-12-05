@@ -30,7 +30,7 @@ Stand: 29.11.2026. **Probe-Version** mit vier Stufen, breiten Burgen und „Lich
 
 Im „?“-Feld, dieselben wie am Leuchttisch und mit demselben Code (`gemeinsam/erwachsene.js`, `gemeinsam/eingabe.js`), gespeichert im Burgen-Speicher:
 
-- **Antwort: Tippen oder Schreiben.** Schreiben nutzt dasselbe Schreibfeld und dieselbe Zahlenerkennung wie am Leuchttisch (läuft auf dem Gerät, nichts wird gespeichert oder übertragen). Eine erkannte Zahl wird sofort geprüft. Die deutsche Schreibschrift (1, 7, 9) kommt erst mit dem Schalter „Deutsche Schreibschrift“ (Backlog), nicht jetzt.
+- **Antwort: Tippen oder Schreiben.** Schreiben nutzt dasselbe Schreibfeld und dieselbe Zahlenerkennung wie am Leuchttisch (läuft auf dem Gerät, nichts wird gespeichert oder übertragen). Eine erkannte Zahl wird sofort geprüft. Die deutsche Schreibschrift (1, 7, 9) gilt wie in allen Spielen über den Schalter „Deutsche Schreibschrift“ auf der Startseite.
 - **Leiste im Querformat: Links / Rechts** (Standard rechts).
 - **Licht unter dem Tisch: Ruhig / Bewegt** (Standard ruhig), siehe unten bei „Licht aus“.
 - **Infofeld:** schließt mit ×, mit dem „?“ oder durch Tippen daneben.

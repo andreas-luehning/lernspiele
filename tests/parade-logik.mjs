@@ -2,7 +2,7 @@
 import {
   startGarten, rundeStarten, richtig, falsch, rundeBeenden, begleiterUmschalten, helferUmschalten, rechenhelfer, bereinigeZustand, parade, album,
   stageOf, neueSchnecke, pausieren, fortsetzen, restzeit, hutAufsetzen, hutAbnehmen, setzeBevorzugt, FEHLT_BEVORZUGT,
-  BLAETTER_PRO_HUT, HATS, MIN_RICHTIG, COLORS, namePasst, MAEDCHEN_NAMEN, JUNGEN_NAMEN, NEUTRALE_NAMEN,
+  BLAETTER_PRO_HUT, HATS, NORMALE_HUETE, FANTASIE_HUETE, MIN_RICHTIG, COLORS, namePasst, MAEDCHEN_NAMEN, JUNGEN_NAMEN, NEUTRALE_NAMEN,
 } from '../gemeinsam/parade-logik.js';
 
 let fehler = 0; const chk = (c, m) => { console.log((c ? 'ok     ' : 'FEHLER ') + m); if (!c) fehler++; };
@@ -93,7 +93,25 @@ chk(fortsetzen(z, 900000, T2) && restzeit(z, 960000) === 180000 && z.runde.tag =
 z.runde.zeitUm = true; chk(!pausieren(z, 1e6), 'Nach Ablauf der Zeit keine Pause mehr');
 
 // Album
-chk(album(z).reduce((n, g) => n + g.eintraege.length, 0) === 71 && Object.keys(HATS).length === 14, 'Sammelalbum: 71 Felder (48 Häuser), 14 Kopfbedeckungen');
+chk(album(z).reduce((n, g) => n + g.eintraege.length, 0) === 71 && Object.keys(NORMALE_HUETE).length === 14, 'Sammelalbum: 71 Felder (48 Häuser), 14 Kopfbedeckungen');
+chk(Object.keys(FANTASIE_HUETE).length === 8 && Object.keys(HATS).length === 22 && !album(z).some(g => g.titel === 'Fantasie-Hüte'), '8 Fantasie-Hüte, im Album erst nach dem ersten Fund');
+
+// Fantasie-Hüte: fünftes Blatt aus einer großen Aufgabe (Zehnerweg bis 100) bringt einen Fantasie-Hut, sonst einen normalen
+{ const g = startGarten({}, zufall(41), T1); const normal = new Set(), fantasie = new Set();
+  for (let i = 0; i < 400; i++) {
+    rundeStarten(g, 0, 300000, T1);
+    for (let k = 0; k < BLAETTER_PRO_HUT - 1; k++) richtig(g, zufall(500 + i * 7 + k), { gross: k % 2 === 0 }); // die ersten vier egal
+    const gross = i % 2 === 0; const e = richtig(g, zufall(900 + i), { gross });
+    (gross ? fantasie : normal).add(e.hut);
+    g.runde = null;
+  }
+  chk([...fantasie].every(h => FANTASIE_HUETE[h]) && fantasie.size === 8, 'Fünftes Blatt aus großer Aufgabe: alle 8 Fantasie-Hüte, nur Fantasie-Hüte');
+  chk([...normal].every(h => NORMALE_HUETE[h]) && normal.size === 14, 'Fünftes Blatt aus Aufgabe bis 20: nur normale Kopfbedeckungen');
+  const a = album(g); const teil = a.find(t => t.titel === 'Fantasie-Hüte');
+  chk(teil && teil.eintraege.length === 8 && teil.eintraege.every(e => e.da) && a.reduce((n, t) => n + t.eintraege.length, 0) === 79, 'Album: Teil „Fantasie-Hüte“ mit 8 Feldern, zusammen 79');
+  const b = bereinigeZustand(JSON.parse(JSON.stringify({ ...g, hutschachtel: ['einhorn', 'blaulicht', 'krone', 'quatsch'] })));
+  chk(JSON.stringify(b.hutschachtel) === '["einhorn","blaulicht","krone"]' && b.hueteGefunden.includes('ritter'), 'Fantasie-Hüte bleiben beim Laden in Schachtel und Album erhalten');
+  const s = g.garden.find(x => !x.special); chk(s && hutAufsetzen(g, 'einhorn', s.id) && s.hat === 'einhorn', 'Fantasie-Hut aufsetzen wie jeden anderen'); }
 
 // Übernahme alter Spielstände (Salatkorb, Rundenzähler, Hüte auf Schnecken)
 const alt = bereinigeZustand({

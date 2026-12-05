@@ -2,14 +2,15 @@
 import { ladeModell } from '../gemeinsam/ziffern.js';
 import { Schreibfeld, alleNeuZeichnen } from '../gemeinsam/schreibfeld.js';
 import { lesen, schreiben, vorhanden, altLesen } from '../gemeinsam/speicher.js';
-import { ORDER, neueAufgabe, tipp, zeichen, herzFeld, bewerten } from './aufgaben.js';
+import { ORDER, neueAufgabe, tipp, zeichen, herzFeld, bewerten, ZAHLENRAEUME, raumFuer } from './aufgaben.js';
 import { Runde, PROBE, uhrText } from '../gemeinsam/runde.js';
 import { ParadeStreifen, zeigeBlaetter, rueckblick } from '../gemeinsam/parade.js';
-import { richtig, falsch, parade, rechenhelfer, HATS, BLAETTER_PRO_HUT, MIN_RICHTIG } from '../gemeinsam/parade-logik.js';
+import { richtig, falsch, parade, rechenhelfer, HATS, FANTASIE_HUETE, BLAETTER_PRO_HUT, MIN_RICHTIG } from '../gemeinsam/parade-logik.js';
 import { snailSVG, svgElement } from '../gemeinsam/parade-bilder.js';
+import { infoFeld } from '../gemeinsam/erwachsene.js';
 
 /* ---------- Gespeicherter Zustand ---------- */
-const STANDARD = { gespiegelt: false, modus: 'plus', schnecke: true };
+const STANDARD = { gespiegelt: false, modus: 'plus', schnecke: true, grosseZahlen: false, zahlenraum: 'bis20' };
 const MODI = ['plus', 'minus', 'mix'];
 let zustand;
 if (vorhanden('zehnerweg')) {
@@ -19,6 +20,9 @@ if (vorhanden('zehnerweg')) {
   zustand = { ...STANDARD, gespiegelt: altLesen('zehnerweg-flip') === '1' };
 }
 if (!MODI.includes(zustand.modus)) zustand.modus = 'plus';
+if (!ZAHLENRAEUME.includes(zustand.zahlenraum)) zustand.zahlenraum = 'bis20';
+/** Zahlenraum, der gerade gilt: ohne Freigabe durch die Erwachsenen immer bis 20. */
+const aktuellerRaum = () => (zustand.grosseZahlen ? zustand.zahlenraum : 'bis20');
 const speichern = () => schreiben('zehnerweg', zustand);
 
 /* ---------- Geometrie (waagerecht; Hochformat dreht wie auf dem Blatt) ---------- */
@@ -144,7 +148,7 @@ for (const id of Object.keys(SHAPES)) {
   FIELDS[id] = new Schreibfeld(stage, {
     id, kind: SHAPES[id].kind,
     onErkannt: nachErkennung,
-    onStart: () => { grown.hidden = true; infoBtn.setAttribute('aria-expanded', 'false'); },
+    onStart: () => info?.schliessen(),
     onGeloescht: () => { stage.classList.remove('done'); updateTarget(); knoepfe('rechnen'); wandererZeigen(); },
   });
 }
@@ -186,9 +190,9 @@ function zeigeGleichung(loesung) {
 }
 const START_TIPP = 'Schreib mit dem Finger oder Stift in die leeren Felder.';
 function newTask() {
-  task = neueAufgabe(zustand.modus, task);
+  task = neueAufgabe(zustand.modus, task, Math.random, raumFuer(aktuellerRaum()));
   zeigeGleichung(null);
-  for (const id in FIELDS) { FIELDS[id].freigeben(); FIELDS[id].setzeZeichen(zeichen(task.op)); }
+  for (const id in FIELDS) { FIELDS[id].freigeben(); FIELDS[id].setzeZeichen(zeichen(task.op)); FIELDS[id].maxZahl = task.raum === 100 ? 99 : 20; }
   FIELDS.start.vorgeben(task.a); FIELDS.big.vorgeben(task.b);
   stage.classList.remove('done', 'love'); stage.classList.toggle('minus', task.op === 'minus');
   setHint(START_TIPP);
@@ -333,12 +337,13 @@ function paradeStarten() {
 function paradeRichtig() {
   if (!runde.laeuft || task.belohnt) { if (!runde.laeuft) streifen.sag('Super gerechnet!'); return; } // freies Üben: Lob, keine Belohnung
   task.belohnt = true;
-  const erg = richtig(runde.z); runde.speichern();
+  const erg = richtig(runde.z, Math.random, { gross: task.raum === 100 }); runde.speichern();
   const slots = blaetter.querySelectorAll('.slot');
   streifen.blattFliegt(FIELDS.goal.el, slots[erg.hut ? slots.length - 1 : Math.max(0, runde.z.leaves - 1)]);
   setTimeout(() => {
     zeigeParade(true);
-    if (erg.hut) streifen.sag(`Fünf Blätter! Neu in deiner Hutschachtel im Garten: ${HATS[erg.hut]}.`);
+    if (erg.hut && FANTASIE_HUETE[erg.hut]) streifen.sag(`Fünf Blätter! Für die großen Aufgaben gibt es einen Fantasie-Hut: ${HATS[erg.hut]}.`);
+    else if (erg.hut) streifen.sag(`Fünf Blätter! Neu in deiner Hutschachtel im Garten: ${HATS[erg.hut]}.`);
     else { const noch = BLAETTER_PRO_HUT - runde.z.leaves; streifen.sag(['Mmh, Salat!', 'Ein Salatblatt!', 'Lecker, noch ein Blatt!'][runde.z.leaves % 3] + ` Noch ${noch}, dann gibt es eine Kopfbedeckung.`); }
   }, 800);
   setTimeout(() => runde.aufgabeFertig(), 2200);
@@ -379,7 +384,7 @@ runde = new Runde({
 
 /* ---------- Knöpfe ---------- */
 const grown = $('grown'), infoBtn = $('b-info'), flipBtn = $('b-flip');
-const modusKnoepfe = document.querySelectorAll('.seg button');
+const modusKnoepfe = document.querySelectorAll('#modus button');
 function zeigeModus() { modusKnoepfe.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === zustand.modus))); }
 modusKnoepfe.forEach(b => b.addEventListener('click', () => {
   if (!MODI.includes(b.dataset.mode)) return;
@@ -394,13 +399,34 @@ $('b-clear').addEventListener('click', () => {
 });
 const schneckeBtn = $('b-schnecke');
 function schneckeKnopf() { schneckeBtn.setAttribute('aria-pressed', String(zustand.schnecke)); schneckeBtn.textContent = 'Schnecke geht mit: ' + (zustand.schnecke ? 'an' : 'aus'); }
+// Zahlenraum bis 20 / bis 100 (Schalter für Erwachsene im „?“, docs/zehnerweg.md)
+// Die Erwachsenen schalten „Große Zahlen bis 100“ frei, das Kind wählt oben bis 20 / bis 100 / beides
+const raumKnoepfe = document.querySelectorAll('#raum button'), grossBtn = $('b-gross');
+const UNTERTITEL = { bis20: 'Rechnen bis 20', bis100: 'Rechnen bis 100', beides: 'Rechnen bis 20 und 100' };
+function raumKnopf() {
+  raumKnoepfe.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.raum === zustand.zahlenraum)));
+  $('raum').hidden = !zustand.grosseZahlen;
+  grossBtn.setAttribute('aria-pressed', String(zustand.grosseZahlen));
+  grossBtn.textContent = 'Große Zahlen bis 100: ' + (zustand.grosseZahlen ? 'an' : 'aus');
+  $('untertitel').textContent = UNTERTITEL[aktuellerRaum()];
+}
+raumKnoepfe.forEach(b => b.addEventListener('click', () => {
+  if (!ZAHLENRAEUME.includes(b.dataset.raum) || b.dataset.raum === zustand.zahlenraum) return;
+  zustand.zahlenraum = b.dataset.raum; speichern(); raumKnopf(); newTask();
+}));
+grossBtn.addEventListener('click', () => {
+  const vorher = aktuellerRaum();
+  zustand.grosseZahlen = !zustand.grosseZahlen; speichern(); raumKnopf(); spaeterAnordnen();
+  if (aktuellerRaum() !== vorher) newTask();
+});
 schneckeBtn.addEventListener('click', () => { zustand.schnecke = !zustand.schnecke; speichern(); schneckeKnopf(); wandererZeigen(); });
 flipBtn.addEventListener('click', () => {
   zustand.gespiegelt = !zustand.gespiegelt; speichern();
   flipBtn.setAttribute('aria-pressed', String(zustand.gespiegelt));
   layout();
 });
-infoBtn.addEventListener('click', () => { grown.hidden = !grown.hidden; infoBtn.setAttribute('aria-expanded', String(!grown.hidden)); });
+// Infofeld für Erwachsene: „?“, × im Feld, Tippen daneben (gemeinsam/erwachsene.js wie am Leuchttisch)
+const info = infoFeld({ knopf: infoBtn, feld: grown });
 // Neu anordnen, wenn sich der Platz ändert: Drehen, Fenstergröße, Kopfzeile bricht um (z. B. wenn die Schriften fertig geladen sind)
 let rt = 0; const spaeterAnordnen = () => { clearTimeout(rt); rt = setTimeout(layout, 120); };
 window.addEventListener('resize', spaeterAnordnen);
@@ -416,6 +442,7 @@ new MutationObserver(alleNeuZeichnen).observe(document.documentElement, { attrib
 /* ---------- Start ---------- */
 flipBtn.setAttribute('aria-pressed', String(zustand.gespiegelt));
 schneckeKnopf();
+raumKnopf();
 zeigeModus();
 layout(); newTask();
 zeigeParade(false); sagStart(); runde.tick();

@@ -27,7 +27,7 @@ Die Lernspiele sind Medienzeit. Erwachsene stellen unter „Für Erwachsene“ d
 | Rechenhelfer | Im Garten gibt es einen Bleistift-Knopf (ohne Text): erst Bleistift tippen, dann eine Schnecke; nur **einer**, nochmal tippen nimmt die Wahl zurück. Der Rechenhelfer geht im Zehnerweg mit (Spiel „Schnecke geht mit“). Er muss kein Begleiter sein und bekommt dann auch keinen Ausflug. **Auf der Straße läuft er nicht mit**, solange dort noch eine andere Schnecke läuft; ist er allein, bleibt er sichtbar. Ohne Wahl (`helfer` leer) ist es die erste Begleitschnecke der Runde, die dann ebenso ausgeblendet wird. Marienkäfer können nicht Helfer sein. Wählbar auch während einer Runde. |
 | Erste erkannte Zahl | Die Runde beginnt (5 Minuten), wenn heute noch Lernzeit da ist. **Gekritzel und Bemalen starten nichts** und zählen nicht zur Lernzeit. Die Begleiter stehen am Anfang der Straße. |
 | Richtige Aufgabe | Ein Salatblatt fliegt zur Parade. Anzeige: 5 Blatt-Plätze. |
-| 5 Salatblätter | Eine **Kopfbedeckung** kommt in die **Hutschachtel** im Garten. Welche, ist zufällig; in 20 % der Fälle bewusst eine, die im Sammelalbum noch fehlt. Blätter zählen neu. |
+| 5 Salatblätter | Eine **Kopfbedeckung** kommt in die **Hutschachtel** im Garten. Welche, ist zufällig; in 20 % der Fälle bewusst eine, die im Sammelalbum noch fehlt. Blätter zählen neu. **Fantasie-Hüte:** Kommt das fünfte Blatt aus einer Aufgabe im Zahlenraum bis 100 (Zehnerweg), ist es eine Fantasie-Kopfbedeckung (siehe unten), sonst eine der 14 normalen. |
 | Falsche Aufgabe | Kein Blatt. Nichts geht verloren. |
 | Ende der 5 Minuten | Hat das Kind **mindestens 2 Aufgaben richtig** gelöst: Ist schon etwas geschrieben, darf die angefangene Aufgabe fertig werden; sonst endet die Runde sofort. Die Parade zieht ins Ziel. **Eine neue Babyschnecke** kommt dazu (Hausfarbe und Muster zufällig; in 20 % der Fälle bewusst ein Haus, das im Sammelalbum fehlt; ohne Kopfbedeckung). Jeder Begleiter zählt einen Ausflug, jede Schnecke höchstens einmal am Tag. Rückblick: neue Schnecke, gewachsene Schnecken, neue Kopfbedeckungen, neue Deko. |
 | Kopfbedeckung aufsetzen | Im Garten: Kopfbedeckung in der Hutschachtel antippen, dann eine Schnecke antippen. Hat die Schnecke schon eine, wandert die alte zurück in die Schachtel. Ohne Lesen bedienbar. |
@@ -64,11 +64,19 @@ Das ist der **Höchstfall** (jeden Tag die volle Lernzeit). Realistischer Alltag
 
 Bei typischer Nutzung reicht das Album also für 2–4 Monate. Im Höchstfall ist es nach etwa einem Monat voll, die Deko (alle 5 Übungstage) bestimmt das Ende. Kopfbedeckungen und Schnecken kommen reichlich; nach dem Sammeln bleibt das Anziehen und Wachsenlassen. Wird der Garten zu voll, ist eine spätere Idee: begrenzte Plätze und ein Schneckenhotel für die übrigen. Spielt das Kind auch andere Spiele, kommen entsprechend weniger Schnecken; dafür wächst dort die eigene Sammlung.
 
+## Fantasie-Hüte (Zehnerweg bis 100, Entscheidung 05.12.)
+
+Belohnung für die großen Aufgaben, als Extra fürs Richtigrechnen (Grundsatz 7): Die Hutschachtel wird erweitert, es gibt keine eigene Schachtel. Welche Kopfbedeckung kommt, entscheidet das **fünfte Salatblatt**: Stammt es aus einer Aufgabe bis 100, kommt ein Fantasie-Hut (zufällig, in 20 % der Fälle bewusst einer, der noch fehlt). So gibt es bei „bis 100“ jede fünfte richtige Aufgabe einen Fantasie-Hut, bei „beides“ etwa jedes zweite Mal.
+
+8 Fantasie-Hüte, „Mädchen-“ und „Jungensachen“ bewusst beide (Grundsatz 5): **Einhornhorn, Feenflügel, Diadem, Blaulicht, Bauarbeiterhelm, Ritterhelm, Satellitenantenne, Propellermütze.** Sie werden aufgesetzt wie alle anderen Kopfbedeckungen.
+
+**Tempo:** Hüte kommen genauso oft wie bisher (alle 5 richtigen Aufgaben), nur aus einer anderen Auswahl. Bei etwa 10 richtigen Aufgaben pro Runde und 2–4 Runden am Tag sind das 4–8 Hüte am Tag; im Zahlenraum bis 100 sind alle 8 Fantasie-Hüte nach etwa ein bis zwei Wochen gefunden (mit „beides“ doppelt so lange). Danach bleibt das Anziehen.
+
 ## Sammelalbum
 
 Die Garten-Seite hat zwei Reiter: **Garten** (wer bei dir wohnt: jede Schnecke einzeln mit Namen, Größe, Ausflügen; hier werden die Begleiter gewählt und Kopfbedeckungen aufgesetzt) und **Sammelalbum** (was schon entdeckt ist: jede Art nur einmal). Mit `#album` an der Adresse öffnet sich gleich das Album.
 
-Das Album ist ein Stickeralbum **ganz in Bildern**, weil die Kinder noch nicht sicher lesen: 48 Häuser (8 Farben × 6 Muster), 14 Kopfbedeckungen, 3 Besonderheiten (Glitzerhaus, Regenbogenhaus, Marienkäfer) und 6 Deko-Stücke, zusammen 71. Gefundenes sitzt leicht schräg wie eingeklebt, Fehlendes ist ein gestricheltes „?“-Feld. Oben ein Fortschrittsbalken, die Zahl steht auch am Reiter. Namen gibt es nur für Vorlese-Hilfen (`aria-label`).
+Das Album ist ein Stickeralbum **ganz in Bildern**, weil die Kinder noch nicht sicher lesen: 48 Häuser (8 Farben × 6 Muster), 14 Kopfbedeckungen, 3 Besonderheiten (Glitzerhaus, Regenbogenhaus, Marienkäfer) und 6 Deko-Stücke, zusammen 71. Der Teil **Fantasie-Hüte** (8 Felder, zusammen dann 79) erscheint erst, wenn der erste Fantasie-Hut gefunden ist, damit Kinder, die nur bis 20 rechnen, keine unerreichbaren Felder sehen. Gefundenes sitzt leicht schräg wie eingeklebt, Fehlendes ist ein gestricheltes „?“-Feld. Oben ein Fortschrittsbalken, die Zahl steht auch am Reiter. Namen gibt es nur für Vorlese-Hilfen (`aria-label`).
 
 ## Bausteine
 

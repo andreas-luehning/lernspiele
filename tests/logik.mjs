@@ -1,5 +1,5 @@
 // Prüft die Aufgabenlogik von Zehnerweg und Leuchttisch ohne Browser. Aufruf: node tests/logik.mjs
-import { neueAufgabe, bewerten, tipp, ORDER } from '../zehnerweg/aufgaben.js';
+import { neueAufgabe, bewerten, tipp, ORDER, raumFuer, ZAHLENRAEUME } from '../zehnerweg/aufgaben.js';
 import * as LT from '../leuchttisch/aufgaben.js';
 import * as BU from '../burgen/burg-logik.js';
 let fehler = 0; const chk = (c, m) => { if (!c) { fehler++; console.log('FEHLER', m); } };
@@ -17,6 +17,37 @@ for (const modus of ['plus', 'minus', 'mix']) {
   }
   console.log(modus, [...ops]);
 }
+// Bis 100: über den nächsten Zehner, nie dreistellig, Herz-Regeln mit den Einern
+for (const modus of ['plus', 'minus', 'mix']) {
+  let vor = null; const ops = new Set(), starts = new Set();
+  for (let i = 0; i < 20000; i++) {
+    const t = neueAufgabe(modus, vor, Math.random, 100); ops.add(t.op); starts.add(t.a);
+    const { a, b, ans } = t, e = a % 10;
+    chk(t.raum === 100 && ans.ten % 10 === 0 && ans.ten >= 20 && ans.ten <= 90, `100 zehner ${a} ${b}`);
+    chk(b >= 2 && b <= 9 && e !== 0 && ans.part1 > 0 && ans.part2 > 0 && ans.part1 + ans.part2 === b, `100 zerlegung ${a} ${b}`);
+    chk(Object.values(ans).every(v => Number.isInteger(v) && v >= 1 && v <= 99), `100 höchstens zweistellig ${a} ${b}`);
+    if (t.op === 'plus') { chk(a >= 11 && a <= 98 && e + b > 10 && a + ans.part1 === ans.ten && ans.goal === a + b && e + ans.part1 === 10 && ans.goal <= 99, `100 plus ${a}+${b}`); }
+    else { chk(a >= 21 && a <= 99 && e < b && a - ans.part1 === ans.ten && ans.goal === a - b && ans.part2 + ans.goal % 10 === 10 && ans.goal >= 12, `100 minus ${a}-${b}`); }
+    if (vor) chk(!(vor.op === t.op && vor.a === a && vor.b === b), '100 doppelt');
+    for (const id of ORDER) chk(typeof tipp(t, id) === 'string' && !tipp(t, id).includes('undefined'), '100 tipp');
+    vor = t;
+  }
+  chk(starts.size > 40, `100 genug verschiedene startzahlen (${modus}: ${starts.size})`);
+  console.log('bis 100', modus, [...ops]);
+}
+{ const t = neueAufgabe('plus', null, Math.random, 100); console.log('Beispiel bis 100', t.a, '+', t.b, '→', tipp(t, 'part1'), '|', tipp(t, 'goal')); }
+// Zahlenraum: bis20 → 20, bis100 → 100, beides gemischt, Unbekanntes → 20
+{ const n = { 20: 0, 100: 0 }; for (let i = 0; i < 2000; i++) n[raumFuer('beides')]++;
+  chk(ZAHLENRAEUME.join() === 'bis20,bis100,beides' && raumFuer('bis20') === 20 && raumFuer('bis100') === 100 && raumFuer('x') === 20 && n[20] > 800 && n[100] > 800, 'zahlenraum ' + JSON.stringify(n)); }
+// Bis 20: Tipps unverändert wie in docs/zehnerweg.md
+{ const t = { op: 'plus', a: 8, b: 5, ans: { part1: 2, ten: 10, part2: 3, goal: 13 } };
+  chk(tipp(t, 'part1') === 'Welche Zahl ist in die 8 verliebt? Zusammen ergeben sie 10.' && tipp(t, 'goal') === 'Rechne jetzt 10 + 3.', 'tipp bis 20 plus');
+  const m = { op: 'minus', a: 13, b: 5, ans: { part1: 3, ten: 10, part2: 2, goal: 8 } };
+  chk(tipp(m, 'part1') === 'Wie viel musst du von 13 wegnehmen, um bei 10 zu landen?' && tipp(m, 'goal') === '10 − 2: Welche Zahl ist in die 2 verliebt?', 'tipp bis 20 minus');
+  const g = { op: 'plus', a: 55, b: 7, ans: { part1: 5, ten: 60, part2: 2, goal: 62 } };
+  chk(tipp(g, 'part1') === 'Wie viel fehlt von 55 bis zur 60? Welche Zahl ist in die 5 verliebt?' && tipp(g, 'goal') === 'Rechne jetzt 60 + 2.', 'tipp bis 100 plus');
+  const h = { op: 'minus', a: 63, b: 7, ans: { part1: 3, ten: 60, part2: 4, goal: 56 } };
+  chk(tipp(h, 'goal') === '60 − 4: Welche Zahl ist in die 4 verliebt? Sie kommt hinten ins Ergebnis.', 'tipp bis 100 minus'); }
 const t = neueAufgabe('plus');
 let r = bewerten(t, { part1: t.ans.part1, ten: 10, part2: null, goal: 99 });
 chk(r.falsch[0] === 'goal' && r.leer[0] === 'part2' && !r.fertig, 'bewerten teil');

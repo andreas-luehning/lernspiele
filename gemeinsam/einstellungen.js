@@ -2,7 +2,9 @@
 import { lesen, schreiben, vorhanden } from './speicher.js';
 
 const STANDARD = {
-  siebenMitQuerstrich: true, // 7 zählt nur mit Querstrich (so lernen es Kinder in Deutschland)
+  // Schalter „Deutsche Schreibschrift“: 7 nur mit Querstrich, 1 mit Anstrich, 6 mit großer Schlaufe, 9 mit Bogen unten (so lernen es Kinder
+  // in Deutschland). Der Name bleibt, damit früher gespeicherte Einstellungen erhalten bleiben.
+  siebenMitQuerstrich: true,
   lernzeitMinuten: 20,       // gemeinsame Lernzeit pro Tag für alle Spiele
 };
 export const LERNZEITEN = [15, 20, 25, 30];

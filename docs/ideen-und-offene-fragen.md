@@ -49,6 +49,22 @@ Beide Spiele nutzen dieselbe Zahlenerkennung, dieselbe 5-Minuten-Runde und diese
 - **Korrektur per Antippen,** wenn die Zahlenerkennung falsch liegt.
 - ~~**Offline und installierbar** als Web-App.~~ Umgesetzt (Startseite → „Für Erwachsene“).
 
+## Weitere Kopfbedeckungen (Liste vom 05.12.2026)
+
+Bisher gibt es 14 normale und 8 Fantasie-Hüte. **Umsetzen, wenn sie knapp werden** (etwa Mitte Dezember, Entscheidung 05.12.). Vorschlag: in **Sets** mit eigener Albumseite; ein neues Set erscheint, wenn das vorige fast voll ist. Vorher in `schneckenparade.md` Regeln und Tempo festlegen (bei 4–8 Hüten am Tag reichen 70 neue Arten etwa ein halbes Jahr) und auf dem Tablet prüfen, ob die Hüte in Daumengröße erkennbar sind.
+
+**Natur & Garten** (passt am besten zu Schnecken): Eichelhütchen, Gänseblümchen-Blüte, Fliegenpilz-Hut, eingerolltes Birkenblatt, Pusteblume, Kleeblatt-Schirm, Haselnussschale, Bucheckern-Kappe, Moos-Käppchen, Rosenblatt-Turban, Mohnblüten-Hut, Fingerhut-Blüte, Efeublatt, Tannenzapfen-Spitze, Glockenblumen-Mütze, Sonnenblumenkern-Helm, Farnwedel-Diadem, Kirschstiel-Antenne mit Blatt, Rindenstück-Cap.
+
+**Klassische Hüte und Mützen:** Mini-Sombrero, Strohhut, Baskenmütze, Woll-Beanie, Melone, Baseballcap, Schiebermütze, Fischerhut, Schlafmütze mit Quaste, Matrosenmütze, Bäckerhaube, Doktorhut mit Quaste.
+
+**Berufe:** Feuerwehrhelm, Polizeimütze, Astronautenhelm (Wassertropfen), Wikingerhelm, Piraten-Dreispitz, Pilotenhaube mit Fliegerbrille, Rennfahrerhelm, Bergmannshelm mit Lampe, Arzt-Stirnband mit Spiegel (statt Krankenschwester-Häubchen), Sheriff-Hut mit Stern, Imkerhut mit Schleier, Tropenhelm, Gärtnerhut, Detektivmütze, Clownhütchen, Zirkusdirektor-Zylinder.
+
+**Feste und Fantasie:** Tiara, Narrenkappe mit Glöckchen, Weihnachtsmütze, Rentiergeweih, Osterhasen-Ohren, Elfenmütze, Römerhelm, Konfetti-Hütchen, Silvester-Zylinder. Hexenhut eher in ein Halloween-Set (Oktober, siehe Backlog).
+
+**Kurioses:** Fingerhut, Kronkorken, Eierschalen-Hälfte, Papierschiffchen, Lego-Helm, Muffinförmchen, Erdnussschale, Korken-Zylinder, Muschelschale, Lampenschirm, Walnussschale, Regenschirm-Mütze, Nest mit Mini-Vogel, ein zweites winziges Schneckenhaus.
+
+**Nicht aufnehmen** (Grundsätze 5 und Texte ohne Ironie): schon vorhanden (Zylinder, Bommelmütze, Cowboyhut, Zipfelmütze, Sonnenhut, Kapitänsmütze, Kochmütze, Zaubererhut, Krone, Partyhut, Blumenkranz, Einhornhorn, Bauarbeiterhelm, Ritterhelm, Kopfhörer); Klischee oder einseitig (Krankenschwester-Häubchen, Brautschleier); andere Kulturen als Verkleidung (Feder-Kopfschmuck, Pharaonen-Kopfschmuck, Samurai-Helm); religiös oder gruselig (Heiligenschein, Teufelshörner, Kopftuch mit Totenkopf); Ironie (Aluhut); stachelig (Kastanienschale); zu klein zum Erkennen (Knopf, Radiergummi, Teelicht-Hülle, Kaffeekapsel); Richterperücke (Kinder kennen sie kaum).
+
 ## Numi
 
 Numi (`andreas-luehning/numi`) bleibt eine **eigene Welt** mit eigener Belohnung (Numis Freunde). Idee: Auf der Startseite eine Kachel für Numi und eine für Numis Freunde, so wie Zehnerweg und Schneckengarten. Vorlesen wird nicht gebraucht. Schriften müssen nicht von Google kommen und werden lokal eingebunden. Vor dem Zusammenführen klären: gleiche Adresse (gemeinsamer Speicher, ein Service Worker) oder nur verlinkt.
