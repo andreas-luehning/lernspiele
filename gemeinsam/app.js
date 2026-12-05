@@ -8,7 +8,7 @@
 
 import { einstellungen, setzeEinstellung } from './einstellungen.js';
 import { PROBE, probeStarten, probeBeenden } from './probe.js';
-import { alleLoeschen } from './speicher.js';
+import { alleLoeschen, lesen } from './speicher.js';
 import { rundenAnzeige } from './lernzeit.js';
 
 const SW_URL = new URL('../sw.js', import.meta.url);
@@ -167,6 +167,12 @@ function lernzeitAnzeige() {
   });
 }
 
+/* ---------- Untertitel der Startseite: „Rechnen bis 100“, sobald Erwachsene im Zehnerweg große Zahlen freigeschaltet haben ---------- */
+function untertitelAnzeige() {
+  const gross = lesen('zehnerweg', { grosseZahlen: false }).grosseZahlen === true;
+  alle('[data-untertitel]').forEach(el => { el.textContent = gross ? 'Rechnen bis 100' : 'Rechnen bis 20'; });
+}
+
 /* ---------- Probe-Modus sichtbar machen ---------- */
 function probeAnzeige() {
   document.documentElement.classList.toggle('probe', PROBE);
@@ -181,7 +187,9 @@ function probeAnzeige() {
 }
 
 /* ---------- Start ---------- */
-const start = () => { installAnzeige(); vollbildAnzeige(); einstellungenAnzeigen(); probeAnzeige(); lernzeitAnzeige(); };
+const start = () => { installAnzeige(); vollbildAnzeige(); einstellungenAnzeigen(); probeAnzeige(); lernzeitAnzeige(); untertitelAnzeige(); };
 document.addEventListener('change', e => { if (e.target.closest && e.target.closest('[data-einstellung]')) lernzeitAnzeige(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) lernzeitAnzeige(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { lernzeitAnzeige(); untertitelAnzeige(); } });
+// Zurück aus einem Spiel (Seite aus dem Zwischenspeicher des Browsers): Anzeigen auffrischen
+window.addEventListener('pageshow', e => { if (e.persisted) { lernzeitAnzeige(); untertitelAnzeige(); } });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

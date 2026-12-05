@@ -82,7 +82,11 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
   chk(await page.locator('.zh-report').isVisible() && await page.locator('.zh-confetti').count() === 0 && await page.locator('#lob').count() === 0, '„Fertig“ mitten in der Runde: Bericht ohne Konfetti und Lob');
   const u1 = await page.textContent('#uhrzeit'); await page.waitForTimeout(1500);
   chk(await page.textContent('#uhrzeit') === u1 && await page.locator('#uhr.pause').count() === 1, 'Außerhalb des Spiels hält die Uhr an');
-  await page.click('#b-nochmal'); await page.waitForTimeout(300);
+  // Zweiter Knopf im Bericht: „Andere Stufe“ mit Bild und Text (vorher nur ein Numi-Gesicht), führt zu Numis Startbild
+  chk((await page.textContent('#b-andere-stufe')).includes('Andere Stufe') && await page.locator('#b-andere-stufe svg.zh-stufenbild').count() === 1, 'Bericht: Knopf „Andere Stufe“ mit Stufen-Bild');
+  await page.click('#b-andere-stufe'); await page.waitForTimeout(300);
+  chk(await page.locator('.zh-stile').count() === 9, '„Andere Stufe“ führt zu allen Stufen');
+  await page.click('.zh-stile >> nth=0'); await page.waitForTimeout(300);
   await antworten(page, true); await page.waitForTimeout(1300);
   chk(await page.textContent('#uhrzeit') !== u1, 'Nächste Antwort setzt die Runde fort');
 
@@ -154,9 +158,14 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
     await p.screenshot({ path: path.join(ROOT, 'screenshots', `numi-${w}x${hh}.png`) });
     if (w === 820) {
       const hell = await p.evaluate(() => getComputedStyle(document.querySelector('.zh-card')).backgroundColor);
+      const himmel = () => p.evaluate(() => getComputedStyle(document.querySelector('.app')).backgroundImage);
+      const himmelHell = await himmel();
+      chk(himmelHell.startsWith('linear-gradient') && himmelHell.includes('255, 233, 199'), 'Numis Himmel (Farbverlauf Pfirsich → Rosa → Himmelblau)');
       await p.click('[data-thema-knopf]'); await p.waitForTimeout(300);
       const d = await p.evaluate(() => ({ thema: document.documentElement.dataset.theme, karte: getComputedStyle(document.querySelector('.zh-card')).backgroundColor, svg: !!document.querySelector('[data-thema-knopf] svg') }));
       chk(d.thema === 'dark' && d.karte !== hell && d.svg, `Nachtmodus: dunkle Karten (${hell} → ${d.karte})`);
+      const himmelNacht = await himmel();
+      chk(himmelNacht.startsWith('linear-gradient') && himmelNacht !== himmelHell, 'Nachtmodus: Abendhimmel statt hellem Verlauf');
       await antworten(p, true); await p.waitForTimeout(200);
       await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-nacht.png') });
       await p.reload(); await p.waitForTimeout(300);

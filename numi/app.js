@@ -94,6 +94,15 @@ function Creature({ c, size = 96, locked = false, bob = false }) {
     h('path', { d: 'M42 70 Q50 78 58 70', stroke: '#2A2342', strokeWidth: '3', fill: 'none', strokeLinecap: 'round' }));
 }
 
+/** Kleines Bild für „Andere Stufe“: vier Stufen-Kacheln wie auf Numis Startbild (1 · 2 / 3 · 4). */
+function StufenBild() {
+  const kachel = (x, y, n) => h(React.Fragment, { key: n },
+    h('rect', { x, y, width: 15, height: 15, rx: 4 }),
+    h('text', { x: x + 7.5, y: y + 11.5, textAnchor: 'middle' }, n));
+  return h('svg', { className: 'zh-stufenbild', viewBox: '0 0 36 36', 'aria-hidden': 'true' },
+    kachel(2, 2, 1), kachel(19, 2, 2), kachel(2, 19, 3), kachel(19, 19, 4));
+}
+
 function Mascot({ size = 110, mood = 'happy', bob = true }) {
   return h('svg', { className: bob ? 'zh-bob' : '', width: size, height: size, viewBox: '0 0 120 120', 'aria-hidden': true },
     h('circle', { cx: '60', cy: '62', r: '42', fill: '#FFC93C' }),
@@ -422,8 +431,8 @@ function App() {
           h('span', { className: 'zh-spark s3' }, '✨'), h('span', { className: 'zh-spark s4' }, '⭐')),
         h('div', { className: 'zh-rbtns' },
           h('button', { type: 'button', className: 'zh-primary', id: 'b-nochmal', onClick: () => { play('tap'); startSession(r.stageId); } }, 'Nochmal ▶'),
-          h('button', { type: 'button', className: 'zh-ghost', 'aria-label': 'Zu Numis Startbild', onClick: () => { play('tap'); zeige('home'); } },
-            h(Mascot, { size: 50, bob: false })))));
+          h('button', { type: 'button', className: 'zh-ghost zh-stufenwahl', id: 'b-andere-stufe', onClick: () => { play('tap'); zeige('home'); } },
+            h(StufenBild), 'Andere Stufe'))));
   }
 
   if (screen === 'adult') {

@@ -5,21 +5,33 @@
 /* Numi-eigene Farben, abgeleitet aus den Tokens (hell und dunkel) */
 :root {
   --n-akzent: var(--btn);          /* Numis Lila */
-  --n-kante: var(--rule);          /* Schatten unter Karten und Knöpfen */
   --n-gelb: var(--star);
   --n-gelb-hell: var(--f-start);
   --n-rot: #ff6b6b; --n-rot-kante: #e04848;
   --n-dot-a: #ff6b6b; --n-dot-b: #5ab2ff; --n-dot-partner: #ff8fab; --n-dot-partner-rand: #ffb7c9;
   --n-love: #ff5c9e;
+  /* Numis Welt: der Himmel aus der ursprünglichen App (Pfirsich → Rosa → Himmelblau) */
+  --n-himmel: linear-gradient(180deg, #ffe9c7 0%, #ffd6e0 45%, #cdefff 100%);
+  --n-himmel-unten: #cdefff;
+  --n-sand: linear-gradient(90deg, #ffc93c, #ff8fab);
+  --n-kante: #ece5fa;              /* Numis Lavendel unter Karten und Knöpfen (wie früher) */
+  --rule: #e4dcf5;                 /* Rahmen passend zum warmen Himmel (nur auf Numis Seite, nur hell) */
 }
 :root[data-theme="dark"] {
+  /* Abendhimmel: derselbe Verlauf, dunkel, damit nachts nichts blendet */
+  --n-himmel: linear-gradient(180deg, #2c2452 0%, #3a2248 45%, #13284c 100%);
+  --n-himmel-unten: #13284c;
+  --n-sand: linear-gradient(90deg, #ffd23f, #ff9fb8);
+  --n-kante: var(--rule);
   --n-rot: #ff7b7f; --n-rot-kante: #c2474b;
   --n-dot-a: #ff8a8a; --n-dot-b: #6cbcff; --n-dot-partner: #ff9fb8; --n-dot-partner-rand: #a24a64;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Statt der Farbkreise der anderen Seiten: Numis Himmel über die ganze Seite. Kopfzeile, Knöpfe und Karten bleiben wie überall. */
+html, body { background: var(--n-himmel-unten); }
 body { overscroll-behavior: none; }
-.app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--n-himmel); }
 #root { flex: 1; display: flex; flex-direction: column; }
 
 /* ---------- Kopfzeile (wie Leuchttisch und Burgen) ---------- */
@@ -33,7 +45,7 @@ body { overscroll-behavior: none; }
 .meta, .kopf-numi { display: flex; align-items: center; gap: 10px; }
 .uhr { display: flex; align-items: center; gap: 8px; font: 800 1.15rem var(--display); font-variant-numeric: tabular-nums; }
 .uhr .sand { width: 60px; height: 12px; border-radius: 999px; background: var(--rule); overflow: hidden; }
-.uhr .sand i { display: block; height: 100%; width: 100%; background: var(--star); border-radius: 999px; transition: width .5s linear; }
+.uhr .sand i { display: block; height: 100%; width: 100%; background: var(--n-sand); border-radius: 999px; transition: width .5s linear; }
 .uhr.um, .uhr.pause { color: var(--muted); }
 .uhr.pause .sand i { background: var(--muted); }
 .n-sterne {
@@ -176,6 +188,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .zh-primary:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--btn-edge); }
 .zh-ghost { flex: 1; font-family: var(--display); font-weight: 800; font-size: 20px; color: var(--n-akzent); border: none; cursor: pointer; background: var(--oval); padding: 6px 14px; min-height: 60px; border-radius: 22px; box-shadow: 0 6px 0 var(--n-kante); display: flex; align-items: center; justify-content: center; }
 .zh-ghost:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--n-kante); }
+.zh-stufenwahl { gap: 10px; font-size: 18px; line-height: 1.1; }
+.zh-stufenbild { width: 36px; height: 36px; flex-shrink: 0; }
+.zh-stufenbild rect { fill: var(--n-akzent); }
+.zh-stufenbild text { font: 800 11px var(--display); fill: var(--btn-fg); }
 
 /* ---------- Für Erwachsene ---------- */
 .zh-block { padding: 16px 18px; margin-top: 14px; }

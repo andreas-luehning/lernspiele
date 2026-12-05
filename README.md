@@ -1,12 +1,12 @@
 # Lernspiele
 
-Kleine Tablet-Lernspiele für Mathematik in Klasse 2 (Rechnen bis 20). Die Spiele bauen Arbeitsblätter aus dem Unterricht nach, damit Kinder zu Hause genauso üben wie in der Schule. Eine Runde dauert 5 Minuten, eine Runde pro Tag.
+Kleine Tablet-Lernspiele für Mathematik in Klasse 2 (Rechnen bis 20, im Zehnerweg auf Wunsch bis 100). Die Spiele bauen Arbeitsblätter aus dem Unterricht nach, damit Kinder zu Hause genauso üben wie in der Schule. Eine Runde dauert 5 Minuten, eine Runde pro Tag.
 
 ## Spiele
 
 | Spiel | Inhalt | Stand |
 |---|---|---|
-| **Zehnerweg** | Zehnerübergang, Plus und Minus bis 20, Rechenweg über die 10 | spielbar: `zehnerweg/` |
+| **Zehnerweg** | Zehnerübergang, Plus und Minus bis 20 (auf Wunsch bis 100), Rechenweg über den Zehner | spielbar: `zehnerweg/` |
 | **Schneckenparade** | Gemeinsame Belohnung für alle Spiele: Salatblätter sammeln, Schnecken bekommen | im Zehnerweg eingebaut, Garten: `garten/`. Zum Ausprobieren `?probe` anhängen (Runde 1 Minute, „Nächster Tag“ im Garten) |
 | **Leuchttisch** | Edelsteine zählen und zerlegen, Amulette sammeln; später Burg und Zahlenmauer | Entwurf: `leuchttisch/`, Regeln: `docs/leuchttisch.md` |
 
