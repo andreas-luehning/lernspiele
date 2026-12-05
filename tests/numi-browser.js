@@ -249,6 +249,23 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
     await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-kugeln-nacht.png') });
     await p.context().close(); }
 
+  // 11. Freunde-Knopf in der Kopfzeile
+  { const p = await neueSeite({ width: 820, height: 1180 });
+    await p.goto(BASE + 'numi/?probe'); await probeLeeren(p); await p.reload(); await p.waitForTimeout(500);
+    const kn = p.locator('#b-freunde'); const kb = await kn.boundingBox();
+    chk(await kn.getAttribute('aria-label') === 'Numis Freunde' && kb.width >= 48 && kb.height >= 48 && await kn.locator('svg').count() === 1 && await kn.evaluate(e => e.classList.contains('info-btn')), `Freunde-Knopf: info-btn, ${Math.round(kb.width)}×${Math.round(kb.height)} px, Bild, aria-label`);
+    await kn.click(); await p.waitForTimeout(200);
+    chk(await p.locator('.zh-cardc').count() === 12 && await p.locator('text=Deine Freunde').isVisible(), 'Freunde-Knopf öffnet die Freunde-Ansicht');
+    await kn.click(); await p.waitForTimeout(200);
+    chk(await p.locator('#b-los').isVisible(), 'Nochmal drücken: zurück zum Startbild');
+    chk(await p.locator('.zh-collectbtn').textContent().then(t => /Meine Freunde \(0\/12\)/.test(t)), 'Knopf „Meine Freunde (x/12)“ bleibt auf dem Startbild');
+    await p.click('#b-los'); await p.waitForTimeout(500); await antworten(p, true); await p.waitForTimeout(1600);
+    await kn.click(); await p.waitForTimeout(500);
+    chk(await p.locator('.zh-cardc').count() === 12 && await p.locator('#aufgabe').count() === 0, 'Im Spiel: beendet die Übung und öffnet die Freunde');
+    await p.click('.zh-back'); await p.waitForTimeout(200);
+    chk(await p.locator('#b-los').isVisible(), 'Aus den Freunden zurück zum Startbild');
+    await p.context().close(); }
+
   chk(!probleme.length, 'Keine Fehler/CSP-Verstöße ' + probleme.join(' | '));
   chk(!fremd.length, 'Keine Anfragen an fremde Server ' + fremd.join(' '));
   await b.close();
