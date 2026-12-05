@@ -195,7 +195,10 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
     await p.click('#b-info'); await p.click('#b-los'); await p.waitForTimeout(1800);
     chk(await p.locator('.zh-opt').count() === 0 && await p.locator('#schreiben canvas').isVisible(), tag + 'Schreibfeld statt Zahlenknöpfen');
     const box = await p.locator('#schreiben canvas').boundingBox();
-    chk(box.width >= 280 && box.height >= 140 && box.x >= 0 && box.x + box.width <= w && box.y + box.height <= hh, tag + 'Feld groß genug und im Bild');
+    const karte = await p.locator('.zh-problem').boundingBox();
+    chk(Math.abs(box.width - karte.width) <= 8 && box.width >= 500 && box.height >= 120, tag + `Feld so breit wie die Aufgaben-Karte (${Math.round(box.width)}×${Math.round(box.height)})`);
+    chk(!(await p.evaluate(() => document.documentElement.scrollHeight > innerHeight)), tag + 'Kein Scrollen vor dem Schreiben');
+    chk(box.width >= 280 && box.height >= 120 && box.x >= 0 && box.x + box.width <= w && box.y + box.height <= hh, tag + 'Feld groß genug und im Bild');
     await p.mouse.move(box.x + box.width * .25, box.y + box.height * .3); await p.mouse.down();
     for (let i = 0; i < 24; i++) await p.mouse.move(box.x + box.width * (i % 2 ? .75 : .25), box.y + box.height * (.3 + .4 * i / 24), { steps: 3 });
     await p.mouse.up(); await p.waitForTimeout(2200);
@@ -209,6 +212,7 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
     await p.waitForTimeout(900);
     chk(await p.locator('#schreiben .tag').isHidden() && await p.locator('.zh-blank').textContent() === '?', tag + 'Falsche Antwort: Feld geleert, Aufgabe offen');
     chk(await sterne(p) === 0, tag + 'Falsche Antwort gibt keinen Stern');
+    chk(!(await p.evaluate(() => document.documentElement.scrollHeight > innerHeight)), tag + 'Kein Scrollen, auch mit aufgeklapptem Zwanzigerfeld');
     chk(await p.locator('.zh-frame').isVisible(), tag + 'Nach der falschen Antwort zeigt „Zeig mir’s“ das Zwanzigerfeld wie beim Tippen');
     await schreibe(p, '#schreiben canvas', loes); await p.waitForTimeout(1200);
     chk((await p.textContent('.zh-blank')).trim() === String(loes) && await sterne(p) === 1, tag + `Richtige Zahl ${loes} wie ein Tipp: gelöst, 1 Stern`);
