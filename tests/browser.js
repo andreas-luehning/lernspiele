@@ -136,6 +136,9 @@ const { schreibe, loese } = require('./hilfen.js');
   chk(await page.textContent('#untertitel') === 'Rechnen bis 20 und 100' && rb.some(a => a <= 9) && rb.some(a => a > 20), 'Zahlenraum beides: leichte und große Aufgaben ' + rb.join(','));
   await page.reload(); await page.waitForTimeout(400);
   chk(await page.textContent('#untertitel') === 'Rechnen bis 20 und 100' && await page.locator('#raum').isVisible(), 'Freigabe und Wahl bleiben nach Neuladen');
+  { const zw = page.url(); await page.goto(BASE); await page.waitForTimeout(300);
+    chk(await page.textContent('[data-untertitel]') === 'Rechnen bis 100', 'Startseite: Untertitel „Rechnen bis 100“, sobald große Zahlen freigeschaltet sind');
+    await page.goto(zw); await page.waitForTimeout(400); }
   await page.click('#b-info'); await page.click('#b-gross'); await page.click('#grown .grown-zu'); await page.waitForTimeout(150);
   const r20 = []; for (let i = 0; i < 8; i++) { r20.push(await raumStart()); await page.click('#b-next'); await page.waitForTimeout(40); }
   chk(await page.locator('#raum').isHidden() && await page.textContent('#untertitel') === 'Rechnen bis 20' && r20.every(a => a <= 18), 'Wieder ausgeschaltet: Knöpfe weg, nur bis 20 ' + r20.join(','));
@@ -143,6 +146,9 @@ const { schreibe, loese } = require('./hilfen.js');
   await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', JSON.stringify({ version: 1, grosseZahlen: 'ja', zahlenraum: '<b>x</b>' })));
   await page.reload(); await page.waitForTimeout(400);
   chk(await page.textContent('#untertitel') === 'Rechnen bis 20' && await page.locator('#raum').isHidden(), 'Ungültige Werte: aus, bis 20');
+  { const zw = page.url(); await page.goto(BASE); await page.waitForTimeout(300);
+    chk(await page.textContent('[data-untertitel]') === 'Rechnen bis 20', 'Startseite: Untertitel „Rechnen bis 20“ bei ausgeschalteten/ungültigen Werten');
+    await page.goto(zw); await page.waitForTimeout(400); }
   await page.evaluate(() => localStorage.setItem('lernspiele:zehnerweg', '{kaputt'));
   await page.reload(); await page.waitForTimeout(300);
   chk(await page.locator('#f-start .given').textContent() !== '', 'Kaputter Speicher: Spiel startet trotzdem');

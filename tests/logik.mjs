@@ -2,6 +2,7 @@
 import { neueAufgabe, bewerten, tipp, ORDER, raumFuer, ZAHLENRAEUME } from '../zehnerweg/aufgaben.js';
 import * as LT from '../leuchttisch/aufgaben.js';
 import * as BU from '../burgen/burg-logik.js';
+import * as NU from '../numi/logik.js';
 let fehler = 0; const chk = (c, m) => { if (!c) { fehler++; console.log('FEHLER', m); } };
 for (const modus of ['plus', 'minus', 'mix']) {
   let vor = null; const ops = new Set();
@@ -185,5 +186,42 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
   chk(st.geloest === 6 && st.gleichRichtig === 1 && st.mitHilfe === 1, 'burg statistik zählt ' + JSON.stringify(st)); }
 chk(['bogenH', 'halbbogen', 'zylinder', 'kugel'].every(t => teilArten.has(t)), 'burg: Hochkant-Bogen, Halbbogen, Zylinder und Kugel kommen vor');
 console.log('Burgen geprüft');
+
+// Numi: Aufgaben je Stufe, Antworten, Tipps verraten nie das Ergebnis, Freunde, Sterne nur in der Runde, Speicher bereinigen
+for (const st of NU.STAGES) {
+  for (let i = 0; i < 2000; i++) {
+    const p = NU.makeProblem(st);
+    chk(p.answer === (p.op === '+' ? p.a + p.b : p.a - p.b) && p.answer >= 0 && p.answer <= st.max && p.a <= 20 && p.b >= 1, `numi ${st.id} ${p.a}${p.op}${p.b}`);
+    chk(p.options.length === 4 && new Set(p.options).size === 4 && p.options.includes(p.answer) && p.options.every(o => o >= 0 && o <= st.max), `numi ${st.id} antworten ${p.options}`);
+    if (st.id === 'p20z') chk(p.a + p.b > 10 && p.a < 10 && p.b < 10, 'numi p20z übergang');
+    if (st.id === 'm20z') chk(p.a > 10 && p.a - p.b < 10, 'numi m20z übergang');
+    const t = NU.getHint(p);
+    chk(typeof t === 'string' && !new RegExp(`= ${p.answer}\\b`).test(t.replace(`= ${p.a}`, '')), `numi tipp verrät nichts: ${p.a}${p.op}${p.b} → ${t}`);
+  }
+}
+{ let st = NU.blankStat();
+  for (let i = 0; i < 24; i++) st = NU.updateStageStat(st, true, i + 1);
+  chk(!st.mastered && st.gold && st.recent.length === 20, 'numi: unter 25 Aufgaben noch nicht sicher, Gold ab 10 in Folge');
+  st = NU.updateStageStat(st, true, 25);
+  chk(st.mastered, 'numi: sicher nach 25 Aufgaben mit 16 von 20');
+  const alle = Object.fromEntries(NU.STAGES.map(s => [s.id, { mastered: true }]));
+  chk(NU.computeUnlocked(alle).length === NU.CREATURES.length && NU.computeUnlocked({}).length === 0, 'numi: alle Freunde bei allen Stufen');
+  chk(NU.recommendedStage({ p10: { mastered: true } }) === 'm10', 'numi: empfohlene Stufe'); }
+{ const z = NU.numiPruefen({});
+  chk(NU.sterneVergeben(z, true, 1).sterne === 0 && z.stars === 0, 'numi: ohne Runde keine Sterne (freies Üben)');
+  z.runde = { ende: Date.now() + 1000 };
+  chk(NU.sterneVergeben(z, true, 4).sterne === 1 && NU.sterneVergeben(z, true, 5).bonus === 5 && z.stars === 7 && NU.sterneVergeben(z, false, 0).sterne === 1, 'numi: 1 Stern, bei 5 in Folge 5 Extra');
+  const e = NU.rundeBeendenNumi(z);
+  chk(e.sterne === 8 && e.aufgaben === 3 && z.runde === null, 'numi: Runde beenden zählt Sterne der Runde ' + JSON.stringify(e)); }
+{ const z = NU.numiPruefen({ stars: -3, ton: false, best: 1.5, last: { done: 2, correct: 9 },
+    stages: { p10: { att: 3, ok: 9, recent: [true, 'x', false], mastered: 'ja', gold: true }, boese: { att: 1 }, m10: 'kaputt' },
+    history: [{ ts: 5, stageId: 'p10', done: 2, correct: 1, durationSec: 30 }, { ts: 5, stageId: '<b>', done: 1 }, null, ...Array(20).fill({ ts: 9, stageId: 'm10', done: 1, correct: 1, durationSec: 1 })],
+    runde: { ende: 123, pause: -1, zeitUm: 'ja', sterne: 2.5 } });
+  chk(z.stars === 0 && z.ton === false && z.best === 0 && z.last.correct === 2, 'numi speicher: zahlen begrenzt');
+  chk(JSON.stringify(Object.keys(z.stages)) === '["p10"]' && z.stages.p10.ok === 3 && z.stages.p10.mastered === false && z.stages.p10.gold === true && z.stages.p10.recent.length === 2, 'numi speicher: stufen geprüft ' + JSON.stringify(z.stages));
+  chk(z.history.length === 10 && z.history[0].stageId === 'p10' && z.history.every(h => NU.stageById(h.stageId)), 'numi speicher: verlauf geprüft, höchstens 10');
+  chk(z.runde.ende === 123 && z.runde.pause === null && z.runde.zeitUm === false && z.runde.sterne === 0 && Array.isArray(z.walkers), 'numi speicher: runde geprüft');
+  chk(NU.numiPruefen(null).runde === null && NU.numiPruefen('x').stars === 0, 'numi speicher: kaputt → standard'); }
+console.log('Numi geprüft');
 console.log(fehler ? fehler + ' Fehler' : 'alles ok');
 process.exit(fehler ? 1 : 0);

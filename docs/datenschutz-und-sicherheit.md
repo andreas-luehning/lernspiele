@@ -22,7 +22,7 @@ Die Spiele werden von Kindern benutzt. Darum gilt: **so wenig Daten wie möglich
 | Manifest und Service Worker durch CSP blockiert / zu weit erlaubt | `manifest-src 'self'` und `worker-src 'self'`: nur eigene Dateien | CSP in jeder Seite |
 | Verweis verrät, woher jemand kommt | `<meta name="referrer" content="no-referrer">`, `fetch` ohne Cookies und Referrer | HTML-Seiten, `gemeinsam/ziffern.js` |
 | Seite taucht in Suchmaschinen auf | `<meta name="robots" content="noindex">` (verhindert nur das Auflisten, nicht den Zugriff) | HTML-Seiten |
-| Fremder Code über Abhängigkeiten (Supply Chain) | Keine Bibliotheken, kein Build-Schritt, kein npm im ausgelieferten Code | gesamtes Projekt |
+| Fremder Code über Abhängigkeiten (Supply Chain) | Keine Bibliotheken, kein Build-Schritt, kein npm im ausgelieferten Code. Einzige Ausnahme: React für Numi, als feste Datei im Repository (18.3.1, Lizenz beigelegt) | gesamtes Projekt, `numi/vendor/` |
 | Browser bremst durch Dauerkritzeln | Obergrenze für Punkte pro Feld, Modellgröße wird beim Laden geprüft | `gemeinsam/schreibfeld.js`, `gemeinsam/ziffern.js` |
 | Fotos oder Daten landen im Git | `.gitignore` schließt Fotos, private Ordner und Trainingsdaten aus | `.gitignore` |
 
@@ -37,6 +37,10 @@ Im Probe-Modus speichert alles unter `lernspiele:probe:…`, getrennt vom Garten
 ### Einstellungen
 
 `lernspiele:spiel` speichert nur, ob „Deutsche Schreibschrift“ an ist (als `siebenMitQuerstrich`) (wahr/falsch) und die Lernzeit pro Tag (Zahl aus einer festen Liste). `lernspiele:lernzeit` speichert nur das Datum und die heute geübten Millisekunden, nicht wann oder was geübt wurde. geprüft über `speicher.js`.
+
+### Welche Daten Numi speichert
+
+`lernspiele:numi` (über `speicher.js`, geprüft in `numi/logik.js` → `numiPruefen`): Sterne, Lernstand je Stufe (Versuche, gleich richtig, die letzten 20 Ergebnisse als richtig/falsch, beste Serie, sicher, Gold), letzte Übung und Bestwert (Anzahlen), die letzten 10 Übungen (Zeitpunkt, Stufe, Anzahl, richtig, Dauer) für den Erwachsenen-Bericht, Ton an/aus und die laufende Runde. Nichts über das Kind selbst, keine einzelnen Aufgaben oder Fehler. Der alte Numi-Speicher `numi-save-v1` wird nicht gelesen. Kein Vorlesen (keine Sprachausgabe, auch keine Online-Stimmen); Töne erzeugt der Browser selbst (Web Audio). **React** (18.3.1, MIT-Lizenz, `numi/vendor/`) liegt im Repository und wird nicht von einem CDN geladen. React setzt Texte als Text, nicht als HTML (wie `textContent`); Inline-Styles setzt es über das CSSOM (`element.style`), das die CSP erlaubt (geprüft in `tests/numi-browser.js`).
 
 ### Welche Daten die Schneckenparade speichert
 

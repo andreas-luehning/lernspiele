@@ -34,11 +34,14 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | `burgen-probe` | Burgen (Probe), dazu der Backlog-Nachtrag vom 29.11. | PR #4, Nachtrag PR #6 |
 | `burgen-frontend-amulette` | Amulett-Größe, Infofeld ×, Burgen mit Leiste/Licht/Schreiben, neue Bögen (05.12.) | PR #5 |
 | `ccr-19136fb2-snrply` | Technischer Branch einer Claude-Sitzung (Backlog-Nachtrag, diese Datei) | PR #6, #7 |
+| `claude/loving-lamport-0gk82c` | Zehnerweg bis 100, Deutsche Schreibschrift, Fantasie-Hüte (05.12.) | PR #8 |
 
 ## Nicht in `main`
 
 | Branch | Was es ist | Entscheidung |
 |---|---|---|
+| `numi-einbauen` | Numi als eigene Welt in `numi/` (Regeln in `docs/numi.md`). Teil 1 gebaut (05.12.): Umzug, Tippen, Runde und Lernzeit, Speicher `lernspiele:numi`, Kachel nur im Probe-Modus. | Überholt durch `numi-farbverlauf` (enthält alles hiervon); darf nach dessen Merge weg. |
+| `numi-farbverlauf` | Baut auf `numi-einbauen` auf, dazu `main` (Zehnerweg bis 100): Numis Farbverlauf als eigene Welt (hell und Nacht), Knopf „Andere Stufe“ statt Numi-Symbol im Bericht, Untertitel der Startseite passt sich an, nach der Lernzeit nur Übung (05.12.). | Tablet-Test gut (05.12.), per Pull Request nach `main`. Danach darf er weg. Teil 2 (Schreiben) auf eigenem Branch `numi-schreiben`. |
 | `zehner-und-einer-entwurf` | Entwurf „Zehner und Einer“ (17.11.): Aufgabe 7 vom Arbeitsblatt, Rechnen bis 100 ohne Zehnerübergang mit Ergänzungsaufgaben (64 − ▢ = 24); eigener Ordner `zehnerundeiner/`, `docs/zehnerundeiner.md`, Test. Nur über die eigene Adresse erreichbar. | Laut Lehrkraft vermutlich ein fehlgeschlagener Versuch (05.12.). Darf gelöscht werden; die Idee steht hier. |
 
 ## Gelöscht

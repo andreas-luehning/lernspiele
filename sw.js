@@ -6,7 +6,7 @@
 //
 // Bei jeder Änderung an den Dateien VERSION erhöhen. Neue Dateien in DATEIEN eintragen
 // (tests/app-browser.js prüft, dass nichts fehlt).
-const VERSION = 'v49';
+const VERSION = 'v52';
 const CACHE = 'lernspiele-' + VERSION;
 const DATEIEN = [
   './', 'index.html', 'startseite.css', 'manifest.webmanifest',
@@ -22,6 +22,8 @@ const DATEIEN = [
   'leuchttisch/', 'leuchttisch/index.html', 'leuchttisch/leuchttisch.css', 'leuchttisch/leuchttisch.js', 'leuchttisch/aufgaben.js', 'leuchttisch/steine.js',
   'schatzkammer/', 'schatzkammer/index.html', 'schatzkammer/schatzkammer.css', 'schatzkammer/schatzkammer.js',
   'burgen/', 'burgen/index.html', 'burgen/burgen.css', 'burgen/burgen.js', 'burgen/burg.js', 'burgen/burg-logik.js',
+  'numi/', 'numi/index.html', 'numi/numi.css', 'numi/app.js', 'numi/logik.js',
+  'numi/vendor/react.production.min.js', 'numi/vendor/react-dom.production.min.js',
 ];
 
 self.addEventListener('install', e => {
