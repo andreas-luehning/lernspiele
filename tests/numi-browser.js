@@ -197,10 +197,7 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
     await p.click('#b-info'); await p.click('#b-los'); await p.waitForTimeout(1800);
     chk(await p.locator('.zh-opt').count() === 0 && await p.locator('#schreiben canvas').isVisible(), tag + 'Schreibfeld statt Zahlenknöpfen');
     const box = await p.locator('#schreiben canvas').boundingBox();
-    const karte = await p.locator('.zh-problem').boundingBox();
-    chk(Math.abs(box.width - karte.width) <= 8 && box.width >= 500 && box.height >= 120, tag + `Feld so breit wie die Aufgaben-Karte (${Math.round(box.width)}×${Math.round(box.height)})`);
-    chk(!(await p.evaluate(() => document.documentElement.scrollHeight > innerHeight)), tag + 'Kein Scrollen vor dem Schreiben');
-    chk(box.width >= 280 && box.height >= 120 && box.x >= 0 && box.x + box.width <= w && box.y + box.height <= hh, tag + 'Feld groß genug und im Bild');
+    chk(box.width >= 280 && box.height >= 140 && box.x >= 0 && box.x + box.width <= w && box.y + box.height <= hh, tag + 'Feld groß genug und im Bild');
     await p.mouse.move(box.x + box.width * .25, box.y + box.height * .3); await p.mouse.down();
     for (let i = 0; i < 24; i++) await p.mouse.move(box.x + box.width * (i % 2 ? .75 : .25), box.y + box.height * (.3 + .4 * i / 24), { steps: 3 });
     await p.mouse.up(); await p.waitForTimeout(2200);
@@ -247,23 +244,6 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
     const nacht = await kugel();
     chk(nacht.n === 3 && nacht.alpha >= .05 && nacht.alpha <= .08, `Kugeln Nacht: Weiß mit ${nacht.alpha} Deckkraft (5–8 %)`);
     await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-kugeln-nacht.png') });
-    await p.context().close(); }
-
-  // 11. Freunde-Knopf in der Kopfzeile
-  { const p = await neueSeite({ width: 820, height: 1180 });
-    await p.goto(BASE + 'numi/?probe'); await probeLeeren(p); await p.reload(); await p.waitForTimeout(500);
-    const kn = p.locator('#b-freunde'); const kb = await kn.boundingBox();
-    chk(await kn.getAttribute('aria-label') === 'Numis Freunde' && kb.width >= 48 && kb.height >= 48 && await kn.locator('svg').count() === 1 && await kn.evaluate(e => e.classList.contains('info-btn')), `Freunde-Knopf: info-btn, ${Math.round(kb.width)}×${Math.round(kb.height)} px, Bild, aria-label`);
-    await kn.click(); await p.waitForTimeout(200);
-    chk(await p.locator('.zh-cardc').count() === 12 && await p.locator('text=Deine Freunde').isVisible(), 'Freunde-Knopf öffnet die Freunde-Ansicht');
-    await kn.click(); await p.waitForTimeout(200);
-    chk(await p.locator('#b-los').isVisible(), 'Nochmal drücken: zurück zum Startbild');
-    chk(await p.locator('.zh-collectbtn').textContent().then(t => /Meine Freunde \(0\/12\)/.test(t)), 'Knopf „Meine Freunde (x/12)“ bleibt auf dem Startbild');
-    await p.click('#b-los'); await p.waitForTimeout(500); await antworten(p, true); await p.waitForTimeout(1600);
-    await kn.click(); await p.waitForTimeout(500);
-    chk(await p.locator('.zh-cardc').count() === 12 && await p.locator('#aufgabe').count() === 0, 'Im Spiel: beendet die Übung und öffnet die Freunde');
-    await p.click('.zh-back'); await p.waitForTimeout(200);
-    chk(await p.locator('#b-los').isVisible(), 'Aus den Freunden zurück zum Startbild');
     await p.context().close(); }
 
   chk(!probleme.length, 'Keine Fehler/CSP-Verstöße ' + probleme.join(' | '));

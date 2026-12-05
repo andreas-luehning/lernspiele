@@ -161,14 +161,12 @@ function Uhr() {
     h('span', { id: 'uhrzeit' }, uhrText(uhr.rest)),
     h('div', { className: 'sand', 'aria-hidden': 'true' }, h('i', { style: { width: `${anteil * 100}%` } })));
 }
-function Kopf({ frei, onTon, onFreunde }) {
+function Kopf({ frei, onTon }) {
   const ziel = document.getElementById('kopf-numi');
   if (!ziel) return null;
   return ReactDOM.createPortal(h(React.Fragment, null,
     h(Uhr),
     h('div', { className: `n-sterne${frei ? ' aus' : ''}`, id: 'sterne', role: 'img', 'aria-label': `${Z.stars} Sterne` }, '⭐ ', h('span', null, Z.stars)),
-    h('button', { type: 'button', className: 'info-btn n-freunde', id: 'b-freunde', 'aria-label': 'Numis Freunde', onClick: onFreunde },
-      h(Creature, { c: CREATURES[2], size: 42 })),
     h('button', { type: 'button', className: 'info-btn n-ton', id: 'b-ton', 'aria-pressed': Z.ton, 'aria-label': 'Ton', onClick: onTon }, Z.ton ? '🔊' : '🔇')), ziel);
 }
 
@@ -297,13 +295,11 @@ function App() {
   bruecke.pause = () => {
     if (screenRef.current === 'play') setHinweis({ text: `Pause. ${Z.eingabe === 'schreiben' ? 'Schreib' : 'Tipp'} weiter, dann läuft die Uhr wieder.`, art: 'pause' });
   };
-  // „?“ (ziel 'adult') und Freunde-Knopf (ziel 'collection'): nochmal drücken führt zurück zum Startbild;
-  // im Spiel beendet er vorher die Übung wie „‹ Fertig“
-  infoRef.current = (ziel = 'adult') => {
+  infoRef.current = () => {
     play('tap');
-    if (screenRef.current === ziel) zeige('home');
-    else if (screenRef.current === 'play') fertig(ziel);
-    else zeige(ziel);
+    if (screenRef.current === 'adult') zeige('home');
+    else if (screenRef.current === 'play') fertig('adult');
+    else zeige('adult');
   };
 
   useEffect(() => {
@@ -311,7 +307,7 @@ function App() {
     if (Z.runde && Z.runde.zeitUm) runde.beenden(); else runde.anhalten();
     runde.tick();
     const knopf = document.getElementById('b-info');
-    const f = () => infoRef.current('adult');
+    const f = () => infoRef.current();
     knopf?.addEventListener('click', f);
     return () => knopf?.removeEventListener('click', f);
   }, []);
@@ -395,9 +391,9 @@ function App() {
   const unlocked = computeUnlocked(Z.stages);
   const recId = recommendedStage(Z.stages);
   const recStage = stageById(recId);
-  const kopf = h(Kopf, { frei, onTon: () => { toggleTon(); play('tap'); }, onFreunde: () => infoRef.current('collection') });
+  const kopf = h(Kopf, { frei, onTon: () => { toggleTon(); play('tap'); } });
   const freiText = frei && h('p', { className: 'zh-frei', role: 'status' }, LERNZEIT_UM);
-  const rahmen = (...kinder) => h('div', { className: 'zh-root' }, kopf, h('main', { className: `zh-main${screen === 'play' && Z.eingabe === 'schreiben' ? ' schreibt' : ''}` }, ...kinder));
+  const rahmen = (...kinder) => h('div', { className: 'zh-root' }, kopf, h('main', { className: 'zh-main' }, ...kinder));
 
   if (screen === 'home') {
     return rahmen(

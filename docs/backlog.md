@@ -42,7 +42,7 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [x] **Numi-Kachel ohne Verlauf** (wieder weiß wie die anderen). Zusammen mit den Kugeln umsetzen. (erledigt 05.12., Branch `numi-schreiben`) — **Sonnet**
 - [x] **Numi Teil 2: Schreiben** mit `gemeinsam/eingabe.js` (wie Leuchttisch/Burgen), Einstellung „tippen / schreiben“ für Erwachsene im „?“ (entschieden 05.12.; gebaut 05.12., Branch `numi-schreiben`, Tablet-Test steht aus). — **Opus**
 - [ ] **Numi für Kinder freischalten** (nach Teil 2), gleichzeitig im Repo `numi` den Hinweis „umgezogen“ nach `main`. — **Sonnet**
-- [x] **Numis Freunde als eigene Ansicht** mit Knopf in Numis Kopfzeile, vorerst ohne Kachel. (erledigt 05.12., Branch `numi-schreiben`) — **Sonnet**
+- [x] **Numis Freunde als eigene Ansicht** (Ansicht gibt es; der Kopfzeilen-Knopf wurde am 05.12. wieder gestrichen, Zugang über „Meine Freunde“ auf dem Startbild) — **Sonnet**
 - [ ] **Startseite nach Welten ordnen** (Spiel-Kachel mit Sammel-Knopf statt eigener Kacheln für Garten und Schatzkammer). Erst entscheiden, am besten zusammen mit der Burgen-Belohnung. — **Opus**
 
 ## 1c. Einstellungen und Elternbereich (Rückmeldung 29.11.2026)
