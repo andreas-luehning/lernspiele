@@ -9,6 +9,7 @@
 // Datenschutz: Texte setzt React als Text (wie textContent), nie als HTML. Nichts wird gesendet.
 import { lesen, schreiben } from '../gemeinsam/speicher.js';
 import { Runde, uhrText } from '../gemeinsam/runde.js';
+import { eingabeEinrichten } from '../gemeinsam/eingabe.js';
 import { geuebt, lernzeitGesamt } from '../gemeinsam/lernzeit.js';
 import {
   rand, STAGES, stageById, achievementText, fmtDuration, fmtDay, makeProblem, getHint, blankStat, stat, updateStageStat,
@@ -170,6 +171,30 @@ function Kopf({ frei, onTon }) {
 }
 
 /* ---------- App ---------- */
+/* ---------- Schreibfeld (gemeinsam/eingabe.js) ---------- */
+/**
+ * Leerer Container: React zeichnet nie hinein, das Schreibfeld baut sein DOM selbst.
+ * eingabeEinrichten läuft einmal; die Handler holen sich immer den aktuellen Stand über Refs.
+ */
+function Schreiben({ problemNr, onZahl, onHinweis, gesperrt, handle }) {
+  const box = useRef(null);
+  const neu = useRef({ onZahl, onHinweis, gesperrt });
+  neu.current = { onZahl, onHinweis, gesperrt };
+  useEffect(() => {
+    const e = eingabeEinrichten({
+      zustand: Z, speichern, optionen: document.createElement('div'), box: box.current,   // Knöpfe zeichnet React, nicht dieser Baustein
+      onZahl: w => neu.current.onZahl(w),
+      hinweis: (t, art) => neu.current.onHinweis(t, art),
+      gesperrt: () => neu.current.gesperrt(),
+    });
+    handle.current = e;
+    e.zeigen();
+    return () => { e.feld()?.freigeben(); handle.current = null; };
+  }, []);
+  useEffect(() => { handle.current?.neueAufgabe(); }, [problemNr]);
+  return h('div', { className: 'schreib-box', id: 'schreiben', ref: box });
+}
+
 function App() {
   const [, neuZeichnen] = useState(0);
   const aendern = useCallback(fn => { fn(Z); speichern(); neuZeichnen(n => n + 1); }, []);
@@ -191,11 +216,16 @@ function App() {
   const versuchtRef = useRef(false);                       // Aufgabe angefangen (Fehlversuch), darf nach Zeitende fertig werden
   const sessionRef = useRef({ stageId: 'p10', results: [], offen: false, unlockedAtStart: [] });
   const stageIdRef = useRef('p10');
+  const problemRef = useRef(null);
   const screenRef = useRef('home');
   const zielNachRunde = useRef('report');
   const infoRef = useRef(() => {});
+  const eingabeRef = useRef(null);                         // Schreibfeld (gemeinsam/eingabe.js), nur beim Schreiben
+  const pickRef = useRef(() => {});
+  const [problemNr, setProblemNr] = useState(0);
   const play = useSound(tonRef);
   const frei = istFrei();
+  problemRef.current = problem;
 
   /** Bildschirm wechseln. Außerhalb des Spiels übt niemand: die Uhr hält an. */
   const zeige = useCallback(s => {
@@ -207,6 +237,7 @@ function App() {
   const newProblem = useCallback(() => {
     lockRef.current = false; versuchtRef.current = false;
     setProblem(makeProblem(stageById(stageIdRef.current)));
+    setProblemNr(n => n + 1);
     setStatus('idle'); setWrong([]); setShowHelp(false); setHelpUsed(false);
   }, []);
 
@@ -262,7 +293,7 @@ function App() {
     runde.beenden();
   };
   bruecke.pause = () => {
-    if (screenRef.current === 'play') setHinweis({ text: 'Pause. Tipp weiter, dann läuft die Uhr wieder.', art: 'pause' });
+    if (screenRef.current === 'play') setHinweis({ text: `Pause. ${Z.eingabe === 'schreiben' ? 'Schreib' : 'Tipp'} weiter, dann läuft die Uhr wieder.`, art: 'pause' });
   };
   infoRef.current = () => {
     play('tap');
@@ -299,6 +330,7 @@ function App() {
     const sess = sessionRef.current;
     if (opt === problem.answer) {
       lockRef.current = true;
+      eingabeRef.current?.feld()?.el.classList.add('ok');
       const category = helpUsed ? 'help' : (wrong.length === 0 ? 'clean' : 'retry');
       const clean = category === 'clean';
       const newStreak = clean ? streak + 1 : 0;
@@ -335,14 +367,21 @@ function App() {
       setShowHelp(true);
       setStreak(0);
       setWrong(w => (w.includes(opt) ? w : [...w, opt]));
+      const f = eingabeRef.current?.feld();
+      if (f) {                                                    // Schreiben: Feld wackelt kurz und wird geleert
+        f.el.classList.remove('no'); void f.el.offsetWidth; f.el.classList.add('no');
+        const pr = problem;
+        setTimeout(() => { if (!lockRef.current && sessionRef.current === sess && pr === problemRef.current) { f.loeschen(); f.el.classList.remove('no'); } }, 900);
+      }
     }
   };
+  pickRef.current = handlePick;
 
   const toggleTon = () => aendern(z => { z.ton = !z.ton; });
   const doReset = () => {
     // Nur Numi (im Probe-Modus nur die Probe-Daten); die laufende Runde und die Lernzeit bleiben
     const r = Z.runde;
-    Object.assign(Z, numiPruefen({}), { runde: r, ton: Z.ton });
+    Object.assign(Z, numiPruefen({}), { runde: r, ton: Z.ton, eingabe: Z.eingabe });
     speichern();
     setResetAsk(false);
     neuZeichnen(n => n + 1);
@@ -456,6 +495,14 @@ function App() {
         h('div', { className: 'zh-toggles' },
           h('button', { type: 'button', className: `zh-tg${Z.ton ? ' on' : ''}`, 'aria-pressed': Z.ton, onClick: toggleTon }, Z.ton ? '🔊 Ton an' : '🔇 Ton aus'))),
       h('div', { className: 'zh-card zh-block' },
+        h('p', { className: 'zh-blabel' }, 'Antwort'),
+        h('div', { className: 'zh-toggles', id: 'eingabe', role: 'group', 'aria-label': 'Antwort' },
+          [['tippen', '👆 Tippen'], ['schreiben', '✏️ Schreiben']].map(([art, text]) => h('button', {
+            type: 'button', key: art, 'data-eingabe': art, className: `zh-tg${Z.eingabe === art ? ' on' : ''}`, 'aria-pressed': Z.eingabe === art,
+            onClick: () => { play('tap'); aendern(z => { z.eingabe = art; }); },
+          }, text))),
+        h('p', { className: 'zh-histempty' }, 'Beim Schreiben schreibt das Kind die Zahl in ein Feld statt auf einen Knopf zu tippen. Die Handschrift wird nicht gespeichert.')),
+      h('div', { className: 'zh-card zh-block' },
         h('p', { className: 'zh-blabel' }, 'Lernstand'),
         STAGES.map(s => {
           const st = stat(Z, s.id);
@@ -502,9 +549,13 @@ function App() {
       h('button', {
         type: 'button', className: 'zh-help', id: 'b-hilfe',
         onClick: () => { play('tap'); if (runde.laeuft) runde.aktivitaet(); setHelpUsed(true); setShowHelp(s => !s); },
-      }, showHelp ? '🙈 Hilfe aus' : '💡 Zeig mir’s')),
+      }, showHelp ? '💤 Hilfe aus' : '💡 Zeig mir’s')),
     showHelp && h('div', { className: 'zh-card zh-helpbox' }, h(TwentyFrame, { p, reveal: true }), h('p', { className: 'zh-hinttext' }, getHint(p))),
-    h('div', { className: 'zh-options' }, p.options.map(opt => {
+    Z.eingabe === 'schreiben' ? h(Schreiben, {
+      problemNr, handle: eingabeRef, gesperrt: () => lockRef.current,
+      onZahl: w => pickRef.current(w),
+      onHinweis: (text, art) => setHinweis(art === 'bad' ? { text, art: 'zeit' } : (lockRef.current ? null : { text, art: 'weiter' })),
+    }) : h('div', { className: 'zh-options' }, p.options.map(opt => {
       const w = wrong.includes(opt), ri = status === 'right' && opt === p.answer;
       return h('button', { type: 'button', key: opt, disabled: w || status === 'right', className: `zh-opt${w ? ' wrong' : ''}${ri ? ' right' : ''}`, onClick: () => handlePick(opt) }, opt);
     })),

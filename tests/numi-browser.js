@@ -1,8 +1,9 @@
 // Prüft Numi (numi/): lädt ohne Fehler, keine fremden Anfragen, keine CSP-Verstöße, Aufgabe per Tippen lösen,
 // Runde startet erst mit der ersten Antwort, Sterne nur in einer Runde, Lob mit Konfetti nach der Runde,
-// Speicher lernspiele:numi (geprüft, kein numi-save-v1), Kachel nur im Probe-Modus, Hoch-/Querformat, Nachtmodus.
+// Speicher lernspiele:numi (geprüft, kein numi-save-v1), Kachel für alle sichtbar, Hoch-/Querformat, Nachtmodus.
 // Aufruf: python3 -m http.server 8123 (im Projektordner), dann: node tests/numi-browser.js
 const { chromium } = require('playwright');
+const { schreibe } = require('./hilfen.js');
 const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8123/';
 const ROOT = path.join(__dirname, '..');
@@ -45,6 +46,8 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
   chk(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html) && !/<style/i.test(html) && !/\sstyle=/i.test(html), 'index.html ohne Inline-Skript und Inline-Style');
   chk(/Content-Security-Policy/.test(html) && /name="referrer" content="no-referrer"/.test(html) && /name="robots" content="noindex"/.test(html), 'CSP-, Referrer- und Robots-Meta vorhanden');
   chk(!/['"]numi-save-v1['"]|\(['"]style['"]/.test(js) && !/\bminutes\b/.test(js), 'Kein alter Speicher, kein <style> per React, keine Minuten-Einstellung');
+
+  chk(!/k-himmel|linearGradient/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')) && !/\.k-h[123]\b/.test(fs.readFileSync(path.join(ROOT, 'startseite.css'), 'utf8')), 'Numi-Kachel ohne Verlauf (kein k-himmel, kein linearGradient, keine .k-h1–3)');
 
   // 1. Laden (Probe-Modus: Runde 1 Minute, eigener Speicher)
   const page = await neueSeite();
@@ -138,15 +141,17 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
   await page.reload(); await page.waitForTimeout(500);
   chk(await page.locator('#b-los').isVisible() && await sterne(page) === 0, 'Kaputtes JSON → Standardwerte');
 
-  // 7. Kachel auf der Startseite nur im Probe-Modus
+  // 7. Kachel auf der Startseite für alle sichtbar (Burgen nur im Probe-Modus)
   const kachel = page.locator('.kachel[href="numi/"]');
   await page.goto(BASE); await page.waitForTimeout(300);
-  chk(await kachel.isVisible(), 'Probe-Modus: Kachel „Numi“ sichtbar');
+  chk(await kachel.isVisible(), 'Kachel „Numi“ sichtbar');
   await kachel.click(); await page.waitForURL(/numi/); await page.waitForTimeout(300);
   chk(await page.locator('#b-los').isVisible(), 'Kachel öffnet Numi');
   const echt = await neueSeite();
   await echt.goto(BASE); await echt.waitForTimeout(300);
-  chk(await echt.locator('.kachel[href="numi/"]').isHidden(), 'Ohne Probe-Modus: keine Numi-Kachel');
+  chk(await echt.locator('.kachel[href="numi/"]').isVisible(), 'Ohne Probe-Modus: Numi-Kachel sichtbar');
+  chk(await echt.locator('.kachel[href="numi/"] .was').textContent() === 'Plus und Minus bis 20', 'Numi-Kachel: Untertitel „Plus und Minus bis 20“');
+  chk(await echt.locator('.kachel[href="burgen/"]').isHidden(), 'Ohne Probe-Modus: Burgen-Kachel bleibt verborgen');
   await echt.context().close();
 
   // 8. Hoch- und Querformat, Knöpfe mindestens 48 px, alles im Bild, Nachtmodus
@@ -167,12 +172,12 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
       const hell = await p.evaluate(() => getComputedStyle(document.querySelector('.zh-card')).backgroundColor);
       const himmel = () => p.evaluate(() => getComputedStyle(document.querySelector('.app')).backgroundImage);
       const himmelHell = await himmel();
-      chk(himmelHell.startsWith('linear-gradient') && himmelHell.includes('255, 233, 199'), 'Numis Himmel (Farbverlauf Pfirsich → Rosa → Himmelblau)');
+      chk(himmelHell.includes('linear-gradient') && himmelHell.includes('255, 233, 199'), 'Numis Himmel (Farbverlauf Pfirsich → Rosa → Himmelblau)');
       await p.click('[data-thema-knopf]'); await p.waitForTimeout(300);
       const d = await p.evaluate(() => ({ thema: document.documentElement.dataset.theme, karte: getComputedStyle(document.querySelector('.zh-card')).backgroundColor, svg: !!document.querySelector('[data-thema-knopf] svg') }));
       chk(d.thema === 'dark' && d.karte !== hell && d.svg, `Nachtmodus: dunkle Karten (${hell} → ${d.karte})`);
       const himmelNacht = await himmel();
-      chk(himmelNacht.startsWith('linear-gradient') && himmelNacht !== himmelHell, 'Nachtmodus: Abendhimmel statt hellem Verlauf');
+      chk(himmelNacht.includes('linear-gradient') && himmelNacht !== himmelHell, 'Nachtmodus: Abendhimmel statt hellem Verlauf');
       await antworten(p, true); await p.waitForTimeout(200);
       await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-nacht.png') });
       await p.reload(); await p.waitForTimeout(300);
@@ -181,6 +186,67 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
     }
     await p.context().close();
   }
+
+  // 9. Schreiben (Teil 2): Einstellung im „?“, Schreibfeld statt Knöpfe, Gekritzel startet nichts, erkannte Zahl wie ein Tipp
+  for (const [w, hh] of [[820, 1180], [1180, 820], [800, 1280], [1280, 800]]) {
+    const p = await neueSeite({ width: w, height: hh });
+    const tag = `Schreiben ${w}×${hh}: `;
+    await p.goto(BASE + 'numi/?probe'); await probeLeeren(p); await p.reload(); await p.waitForTimeout(500);
+    await p.click('#b-info');
+    chk(await p.locator('[data-eingabe=tippen][aria-pressed=true]').count() === 1, tag + 'Standard ist „Tippen“');
+    await p.click('[data-eingabe=schreiben]');
+    chk(await p.evaluate(() => JSON.parse(localStorage.getItem('lernspiele:probe:numi')).eingabe) === 'schreiben', tag + 'Einstellung gespeichert');
+    await p.click('#b-info'); await p.click('#b-los'); await p.waitForTimeout(1800);
+    chk(await p.locator('.zh-opt').count() === 0 && await p.locator('#schreiben canvas').isVisible(), tag + 'Schreibfeld statt Zahlenknöpfen');
+    const box = await p.locator('#schreiben canvas').boundingBox();
+    chk(box.width >= 280 && box.height >= 140 && box.x >= 0 && box.x + box.width <= w && box.y + box.height <= hh, tag + 'Feld groß genug und im Bild');
+    await p.mouse.move(box.x + box.width * .25, box.y + box.height * .3); await p.mouse.down();
+    for (let i = 0; i < 24; i++) await p.mouse.move(box.x + box.width * (i % 2 ? .75 : .25), box.y + box.height * (.3 + .4 * i / 24), { steps: 3 });
+    await p.mouse.up(); await p.waitForTimeout(2200);
+    chk(await p.textContent('#uhrzeit') === '1:00', tag + 'Gekritzel startet keine Runde');
+    await p.evaluate(() => document.querySelector('#schreiben .tag .clr')?.click());
+    const t = await p.evaluate(() => [...document.querySelectorAll('#aufgabe span')].map(s => s.textContent));
+    const loes = t[1] === '+' ? +t[0] + +t[2] : +t[0] - +t[2];
+    const falsch = loes === 7 ? 4 : 7;
+    await schreibe(p, '#schreiben canvas', falsch); await p.waitForTimeout(1400);
+    chk(await p.evaluate(() => !!JSON.parse(localStorage.getItem('lernspiele:probe:numi')).runde), tag + 'Erste erkannte Zahl (falsch) startet die Runde');
+    await p.waitForTimeout(900);
+    chk(await p.locator('#schreiben .tag').isHidden() && await p.locator('.zh-blank').textContent() === '?', tag + 'Falsche Antwort: Feld geleert, Aufgabe offen');
+    chk(await sterne(p) === 0, tag + 'Falsche Antwort gibt keinen Stern');
+    chk(!(await p.evaluate(() => document.documentElement.scrollHeight > innerHeight)), tag + 'Kein Scrollen, auch mit aufgeklapptem Zwanzigerfeld');
+    chk(await p.locator('.zh-frame').isVisible(), tag + 'Nach der falschen Antwort zeigt „Zeig mir’s“ das Zwanzigerfeld wie beim Tippen');
+    await schreibe(p, '#schreiben canvas', loes); await p.waitForTimeout(1200);
+    chk((await p.textContent('.zh-blank')).trim() === String(loes) && await sterne(p) === 1, tag + `Richtige Zahl ${loes} wie ein Tipp: gelöst, 1 Stern`);
+    await p.waitForTimeout(1600);
+    chk(await p.textContent('.zh-doneN') === 'Aufgabe 2' && await p.locator('#schreiben .tag').isHidden(), tag + 'Nächste Aufgabe mit leerem Feld');
+    const spei = await p.evaluate(() => Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('\n'));
+    chk(!/strokes|"x":|canvas/.test(spei), tag + 'Keine Handschrift im Speicher');
+    await p.reload(); await p.waitForTimeout(500);
+    chk(await p.evaluate(() => JSON.parse(localStorage.getItem('lernspiele:probe:numi')).eingabe) === 'schreiben', tag + 'Einstellung bleibt nach Neuladen');
+    await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('lernspiele:probe:numi')); o.eingabe = '<img>'; localStorage.setItem('lernspiele:probe:numi', JSON.stringify(o)); });
+    await p.reload(); await p.waitForTimeout(500); await p.click('#b-los'); await p.waitForTimeout(500);
+    chk(await p.locator('.zh-opt').count() === 4, tag + 'Ungültiger Wert im Speicher: Tippen');
+    await p.context().close();
+  }
+
+  // 10. Kugeln über Numis Himmel (Variante B): drei weiße, halb durchsichtige Kugeln, nachts blasser
+  { const p = await neueSeite({ width: 820, height: 1180 });
+    await p.goto(BASE + 'numi/?probe'); await probeLeeren(p); await p.reload(); await p.waitForTimeout(500);
+    const kugel = () => p.evaluate(() => {
+      const bg = getComputedStyle(document.querySelector('.app')).backgroundImage;
+      const t = getComputedStyle(document.documentElement).getPropertyValue('--n-kugel').trim();
+      const m = t.match(/rgba\(\s*255,\s*255,\s*255,\s*([\d.]+)\)/);
+      return { n: (bg.match(/radial-gradient/g) || []).length, himmel: /linear-gradient/.test(bg), alpha: m ? +m[1] : -1 };
+    });
+    const hell = await kugel();
+    chk(hell.n === 3 && hell.himmel, 'Kugeln hell: drei radial-gradient über dem Himmel');
+    chk(hell.alpha >= .30 && hell.alpha <= .45, `Kugeln hell: Weiß mit ${hell.alpha} Deckkraft (30–45 %)`);
+    await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-kugeln-hell.png') });
+    await p.click('[data-thema-knopf]'); await p.waitForTimeout(300);
+    const nacht = await kugel();
+    chk(nacht.n === 3 && nacht.alpha >= .05 && nacht.alpha <= .08, `Kugeln Nacht: Weiß mit ${nacht.alpha} Deckkraft (5–8 %)`);
+    await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-kugeln-nacht.png') });
+    await p.context().close(); }
 
   chk(!probleme.length, 'Keine Fehler/CSP-Verstöße ' + probleme.join(' | '));
   chk(!fremd.length, 'Keine Anfragen an fremde Server ' + fremd.join(' '));

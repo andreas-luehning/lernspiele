@@ -310,6 +310,8 @@ for (const st of NU.STAGES) {
   const alle = Object.fromEntries(NU.STAGES.map(s => [s.id, { mastered: true }]));
   chk(NU.computeUnlocked(alle).length === NU.CREATURES.length && NU.computeUnlocked({}).length === 0, 'numi: alle Freunde bei allen Stufen');
   chk(NU.recommendedStage({ p10: { mastered: true } }) === 'm10', 'numi: empfohlene Stufe'); }
+{ chk(NU.numiPruefen({}).eingabe === 'tippen' && NU.numiPruefen({ eingabe: 'schreiben' }).eingabe === 'schreiben'
+    && NU.numiPruefen({ eingabe: 'x' }).eingabe === 'tippen' && NU.numiPruefen({ eingabe: 5 }).eingabe === 'tippen', 'numi speicher: eingabe nur tippen/schreiben, sonst tippen'); }
 { const z = NU.numiPruefen({});
   chk(NU.sterneVergeben(z, true, 1).sterne === 0 && z.stars === 0, 'numi: ohne Runde keine Sterne (freies Üben)');
   z.runde = { ende: Date.now() + 1000 };

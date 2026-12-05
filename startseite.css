@@ -52,8 +52,6 @@
 .k-mb-huegel { fill: #a7e08f; } .k-mb-stein { fill: #f3d79e; } .k-mb-tor { fill: #b7794a; } .k-mb-fenster { fill: #ffd45e; }
 .k-mb-dach { fill: #ff8fb8; } .k-mb-fahne { fill: #5aa8ff; } .k-mb-stern { fill: #fff; stroke-width: 1.4; }
 .k-mb-stange { stroke: #3a4675; stroke-width: 2.4; stroke-linecap: round; fill: none; }
-.k-h1 { stop-color: #ffe9c7; } .k-h2 { stop-color: #ffd6e0; } .k-h3 { stop-color: #cdefff; }
-:root[data-theme="dark"] .k-h1 { stop-color: #2c2452; } :root[data-theme="dark"] .k-h2 { stop-color: #3a2248; } :root[data-theme="dark"] .k-h3 { stop-color: #13284c; }
 .k-numi { fill: #ffc93c; } .k-numi-bauch { fill: #ffe08a; } .k-pupille { fill: #2a2342; }
 .k-mund { fill: none; stroke: #2a2342; stroke-width: 3; stroke-linecap: round; }
 .k-numi-stern { fill: #fff; stroke: #f2a900; stroke-width: 1.5; }

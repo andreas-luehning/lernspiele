@@ -150,7 +150,7 @@ export const CREATURES = [
 
 /* ---------- Speicher lernspiele:numi ---------- */
 // Muster für lesen('numi', …). Objekt-Felder ({}) sind nur Typ-Muster; numiPruefen prüft sie genau.
-export const STANDARD = { stars: 0, stages: {}, last: {}, best: 0, history: [], ton: true, runde: {} };
+export const STANDARD = { stars: 0, stages: {}, last: {}, best: 0, history: [], ton: true, eingabe: 'tippen', runde: {} };
 export const MAX_STERNE = 1_000_000;
 export const MAX_VERLAUF = 10;
 const int = (x, max) => (Number.isInteger(x) && x >= 0 && x <= max ? x : 0);
@@ -195,6 +195,7 @@ export function numiPruefen(z) {
   });
   return {
     stars: int(z.stars, MAX_STERNE), stages, last, best: int(z.best, 100_000), history, ton: z.ton !== false,
+    eingabe: z.eingabe === 'schreiben' ? 'schreiben' : 'tippen',   // Antwort tippen oder schreiben (Erwachsene stellen ein)
     runde: rundePruefen(z.runde),
     walkers: [],   // gemeinsam/runde.js erwartet das Feld (Begleiter gibt es nur bei den Schnecken)
   };
