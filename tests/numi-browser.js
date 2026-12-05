@@ -168,12 +168,12 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
       const hell = await p.evaluate(() => getComputedStyle(document.querySelector('.zh-card')).backgroundColor);
       const himmel = () => p.evaluate(() => getComputedStyle(document.querySelector('.app')).backgroundImage);
       const himmelHell = await himmel();
-      chk(himmelHell.startsWith('linear-gradient') && himmelHell.includes('255, 233, 199'), 'Numis Himmel (Farbverlauf Pfirsich → Rosa → Himmelblau)');
+      chk(himmelHell.includes('linear-gradient') && himmelHell.includes('255, 233, 199'), 'Numis Himmel (Farbverlauf Pfirsich → Rosa → Himmelblau)');
       await p.click('[data-thema-knopf]'); await p.waitForTimeout(300);
       const d = await p.evaluate(() => ({ thema: document.documentElement.dataset.theme, karte: getComputedStyle(document.querySelector('.zh-card')).backgroundColor, svg: !!document.querySelector('[data-thema-knopf] svg') }));
       chk(d.thema === 'dark' && d.karte !== hell && d.svg, `Nachtmodus: dunkle Karten (${hell} → ${d.karte})`);
       const himmelNacht = await himmel();
-      chk(himmelNacht.startsWith('linear-gradient') && himmelNacht !== himmelHell, 'Nachtmodus: Abendhimmel statt hellem Verlauf');
+      chk(himmelNacht.includes('linear-gradient') && himmelNacht !== himmelHell, 'Nachtmodus: Abendhimmel statt hellem Verlauf');
       await antworten(p, true); await p.waitForTimeout(200);
       await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-nacht.png') });
       await p.reload(); await p.waitForTimeout(300);
@@ -227,6 +227,25 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
     chk(await p.locator('.zh-opt').count() === 4, tag + 'Ungültiger Wert im Speicher: Tippen');
     await p.context().close();
   }
+
+  // 10. Kugeln über Numis Himmel (Variante B): drei weiße, halb durchsichtige Kugeln, nachts blasser
+  { const p = await neueSeite({ width: 820, height: 1180 });
+    await p.goto(BASE + 'numi/?probe'); await probeLeeren(p); await p.reload(); await p.waitForTimeout(500);
+    const kugel = () => p.evaluate(() => {
+      const bg = getComputedStyle(document.querySelector('.app')).backgroundImage;
+      const t = getComputedStyle(document.documentElement).getPropertyValue('--n-kugel').trim();
+      const m = t.match(/rgba\(\s*255,\s*255,\s*255,\s*([\d.]+)\)/);
+      return { n: (bg.match(/radial-gradient/g) || []).length, himmel: /linear-gradient/.test(bg), alpha: m ? +m[1] : -1 };
+    });
+    const hell = await kugel();
+    chk(hell.n === 3 && hell.himmel, 'Kugeln hell: drei radial-gradient über dem Himmel');
+    chk(hell.alpha >= .30 && hell.alpha <= .45, `Kugeln hell: Weiß mit ${hell.alpha} Deckkraft (30–45 %)`);
+    await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-kugeln-hell.png') });
+    await p.click('[data-thema-knopf]'); await p.waitForTimeout(300);
+    const nacht = await kugel();
+    chk(nacht.n === 3 && nacht.alpha >= .05 && nacht.alpha <= .08, `Kugeln Nacht: Weiß mit ${nacht.alpha} Deckkraft (5–8 %)`);
+    await p.screenshot({ path: path.join(ROOT, 'screenshots', 'numi-kugeln-nacht.png') });
+    await p.context().close(); }
 
   chk(!probleme.length, 'Keine Fehler/CSP-Verstöße ' + probleme.join(' | '));
   chk(!fremd.length, 'Keine Anfragen an fremde Server ' + fremd.join(' '));

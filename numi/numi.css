@@ -13,6 +13,7 @@
   /* Numis Welt: der Himmel aus der ursprünglichen App (Pfirsich → Rosa → Himmelblau) */
   --n-himmel: linear-gradient(180deg, #ffe9c7 0%, #ffd6e0 45%, #cdefff 100%);
   --n-himmel-unten: #cdefff;
+  --n-kugel: rgba(255, 255, 255, .38);   /* Kugeln über dem Himmel (Variante B): weiß, halb durchsichtig */
   --n-sand: linear-gradient(90deg, #ffc93c, #ff8fab);
   --n-kante: #ece5fa;              /* Numis Lavendel unter Karten und Knöpfen (wie früher) */
   --rule: #e4dcf5;                 /* Rahmen passend zum warmen Himmel (nur auf Numis Seite, nur hell) */
@@ -21,6 +22,7 @@
   /* Abendhimmel: derselbe Verlauf, dunkel, damit nachts nichts blendet */
   --n-himmel: linear-gradient(180deg, #2c2452 0%, #3a2248 45%, #13284c 100%);
   --n-himmel-unten: #13284c;
+  --n-kugel: rgba(255, 255, 255, .06);   /* nachts deutlich blasser, sonst stechen sie heraus */
   --n-sand: linear-gradient(90deg, #ffd23f, #ff9fb8);
   --n-kante: var(--rule);
   --n-rot: #ff7b7f; --n-rot-kante: #c2474b;
@@ -31,7 +33,15 @@
 /* Statt der Farbkreise der anderen Seiten: Numis Himmel über die ganze Seite. Kopfzeile, Knöpfe und Karten bleiben wie überall. */
 html, body { background: var(--n-himmel-unten); }
 body { overscroll-behavior: none; }
-.app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--n-himmel); }
+.app {
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  /* Kugeln an denselben Stellen und in derselben Größe wie im body (gemeinsam/theme.css), über Numis Himmel */
+  background:
+    radial-gradient(circle at 8% 12%, var(--n-kugel) 0 14%, transparent 14.2%),
+    radial-gradient(circle at 92% 88%, var(--n-kugel) 0 16%, transparent 16.2%),
+    radial-gradient(circle at 96% 6%, var(--n-kugel) 0 9%, transparent 9.2%),
+    var(--n-himmel);
+}
 #root { flex: 1; display: flex; flex-direction: column; }
 
 /* ---------- Kopfzeile (wie Leuchttisch und Burgen) ---------- */
