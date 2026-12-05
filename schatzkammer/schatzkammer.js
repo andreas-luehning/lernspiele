@@ -2,7 +2,7 @@
 // Liest den Leuchttisch-Speicher nur (über speicher.js, geprüft mit zustandPruefen) und verändert nichts.
 import { lesen } from '../gemeinsam/speicher.js';
 import { PROBE } from '../gemeinsam/probe.js';
-import { STANDARD, STUFEN, FASSUNGEN, FORMEN, MATERIALIEN, MODELLE, gefundeneModelle, zustandPruefen } from '../leuchttisch/aufgaben.js';
+import { STANDARD, STUFEN, amulettZiel, FORMEN, MATERIALIEN, MODELLE, gefundeneModelle, zustandPruefen } from '../leuchttisch/aufgaben.js';
 import { amulett, defsEinbauen, FORM, MATERIAL } from '../leuchttisch/steine.js';
 
 const $ = id => document.getElementById(id);
@@ -15,8 +15,8 @@ if (PROBE) $('b-spiel').href = '../leuchttisch/?probe';
 const modellName = m => `${FORM[m.form].name}, ${MATERIAL[m.material].name}`;
 
 // Angefangenes Amulett
-$('jetzt').append(amulett(z.fassung, FASSUNGEN, z.modell));
-const fehlt = FASSUNGEN - z.fassung.length;
+$('jetzt').append(amulett(z.fassung, amulettZiel(z), z.modell));
+const fehlt = amulettZiel(z) - z.fassung.length;
 $('jetzt-text').textContent = `${modellName(z.modell)}. ${fehlt === 1 ? 'Noch 1 Stein' : `Noch ${fehlt} Steine`}, dann ist es fertig.`;
 
 // Fertige Amulette, neueste zuerst
@@ -42,7 +42,7 @@ for (const material of MATERIALIEN) {
   for (const form of FORMEN) {
     const hat = da.has(form + ':' + material);
     const k = el('figure', 'karte' + (hat ? '' : ' fehlt'));
-    k.append(amulett([], FASSUNGEN, { form, material, umriss: !hat }), el('figcaption', null, hat ? FORM[form].name : '?'));
+    k.append(amulett([], z.fassungen, { form, material, umriss: !hat }), el('figcaption', null, hat ? FORM[form].name : '?'));
     album.append(k);
   }
 }

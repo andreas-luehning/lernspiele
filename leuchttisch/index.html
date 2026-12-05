@@ -50,7 +50,7 @@
 
   <div class="grown" id="grown" hidden>
     <h2>Für Erwachsene</h2>
-    <p>Edelsteine liegen auf dem Leuchttisch. Das Kind zählt sie (Stufe 1) oder sieht zwei Gruppen und sagt, wie viele es zusammen sind (Stufen 2 bis 4, Teil-Teil-Ganzes; bis 20 mit höchstens 10 Steinen pro Gruppe). Jede richtige Antwort setzt einen Stein in das Amulett. Mit 10 Steinen ist es fertig und kommt in die Schatzkammer; das nächste hat eine andere Form und einen anderen Stein; das Material zeigt die Stufe (Bronze, Silber, Gold, Kristall). Fehler kosten nichts. „Zeig mir's“ zeigt den Weg, aber nie das Ergebnis.</p>
+    <p>Edelsteine liegen auf dem Leuchttisch. Das Kind zählt sie (Stufe 1) oder sieht zwei Gruppen und sagt, wie viele es zusammen sind (Stufen 2 bis 4, Teil-Teil-Ganzes; bis 20 mit höchstens 10 Steinen pro Gruppe). Jede richtige Antwort setzt einen Stein in das Amulett. Ist es voll (so viele Steine, wie unten eingestellt), ist es fertig und kommt in die Schatzkammer; das nächste hat eine andere Form und einen anderen Stein; das Material zeigt die Stufe (Bronze, Silber, Gold, Kristall). Fehler kosten nichts. „Zeig mir's“ zeigt den Weg, aber nie das Ergebnis.</p>
     <div class="einst">
       <span>Antwort</span>
       <div class="seg" id="eingabe" role="group" aria-label="Antwort">
@@ -65,6 +65,16 @@
         <button type="button" data-zwei="nein" aria-pressed="false">Eine Sorte</button>
       </div>
     </div>
+    <div class="einst">
+      <span>Steine pro Amulett</span>
+      <div class="seg" id="fassungen" role="group" aria-label="Steine pro Amulett">
+        <button type="button" data-fassungen="10" aria-pressed="false">10</button>
+        <button type="button" data-fassungen="15" aria-pressed="false">15</button>
+        <button type="button" data-fassungen="20" aria-pressed="true">20</button>
+        <button type="button" data-fassungen="30" aria-pressed="false">30</button>
+      </div>
+    </div>
+    <p>Je mehr Steine, desto länger dauert ein Amulett (10 Steine sind in einer 5-Minuten-Runde oft ein bis zwei Amulette). Angefangene und fertige Amulette bleiben, wie sie sind.</p>
     <div class="einst">
       <span>Leiste im Querformat</span>
       <div class="seg" id="seite" role="group" aria-label="Leiste im Querformat">

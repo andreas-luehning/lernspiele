@@ -35,6 +35,11 @@ function acryl(farbe, form, details = []) {
   g.append(kopie({ fill: 'none', stroke: rand, 'stroke-width': '0.9' }));                  // feine, scharfe Umrisslinie
   return g;
 }
+/** Torbogen: Quader mit halbrunder Öffnung unten (Form aus dem Prototyp). */
+function torbogen(x, y, w, h) {
+  const r = w / 2 - 9;
+  return `M${x} ${y + h} v-${h - 5} q0 -5 5 -5 h${w - 10} q5 0 5 5 v${h - 5} h-9 a${r} ${r} 0 0 0 ${-2 * r} 0 Z`;
+}
 function keilPunkte(x, y, h, flip, ueber = 1) {
   return flip ? `${x - ueber},${y + h} ${x + B + ueber},${y + h} ${x - ueber},${y - 1}`
     : `${x - ueber},${y + h} ${x + B + ueber},${y + h} ${x + B + ueber},${y - 1}`;
@@ -46,10 +51,12 @@ function bauteil({ t, x, y, w, h, flip, farbe }) {
     case 'wuerfel': return acryl(farbe, e('rect', { x, y, width: B, height: h, rx: 4 }), [linie(x + 5, y + 5, x + B - 9, y + 5, 0.5, 1.6)]);
     case 'quaderV': return acryl(farbe, e('rect', { x, y, width: B, height: h, rx: 4 }), [linie(x + 5, y + 5, x + B - 9, y + 5, 0.5, 1.6),
       linie(x + 4, y + h / 2, x + B - 8, y + h / 2, 0.3, 1.3)]);
-    case 'zylinder': return acryl(farbe,
-      e('path', { d: `M${x} ${y + 9} a${B / 2} 9 0 0 1 ${B} 0 v${h - 14} a${B / 2} 6 0 0 1 ${-B} 0 Z` }), [
-      e('ellipse', { cx: x + B / 2, cy: y + 9, rx: B / 2 - 2, ry: 7.5, 'fill-opacity': 0.16, 'stroke-opacity': 0.6, 'stroke-width': 1.6 }),
-      e('rect', { x: x + 5, y: y + 13, width: 6, height: h - 26, rx: 3, stroke: 'none', fill: '#ffffff', 'fill-opacity': 0.35 })]);
+    case 'zylinder': { const ry = 4;   // flacher Deckel und gerade Seiten wie ein echter Acryl-Zylinder (die hohe Kuppel aus dem Prototyp wirkte unpassend, 30.11.)
+      return acryl(farbe,
+        e('path', { d: `M${x} ${y + ry} a${B / 2} ${ry} 0 0 1 ${B} 0 v${h - 2 * ry} a${B / 2} ${ry} 0 0 1 ${-B} 0 Z` }), [
+        e('ellipse', { cx: x + B / 2, cy: y + ry, rx: B / 2 - 1, ry: ry - 0.8, fill: '#ffffff', 'fill-opacity': 0.3, 'stroke-opacity': 0.75, 'stroke-width': 1.3 }),
+        linie(x + 6, y + 2 * ry + 4, x + 6, y + h - ry - 5, 0.55, 1.6),
+        e('rect', { x: x + B - 8, y: y + 2 * ry, width: 5, height: h - 3 * ry - 1, stroke: 'none', 'fill-opacity': 0.22 })]); }
     case 'platteV': { const tw = B * 0.52, xx = x + (B - tw) / 2;
       return acryl(farbe, e('rect', { x: xx, y, width: tw, height: h, rx: 4 }), [linie(xx + 3, y + 5, xx + tw - 5, y + 5, 0.45, 1.4)]); }
     case 'dach': return acryl(farbe, e('polygon', { points: `${x + B / 2},${y - 2} ${x + B + 2},${y + h} ${x - 2},${y + h}` }));
@@ -61,8 +68,14 @@ function bauteil({ t, x, y, w, h, flip, farbe }) {
     case 'platteH': return acryl(farbe, e('rect', { x, y, width: w, height: h, rx: 3.5 }));
     case 'bogen': { const r = w / 2 - 9, cx = x + w / 2;
       // Tor: Öffnung unten. Fenster: dasselbe Bauteil, nur umgedreht (Öffnung oben, Rückmeldung 28.11.)
-      const d = `M${x} ${y + h} v-${h - 5} q0 -5 5 -5 h${w - 10} q5 0 5 5 v${h - 5} h-9 a${r} ${r} 0 0 0 ${-2 * r} 0 Z`;
+      const d = torbogen(x, y, w, h);
       return acryl(farbe, e('path', flip ? { d, transform: `rotate(180 ${cx} ${y + h / 2})` } : { d })); }
+    case 'bogenH': { const cx = x + w / 2, cy = y + h / 2;
+      // Torbogen hochkant (30.11.): derselbe Bogen, um 90° gedreht; ohne flip Öffnung links, mit flip rechts
+      return acryl(farbe, e('path', { d: torbogen(cx - h / 2, cy - w / 2, h, w), transform: `rotate(${flip ? -90 : 90} ${cx} ${cy})` })); }
+    case 'halbbogen': { const r = w / 2 - 9, cx = x + w / 2;
+      // Das Stück aus dem Torbogen, als Dach auf der Mitte (30.11.)
+      return acryl(farbe, e('path', { d: `M${cx - r} ${y + h} A${r} ${r} 0 0 1 ${cx + r} ${y + h} Z` })); }
     case 'dachW': return acryl(farbe, e('polygon', { points: `${x + w / 2},${y - 4} ${x + w + 3},${y + h} ${x - 3},${y + h}` }));
     case 'keilW': return acryl(farbe, e('polygon', { points: flip
       ? `${x - 3},${y + h} ${x + w + 3},${y + h} ${x - 3},${y - 3}` : `${x - 3},${y + h} ${x + w + 3},${y + h} ${x + w + 3},${y - 3}` }));

@@ -2,8 +2,12 @@
 // Streuen und Stufen stammen aus prototypen/leuchttisch.html (addPoints, LEVELS), Numi-Figuren durch Edelsteine ersetzt.
 
 export const STEINE = ['rubin', 'saphir', 'smaragd', 'amethyst', 'citrin', 'topas'];
-export const FASSUNGEN = 10;           // Steine pro Amulett (5 ging zu schnell, Rückmeldung 08.11.; siehe docs/leuchttisch.md)
+export const FASSUNGEN_WAHL = [10, 15, 20, 30];   // Steine pro Amulett, Erwachsene wählen (siehe docs/leuchttisch.md)
+export const FASSUNGEN_STANDARD = 20;
+const MAX_FASSUNGEN = Math.max(...FASSUNGEN_WAHL);
 const ALT_FASSUNGEN = 5;               // frühere Amulette hatten 5 Steine und bleiben gültig
+/** Ziel des angefangenen Amuletts: die Einstellung, bei Überhang (Einstellung später gesenkt) der nächste Stein. */
+export const amulettZiel = z => Math.max(z.fassungen, z.fassung.length + 1);
 export const MAX_AMULETTE = 2000;      // Obergrenze im Speicher
 // Amulett-Modelle: Form × Material; das Material gehört zur Stufe (siehe docs/leuchttisch.md). Neue Materialien hier ergänzen.
 export const FORMEN = ['rund', 'sechseck', 'sonne', 'bluete', 'schild', 'kissen'];
@@ -121,7 +125,7 @@ export function tipp(a) {
 export const steinListe = (x, n) => (Array.isArray(x) ? x.filter(s => STEINE.includes(s)).slice(0, n) : []);
 
 /** Muster für lesen('leuchttisch', …). runde: {} ist nur das Typ-Muster; zustandPruefen macht daraus null oder eine geprüfte Runde. */
-export const STANDARD = { stufe: 0, eingabe: 'tippen', zweiSorten: true, licht: 'ruhig', seite: 'rechts', fassung: [], amulette: [], runde: {}, modell: {} };
+export const STANDARD = { stufe: 0, eingabe: 'tippen', zweiSorten: true, licht: 'ruhig', seite: 'rechts', fassungen: FASSUNGEN_STANDARD, fassung: [], amulette: [], runde: {}, modell: {} };
 
 /** Zustand aus dem Speicher prüfen und bereinigen. */
 export function zustandPruefen(z) {
@@ -133,13 +137,14 @@ export function zustandPruefen(z) {
   aus.seite = z.seite === 'links' ? 'links' : 'rechts';
   aus.runde = rundePruefen(z.runde);
   aus.walkers = [];                     // gemeinsam/runde.js erwartet das Feld (Begleiter gibt es nur bei den Schnecken)
-  aus.fassung = steinListe(z.fassung, FASSUNGEN - 1);
+  aus.fassungen = FASSUNGEN_WAHL.includes(z.fassungen) ? z.fassungen : FASSUNGEN_STANDARD;
+  aus.fassung = steinListe(z.fassung, MAX_FASSUNGEN - 1);
   aus.amulette = (Array.isArray(z.amulette) ? z.amulette : []).map(a => {
     // Übernahme: frühere Amulette waren nur eine Liste von Steinen → rundes Gold-Amulett
-    if (Array.isArray(a)) { const st = steinListe(a, FASSUNGEN); return { steine: st, form: 'rund', material: 'gold', stein: st[0] }; }
+    if (Array.isArray(a)) { const st = steinListe(a, MAX_FASSUNGEN); return { steine: st, form: 'rund', material: 'gold', stein: st[0] }; }
     const m = a && typeof a === 'object' ? modellPruefen(a) : null;
     if (!m) return null;
-    const st = steinListe(a.steine, FASSUNGEN);
+    const st = steinListe(a.steine, MAX_FASSUNGEN);
     return { steine: st, ...m, stein: m.stein || st[0] };
   }).filter(a => a && a.steine.length >= ALT_FASSUNGEN).slice(-MAX_AMULETTE);
   aus.modell = modellPruefen(z.modell) || neuesModell(aus.amulette, materialDerStufe(aus.stufe));
@@ -175,8 +180,8 @@ export function steinEinsetzen(z, sorte, r = Math.random) {
   sorte = STEINE.includes(z.modell?.stein) ? z.modell.stein : STEINE.includes(sorte) ? sorte : STEINE[0];
   z.fassung.push(sorte);
   const platz = z.fassung.length - 1;
-  if (z.fassung.length >= FASSUNGEN) {
-    z.amulette.push({ steine: z.fassung.slice(0, FASSUNGEN), ...z.modell });
+  if (z.fassung.length >= z.fassungen) {
+    z.amulette.push({ steine: z.fassung.slice(), ...z.modell });
     if (z.amulette.length > MAX_AMULETTE) z.amulette.shift();
     z.fassung = [];
     z.modell = neuesModell(z.amulette, materialDerStufe(z.stufe), r);

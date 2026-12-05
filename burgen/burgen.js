@@ -2,6 +2,9 @@
 // Regeln: docs/burgen.md.
 import { lesen, schreiben } from '../gemeinsam/speicher.js';
 import { platte } from '../leuchttisch/steine.js';
+import { alleNeuZeichnen } from '../gemeinsam/schreibfeld.js';
+import { infoFeld, seiteUndLicht } from '../gemeinsam/erwachsene.js';
+import { eingabeEinrichten } from '../gemeinsam/eingabe.js';
 import { STUFEN, neueBurg, anordnen, antworten, frageWaehlen, SPEICHER_STANDARD, zustandPruefen, geloestZaehlen } from './burg-logik.js';
 import { burgSvg, zaehlPlakette, zaehlRing, funkelStern, lichtAus } from './burg.js';
 
@@ -16,6 +19,13 @@ const stat = () => zustand.stat[stufe().id];
 
 let verlauf = [];                                // letzte Burgen, damit sich Muster nicht wiederholen
 let burg = null, lage = null, frage = null, bild = null, dunkelBild = null;
+const eingabe = eingabeEinrichten({
+  zustand, speichern, optionen: $('optionen'), box: $('schreiben'),
+  onZahl: wert => pruefen(wert, null),
+  onStart: () => info.schliessen(),
+  hinweis: (t, art) => zeigeHinweis(t, art), gesperrt: () => geloest,
+});
+const feld = () => eingabe.feld();
 let nr = 0, geloest = false, zeigt = false, fehler = false, hilfe = false, dunkel = false;
 const LICHT_AUS_NACH = 1200;                       // so lange sieht man erst die ganze Burg (Stufe „Versteckt“)
 
@@ -37,6 +47,7 @@ function neu() {
     const meine = nr;
     setTimeout(() => { if (meine !== nr || geloest) return; dunkel = true; dunkelBild = lichtAus(lage, burg.verstecktAb); bild.append(dunkelBild); frageZeigen(); if (!zeigt) zeigeHinweis(startText()); }, LICHT_AUS_NACH);
   }
+  eingabe.neueAufgabe();
   $('optionen').replaceChildren(...antworten(frage.antwort).map(z => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'opt'; b.textContent = String(z); b.dataset.wert = String(z);
@@ -79,7 +90,7 @@ function startText() {
 function pruefen(wert, knopf) {
   if (geloest || zeigt || !burg) return;
   if (wert === frage.antwort) {
-    geloest = true; knopf.classList.add('richtig');
+    geloest = true; knopf?.classList.add('richtig'); feld()?.el.classList.add('ok');
     geloestZaehlen(stat(), { fehler, hilfe }); speichern(); statistikZeigen();
     if (frage.art === 'turm') zeigeHinweis(`Stimmt! Ein Turm hat ${wert} Bausteine.`, 'good');
     else if (frage.art === 'farbe') zeigeHinweis(`Stimmt! Es sind ${wert} ${frage.wort} Bausteine.`, 'good');
@@ -88,8 +99,13 @@ function pruefen(wert, knopf) {
     tisch.classList.remove('jubel'); void tisch.offsetWidth; tisch.classList.add('jubel');
   } else {
     fehler = true; stat().fehlversuche++; speichern(); statistikZeigen();
-    knopf.classList.remove('falsch'); void knopf.offsetWidth; knopf.classList.add('falsch');
-    setTimeout(() => knopf.classList.remove('falsch'), 700);
+    if (knopf) { knopf.classList.remove('falsch'); void knopf.offsetWidth; knopf.classList.add('falsch'); setTimeout(() => knopf.classList.remove('falsch'), 700); }
+    const f = feld();
+    if (f && !knopf) {                               // geschriebene Antwort: Feld wackelt und leert sich wieder
+      f.el.classList.remove('no'); void f.el.offsetWidth; f.el.classList.add('no');
+      const meine = nr;
+      setTimeout(() => { if (meine === nr && !geloest) { f.loeschen(); f.el.classList.remove('no'); } }, 1600);
+    }
     const tipp = 'Tipp: „Zeig mir\'s“ hilft dir.';
     if (frage.art === 'turm') zeigeHinweis('Schau nur auf einen Turm. Zähl von unten nach oben. ' + tipp, 'bad');
     else if (frage.art === 'farbe') zeigeHinweis(`Zähl nur die ${mitArtikel(frage.wort)} Bausteine. Die roten Dächer zählen nicht. ` + tipp, 'bad');
@@ -101,7 +117,7 @@ function pruefen(wert, knopf) {
 /* ---------- „Zeig mir's“: den Weg zeigen, nie das Ergebnis ---------- */
 function zeigMirs() {
   if (zeigt || geloest || !burg || (burg.versteckt && !dunkel)) return;   // „Versteckt“: erst wenn das Licht aus ist
-  zeigt = true; hilfe = true; knoepfeSperren(true);
+  zeigt = true; hilfe = true; knoepfeSperren(true); tisch.classList.add('ruhe');
   zeichnen();                                         // frisches Bild, alte Zahlen weg
   const meine = nr, SCHRITT = 400, PAUSE = 420;
   let zeit = 250;
@@ -111,7 +127,7 @@ function zeigMirs() {
     zeigeHinweis('Zeig mit dem Finger auf jeden Baustein und zähl mit.');
     const teile = frage.art === 'turm' ? lage.teile.filter(t => t.bereich === 0) : lage.teile.filter(t => t.farbe === frage.farbe);
     for (const t of teile) { spaeter(() => bild.append(zaehlRing(t)), zeit); zeit += SCHRITT + 150; }
-    spaeter(() => { zeigeHinweis('Wie viele waren es? Tipp die Zahl.'); zeigt = false; knoepfeSperren(false); }, zeit + 150);
+    spaeter(() => { zeigeHinweis(zustand.eingabe === 'schreiben' ? 'Wie viele waren es? Schreib die Zahl.' : 'Wie viele waren es? Tipp die Zahl.'); zeigt = false; knoepfeSperren(false); }, zeit + 150);
     return;
   }
   zeigeHinweis('Zähl mit: 1, 2, 3 …');
@@ -128,6 +144,7 @@ function zeigMirs() {
   spaeter(() => { zeigeRechnung(false, text, ''); zeigt = false; knoepfeSperren(false); }, zeit + 150);
 }
 function knoepfeSperren(an) {
+  if (!an) tisch.classList.remove('ruhe');
   $('b-hilfe').disabled = $('b-neu').disabled = an;
   document.querySelectorAll('#stufen button').forEach(b => { b.disabled = an; });
 }
@@ -189,10 +206,14 @@ document.querySelectorAll('#stufen button').forEach(b => b.addEventListener('cli
 }));
 $('b-neu').addEventListener('click', neu);
 $('b-hilfe').addEventListener('click', zeigMirs);
-$('b-info').addEventListener('click', () => {
-  const g = $('grown'); g.hidden = !g.hidden; $('b-info').setAttribute('aria-expanded', String(!g.hidden));
-});
+
+/* ---------- Einstellungen für Erwachsene (gemeinsamer Code mit dem Leuchttisch) ---------- */
+const info = infoFeld({ knopf: $('b-info'), feld: $('grown') });
+seiteUndLicht({ zustand, speichern, app: $('app'), tisch });
+new ResizeObserver(() => feld()?.groesseAnpassen()).observe(tisch);
+new MutationObserver(alleNeuZeichnen).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 stufenZeigen();
 statistikZeigen();
 neu();
+eingabe.zeigen();

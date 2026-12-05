@@ -48,7 +48,8 @@ const z = LT.zustandPruefen({ stufe: 9, eingabe: '<b>', zweiSorten: 'ja', fassun
 chk(z.stufe === 0 && z.eingabe === 'tippen' && z.zweiSorten === true && z.licht === 'ruhig' && z.seite === 'rechts', 'lt zustand werte');
 chk(JSON.stringify(z.fassung) === '["rubin","topas"]' && z.amulette.length === 1, 'lt zustand steine bereinigt');
 const z2 = LT.zustandPruefen({ stufe: 0, eingabe: 'tippen', zweiSorten: true, fassung: [], amulette: [] });
-for (let i = 0; i < LT.FASSUNGEN - 1; i++) chk(!LT.steinEinsetzen(z2, 'saphir').voll, 'lt noch nicht voll');
+chk(z2.fassungen === 20 && LT.FASSUNGEN_STANDARD === 20, 'lt standard 20 steine pro amulett');
+for (let i = 0; i < 20 - 1; i++) chk(!LT.steinEinsetzen(z2, 'saphir').voll, 'lt noch nicht voll');
 const e = LT.steinEinsetzen(z2, 'boese');
 chk(e.voll && z2.fassung.length === 0 && z2.amulette.length === 1 && z2.amulette[0].steine.every(s => LT.STEINE.includes(s)), 'lt amulett voll');
 chk(LT.rundePruefen({ ende: 'x' }) === null && LT.rundePruefen(null) === null, 'lt runde ungültig');
@@ -65,16 +66,28 @@ chk(LT.STUFEN.every(s => LT.MATERIALIEN.includes(s.material)), 'lt jede stufe ha
 const za = LT.zustandPruefen({ stufe: 3, amulette: [['rubin', 'rubin', 'saphir', 'topas', 'citrin'], { steine: ['rubin', 'rubin', 'saphir', 'topas', 'citrin'], form: '<b>', material: 'gold' }, { steine: ['rubin', 'rubin', 'saphir', 'topas', 'citrin'], form: 'sonne', material: 'ton' }], modell: { form: 'schild', material: 'gold' } });
 chk(za.amulette.length === 2 && za.amulette[0].form === 'rund' && za.amulette[0].material === 'gold' && za.amulette[1].form === 'sonne' && za.amulette[1].material === 'bronze', 'lt alte amulette übernommen (ton → bronze), kaputte entfernt');
 chk(za.modell.form === 'schild' && za.modell.material === 'kristall', 'lt angefangenes amulett: material der stufe');
-{ const z3 = LT.zustandPruefen({ stufe: 1 }); for (let i = 0; i < LT.FASSUNGEN; i++) LT.steinEinsetzen(z3, 'rubin');
+{ const z3 = LT.zustandPruefen({ stufe: 1 }); for (let i = 0; i < 20; i++) LT.steinEinsetzen(z3, 'rubin');
   chk(z3.amulette.length === 1 && z3.amulette[0].material === 'silber' && z3.modell.material === 'silber', 'lt fertiges amulett silber (stufe 2), neues auch'); }
 { const z4 = LT.zustandPruefen({ stufe: 0 }); const sorte = z4.modell.stein; chk(LT.STEINE.includes(sorte), 'lt amulett hat steinsorte');
-  for (let i = 0; i < LT.FASSUNGEN; i++) LT.steinEinsetzen(z4, LT.STEINE.find(s => s !== sorte));
+  for (let i = 0; i < 20; i++) LT.steinEinsetzen(z4, LT.STEINE.find(s => s !== sorte));
   chk(z4.amulette[0].steine.every(s => s === sorte) && z4.amulette[0].stein === sorte && z4.modell.stein !== sorte, 'lt alle steine eines amuletts gleich, nächstes andere sorte'); }
+// Steine pro Amulett einstellbar (10, 15, 20, 30); ungültige Werte → 20; angefangene und fertige Amulette bleiben gültig
+chk([10, 15, 20, 30].every(n => LT.zustandPruefen({ fassungen: n }).fassungen === n), 'lt fassungen: erlaubte werte');
+chk([7, 25, '20', null, 1e9].every(n => LT.zustandPruefen({ fassungen: n }).fassungen === 20), 'lt fassungen: ungültig → 20');
+for (const n of [10, 15, 30]) { const zf = LT.zustandPruefen({ fassungen: n }); let voll = 0; for (let i = 0; i < n; i++) if (LT.steinEinsetzen(zf, 'rubin').voll) voll++;
+  chk(voll === 1 && zf.amulette.length === 1 && zf.amulette[0].steine.length === n && zf.fassung.length === 0, `lt amulett mit ${n} steinen`); }
+{ const zg = LT.zustandPruefen({ fassungen: 30, fassung: Array(17).fill('rubin'), amulette: [{ steine: Array(10).fill('rubin'), form: 'rund', material: 'gold' }, { steine: Array(5).fill('rubin'), form: 'sonne', material: 'gold' }] });
+  chk(zg.fassung.length === 17 && zg.amulette.length === 2 && zg.amulette[0].steine.length === 10, 'lt alte amulette (5, 10 steine) und angefangenes bleiben bei 30');
+  zg.fassungen = 10;                                  // Einstellung gesenkt, angefangenes hat schon mehr
+  chk(LT.amulettZiel(zg) === 18, 'lt ziel bei überhang = nächster stein');
+  const e2 = LT.steinEinsetzen(zg, 'rubin'); chk(e2.voll && zg.amulette.length === 3 && zg.amulette[2].steine.length === 18 && zg.fassung.length === 0, 'lt überhang: nächster stein macht es fertig, nichts geht verloren');
+  const zr2 = LT.zustandPruefen(JSON.parse(JSON.stringify(zg))); chk(zr2.amulette.length === 3 && zr2.amulette[2].steine.length === 18, 'lt amulett mit 18 steinen übersteht prüfen'); }
 console.log('Leuchttisch geprüft');
 
 // Burgen: vier Stufen, schmal (Turm · Mitte · Turm) und breit (mit Mauern). Anzahl und Teile je Stufe, Spiegelbild bzw.
 // ungleiche Türme, Dach oben, Mauern ohne Dach und niedriger, Tor unten, nichts schwebt, keine „Raketen“,
 // kein Muster aus den letzten Burgen, nie zweimal dieselbe Anzahl, „Licht aus“, Fragen, Antworten, Speicher
+const teilArten = new Set();
 for (let s = 0; s < BU.STUFEN.length; s++) {
   const St = BU.STUFEN[s], anzahlen = new Map(), muster = new Set(), formen = new Set(), arten = new Map(), verlauf = [], merk = BU.merkLaenge(s);
   for (let i = 0; i < 4000; i++) {
@@ -82,7 +95,7 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
     anzahlen.set(c.total, (anzahlen.get(c.total) || 0) + 1); muster.add(BU.muster(c)); formen.add(c.form);
     chk(sp.map(x => ({ turm: 'T', mauer: 'W', mitte: 'M' })[x.typ]).join('') === c.form, 'burg form ' + name);
     chk(c.stufe === St.id && c.total >= St.min && c.total <= St.max && c.total === c.parts.reduce((a, b) => a + b, 0), 'burg anzahl ' + name);
-    chk(sp.every((x, k) => x.liste.length === c.parts[k]), 'burg teile ' + name);
+    chk(sp.every((x, k) => BU.anzahlTeile(x.liste) === c.parts[k]), 'burg teile ' + name);
     const tl = c.parts[0], tr = c.parts.at(-1);
     chk(tl >= St.turm[0] && tl <= St.turm[1] && tr >= St.turm[0] && tr <= St.turm[1], 'burg turm bereich ' + name);
     if (St.gleich) chk(sp.every((x, k) => x.liste === sp[n - 1 - k].liste || x.typ === 'mitte'), 'burg spiegelbild ' + name);
@@ -95,19 +108,29 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
     for (const x of sp) {
       const L = x.liste;
       if (x.typ === 'turm') chk(BU.istDach(L.at(-1).t) && L.slice(0, -1).every(p => !BU.istDach(p.t)) && BU.reihen(L) <= 9, 'burg turm: dach nur oben ' + name);
-      if (x.typ === 'mauer') chk(L.every(p => !BU.istDach(p.t)) && BU.reihen(L) < BU.reihen(sp[0].liste) && L.length >= St.mauer[0] && L.length <= St.mauer[1], 'burg mauer: ohne Dach, niedriger als der Turm ' + name);
+      if (x.typ === 'mauer') chk(L.every(p => !BU.istDach(p.t)) && BU.reihen(L) < BU.reihen(sp[0].liste) && BU.anzahlTeile(L) >= St.mauer[0] && BU.anzahlTeile(L) <= St.mauer[1], 'burg mauer: ohne Dach, niedriger als der Turm ' + name);
       if (x.typ === 'mitte') {
         chk(L.slice(0, -1).every(p => !BU.istDach(p.t)) && L.every((p, k) => !(p.t === 'bogen' && !p.flip) || k === 0), 'burg mitte: dach oben, tor unten ' + name);
-        chk(BU.reihen(L) <= hoechster + BU.UEBERRAGEN && L.length >= St.mitte[0] && L.length <= St.mitte[1], 'burg: keine Rakete ' + name);
+        chk(BU.reihen(L) <= hoechster + BU.UEBERRAGEN && BU.anzahlTeile(L) >= St.mitte[0] && BU.anzahlTeile(L) <= St.mitte[1], 'burg: keine Rakete ' + name);
+        chk(L.every((p, k) => p.t !== 'bogenPaar' || (k > 0 && p.n === 2)) && L.every(p => p.t !== 'halbbogen' || p === L.at(-1)), 'burg mitte: Bogenpaar nie unten, Halbbogen nur als Dach ' + name);
       }
     }
     const l = BU.anordnen(c);
     chk(l.teile.length === c.total && l.spalten.length === n, 'burg: ein Teil pro Baustein');
     chk(l.spalten.every((x, k) => !k || x.x > l.spalten[k - 1].x + l.spalten[k - 1].w), 'burg: Spalten überlappen nicht');
     for (let b = 0; b < n; b++) {            // nichts schwebt: jedes Teil steht auf dem Boden oder auf dem darunter
-      const st = l.teile.filter(t => t.bereich === b);
-      st.forEach((t, k) => { const unten = k === 0 ? l.groundY + BU.G : st[k - 1].y; chk(Math.abs(t.y + t.h + BU.G - unten) < 1e-6, 'burg schwebt nicht'); });
+      const st = l.teile.filter(t => t.bereich === b);   // ein Bogenpaar sind zwei Teile auf gleicher Höhe
+      st.forEach((t, k) => { const drunter = st.slice(0, k).filter(s => s.y !== t.y).at(-1), unten = drunter ? drunter.y : l.groundY + BU.G;  chk(Math.abs(t.y + t.h + BU.G - unten) < 1e-6, 'burg schwebt nicht'); });
     }
+    for (const t of l.teile) teilArten.add(t.t);
+    const paar = l.teile.filter(t => t.t === 'bogenH' && sp[t.bereich].typ === 'mitte');
+    for (let k = 0; k < paar.length; k += 2) chk(paar[k].y === paar[k + 1].y && paar[k].flip !== paar[k + 1].flip && paar[k + 1].x > paar[k].x + paar[k].w, 'burg: Bogenpaar nebeneinander, Öffnungen zueinander oder voneinander weg');
+    { const seitlich = l.teile.filter(t => t.t === 'bogenH' && sp[t.bereich].typ !== 'mitte'), mitteIdx = (n - 1) / 2;
+      const zu = t => (t.bereich < mitteIdx) === t.flip;      // Öffnung zur Burgmitte
+      chk(new Set(seitlich.map(zu)).size <= 1 && seitlich.every(t => zu(t) === (c.boegen === 'zu')), 'burg: Hochkant-Bögen immer zueinander oder voneinander weg ' + name); }
+    for (const x of sp.filter(x => x.typ === 'mitte')) x.liste.forEach((p, k) => {
+      if (k && x.liste[k - 1].t === 'bogen' && x.liste[k - 1].flip) chk(['quaderH', 'platteH', 'dachW', 'keilW', 'bogen'].includes(p.t) && !(p.t === 'bogen' && !p.flip), 'burg: auf dem Fenster nur glatte Teile ' + name + ' ' + p.t);
+    });
     const f = BU.frageWaehlen(c); arten.set(f.art, (arten.get(f.art) || 0) + 1);
     if (f.art === 'alle') chk(f.antwort === c.total, 'frage alle');
     else if (f.art === 'turm') chk(St.fragen && f.antwort === tl && l.teile.filter(t => t.bereich === 0).length === tl, 'frage turm');
@@ -129,6 +152,7 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
   const st = z.stat.klein;
   BU.geloestZaehlen(st, { fehler: false, hilfe: false }); BU.geloestZaehlen(st, { fehler: true, hilfe: false }); BU.geloestZaehlen(st, { fehler: false, hilfe: true });
   chk(st.geloest === 6 && st.gleichRichtig === 1 && st.mitHilfe === 1, 'burg statistik zählt ' + JSON.stringify(st)); }
+chk(['bogenH', 'halbbogen', 'zylinder', 'kugel'].every(t => teilArten.has(t)), 'burg: Hochkant-Bogen, Halbbogen, Zylinder und Kugel kommen vor');
 console.log('Burgen geprüft');
 console.log(fehler ? fehler + ' Fehler' : 'alles ok');
 process.exit(fehler ? 1 : 0);

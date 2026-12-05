@@ -48,6 +48,28 @@
     <h2>Für Erwachsene</h2>
     <p>Probe-Version. Eine Burg aus Acryl-Bausteinen liegt auf dem Leuchttisch: Turm, Mitte, Turm. Jedes Teil zählt als 1.</p>
     <p><b>Stufen:</b> Klein (6–10 Teile, Turm · Mitte · Turm), Groß (10–20, breite Burg mit gleichen Türmen und gleichen Mauern: geschickt verdoppeln), Ungleich (8–15, die Türme sind verschieden), Versteckt (8–18, breite Burg: nach einer Sekunde geht auf der rechten Hälfte das Licht aus, das Kind ergänzt sie mit Hilfe der linken). Bei Klein und Groß kommt ab und zu eine andere Frage: ein Turm oder eine Farbe.</p>
+    <div class="einst">
+      <span>Antwort</span>
+      <div class="seg" id="eingabe" role="group" aria-label="Antwort">
+        <button type="button" data-eingabe="tippen" aria-pressed="true">Tippen</button>
+        <button type="button" data-eingabe="schreiben" aria-pressed="false">Schreiben</button>
+      </div>
+    </div>
+    <div class="einst">
+      <span>Leiste im Querformat</span>
+      <div class="seg" id="seite" role="group" aria-label="Leiste im Querformat">
+        <button type="button" data-seite="links" aria-pressed="false">Links</button>
+        <button type="button" data-seite="rechts" aria-pressed="true">Rechts</button>
+      </div>
+    </div>
+    <div class="einst">
+      <span>Licht unter dem Tisch</span>
+      <div class="seg" id="licht" role="group" aria-label="Licht unter dem Tisch">
+        <button type="button" data-licht="ruhig" aria-pressed="true">Ruhig</button>
+        <button type="button" data-licht="bewegt" aria-pressed="false">Bewegt</button>
+      </div>
+    </div>
+    <p>Beim Schreiben läuft die Zahlenerkennung auf dem Gerät, es wird nichts übertragen oder gespeichert. Leiste rechts ist für Rechtshänder bequemer, links für Linkshänder. „Bewegt“: weiche Lichtflecken wandern langsam unter dem Tisch; auf der dunklen Seite bei „Versteckt“ bleibt es dunkel.</p>
     <p>„Zeig mir's“ zeigt den Weg, aber nie das Ergebnis. Fehler kosten nichts. Es gibt keine Uhr.</p>
     <p>Noch keine Belohnung und keine Lernzeit. Statt dessen steht unten eine kleine Statistik für die gewählte Stufe. Sie bleibt auf dem Gerät; „Probe zurücksetzen“ auf der Startseite löscht sie.</p>
   </div>
@@ -55,11 +77,14 @@
   <div class="frage" id="frage" aria-live="polite">Wie viele Bausteine hat die Burg?</div>
 
   <div class="tisch-rahmen">
-    <div class="tisch" id="tisch"></div>
+    <div class="tisch" id="tisch">
+      <div class="lichtspiel" aria-hidden="true"><span class="lf lf1"></span><span class="lf lf2"></span><span class="lf lf3"></span></div>
+    </div>
   </div>
 
   <div class="antwort">
     <div class="optionen" id="optionen"></div>
+    <div class="schreib-box" id="schreiben" hidden></div>
   </div>
 
   <div class="schatz">

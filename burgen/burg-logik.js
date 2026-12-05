@@ -5,6 +5,8 @@
 export const PAL = ['#FF3D9A', '#22C973', '#2E9BFF', '#FFC400', '#FF6B1A', '#00C8C8'];
 export const ROOF = '#FF3D5A';
 export const B = 27, G = 1.5, CELL = B + G;
+/** Halbbogen (Stück aus dem Torbogen): so hoch wie der Radius der Toröffnung. */
+export const HALB = ((2 * CELL - G) / 2 - 9 + G) / CELL;
 export const MERKEN = 5;                       // so viele letzte Muster kommen nicht wieder
 export const UEBERRAGEN = 2;                   // die Mitte ist höchstens so viele Reihen höher als der höchste Turm
 
@@ -23,9 +25,13 @@ export const FARBWORT = { '#22C973': 'grüne', '#2E9BFF': 'blaue', '#FFC400': 'g
 
 const rand = (a, b, r) => Math.floor(r() * (b - a + 1)) + a;
 const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-export const istDach = t => ['dach', 'keil', 'keilV', 'dachW', 'keilW', 'kugel'].includes(t);
+export const istDach = t => ['dach', 'keil', 'keilV', 'dachW', 'keilW', 'kugel', 'halbbogen'].includes(t);
 export const reihen = liste => liste.reduce((s, p) => s + p.rows, 0);
-const HOCH = ['zylinder', 'quaderV', 'platteV'];
+/** Teile einer Spalte (ein Bogenpaar in der Mitte sind zwei Teile). */
+export const anzahlTeile = liste => liste.reduce((s, p) => s + (p.n || 1), 0);
+const HOCH = ['zylinder', 'quaderV', 'platteV', 'bogenH'];
+/** Hochkant-Torbogen: flip = Öffnung nach rechts (ohne flip nach links). */
+const hoch = (t, r) => (t === 'bogenH' ? { t, rows: 2, flip: r() < 0.5 } : { t, rows: 2 });
 
 /** Turm aus k Teilen: unten beliebige Körper (höchstens zwei hohe), oben Dach, Keil oder Kugel. */
 function turm(k, r) {
@@ -33,7 +39,7 @@ function turm(k, r) {
   let hohe = 0;
   for (let i = 0; i < k - 1; i++) {
     const x = r();
-    if (hohe < 2 && x < 0.5) { hohe++; list.push({ t: x < 0.22 ? 'zylinder' : x < 0.38 ? 'quaderV' : 'platteV', rows: 2 }); }
+    if (hohe < 2 && x < 0.55) { hohe++; list.push(hoch(x < 0.2 ? 'zylinder' : x < 0.32 ? 'quaderV' : x < 0.42 ? 'platteV' : 'bogenH', r)); }
     else list.push({ t: 'wuerfel', rows: 1 });
   }
   const d = r();
@@ -48,7 +54,7 @@ function mauer(k, r, maxRows) {
   const list = [];
   for (let i = 0; i < k; i++) {
     const platz = maxRows - reihen(list) - (k - i - 1);       // was noch passt, wenn der Rest Würfel sind
-    list.push(platz >= 2 && r() < 0.35 ? { t: HOCH[Math.floor(r() * HOCH.length)], rows: 2 } : { t: 'wuerfel', rows: 1 });
+    list.push(platz >= 2 && r() < 0.35 ? hoch(HOCH[Math.floor(r() * HOCH.length)], r) : { t: 'wuerfel', rows: 1 });
   }
   return list;
 }
@@ -59,16 +65,22 @@ function mauer(k, r, maxRows) {
 function mitte(k, r, maxRows = 99) {
   const dach = k >= 2 && r() < 0.65, n = k - (dach ? 1 : 0), tor = r() < 0.4;
   const list = [tor ? { t: 'bogen', rows: 1, flip: false } : { t: 'quaderH', rows: 1 }];
-  while (list.length < n) {
-    const vor = list.at(-1).t, x = r();
-    const platz = maxRows - reihen(list) - (dach ? 1 : 0) - (n - list.length - 1) * 0.5;   // was noch passt
+  while (anzahlTeile(list) < n) {
+    const vor = list.at(-1).t, x = r(), fehlt = n - anzahlTeile(list);
+    const platz = maxRows - reihen(list) - (dach ? 1 : 0) - (fehlt - 1) * 0.5;   // was noch passt
     let teil;
-    if (x < 0.2 && vor === 'quaderH') teil = { t: 'bogen', rows: 1, flip: true };                  // Fenster: Öffnung oben
+    const aufFenster = list.at(-1).t === 'bogen' && list.at(-1).flip;   // auf einem Fenster nur glatte, durchgehende Teile
+    if (x < 0.15 && !aufFenster && fehlt >= 2 && maxRows - reihen(list) - (dach ? 1 : 0) - (fehlt - 2) * 0.5 >= 2 && vor !== 'bogenPaar') {
+      list.push({ t: 'bogenPaar', rows: 2, n: 2, flip: r() < 0.5 });                                // zwei Torbögen hochkant: flip = Öffnungen zueinander
+      continue;
+    }
+    if (x < 0.32 && vor === 'quaderH') teil = { t: 'bogen', rows: 1, flip: true };                 // Fenster: Öffnung oben
     else if (x < 0.38 && vor !== 'platteH') teil = { t: 'platteH', rows: 0.5 };
     else teil = { t: 'quaderH', rows: 1 };
     list.push(teil.rows > platz ? { t: 'platteH', rows: 0.5 } : teil);
   }
-  if (dach) list.push(r() < 0.7 ? { t: 'dachW', rows: 1 } : { t: 'keilW', rows: 1, flip: r() < 0.5 });
+  if (dach) { const d = r(), fenster = list.at(-1).t === 'bogen' && list.at(-1).flip;   // Halbbogen nie auf ein Fenster (fiele in die Öffnung)
+    list.push(d < 0.5 ? { t: 'dachW', rows: 1 } : d < 0.75 && !fenster ? { t: 'halbbogen', rows: HALB } : { t: 'keilW', rows: 1, flip: r() < 0.5 }); }
   return list;
 }
 export const muster = c => c.parts.join('-');
@@ -122,7 +134,8 @@ export function neueBurg(stufe = 0, r = Math.random, verlauf = []) {
     spalten.push({ typ: 'mauer', liste: w, farbe: cW }, { typ: 'turm', liste: turmR, farbe: cT });
   }
   const mirror = r() < 0.6;                                 // Keile rechts gespiegelt = Spiegelsymmetrie
-  return { stufe: st.id, form, spalten, cT, cW: form === 'TMT' ? null : cW, cM: form === 'TWWT' ? null : cM, total, mirror, parts,
+  const boegen = r() < 0.5 ? 'zu' : 'weg';                  // Hochkant-Bögen links und rechts: Öffnungen zueinander oder voneinander weg
+  return { boegen, stufe: st.id, form, spalten, cT, cW: form === 'TMT' ? null : cW, cM: form === 'TWWT' ? null : cM, total, mirror, parts,
     versteckt: !!st.versteckt, verstecktAb: st.versteckt ? spalten.length - 2 : -1 };
 }
 
@@ -162,7 +175,14 @@ export function anordnen(c) {
     let rr = 0;
     for (const p of sp.liste) {
       const y = groundY - (rr + p.rows) * CELL + G, h = p.rows * CELL - G;
-      const flip = spiegeln && (p.t === 'keil' || p.t === 'keilV') ? !p.flip : p.flip;
+      // Hochkant-Bögen in Türmen und Mauern: links Öffnung nach rechts bei „zu“, rechts umgekehrt (flip = Öffnung rechts)
+      const flip = p.t === 'bogenH' ? (i < (n - 1) / 2) === (c.boegen !== 'weg')
+        : spiegeln && (p.t === 'keil' || p.t === 'keilV') ? !p.flip : p.flip;
+      if (p.t === 'bogenPaar') {                     // zwei Teile nebeneinander, so breit wie die Mitte
+        teile.push({ t: 'bogenH', x, y, w: B, h, flip: !!p.flip, farbe: sp.farbe, bereich: i },
+          { t: 'bogenH', x: x + CELL, y, w: B, h, flip: !p.flip, farbe: sp.farbe, bereich: i });
+        rr += p.rows; continue;
+      }
       teile.push({ t: p.t, x, y, w, h, flip: !!flip, farbe: istDach(p.t) ? ROOF : sp.farbe, bereich: i });
       rr += p.rows;
     }
@@ -182,7 +202,7 @@ export function antworten(total, r = Math.random) {
 
 /* ---------- Speicher: gewählte Stufe und Statistik je Stufe (vorläufig statt Belohnung) ---------- */
 export const STANDARD = { geloest: 0, gleichRichtig: 0, mitHilfe: 0, fehlversuche: 0 };
-export const SPEICHER_STANDARD = { stufe: 0, stat: {} };
+export const SPEICHER_STANDARD = { stufe: 0, eingabe: 'tippen', licht: 'ruhig', seite: 'rechts', stat: {} };
 /** Nur nicht-negative ganze Zahlen übernehmen. */
 export function statistikPruefen(z) {
   const aus = {};
@@ -194,7 +214,7 @@ export function zustandPruefen(z) {
   const stufe = Number.isInteger(z?.stufe) && z.stufe >= 0 && z.stufe < STUFEN.length ? z.stufe : 0;
   const stat = {};
   for (const st of STUFEN) stat[st.id] = statistikPruefen(z?.stat && typeof z.stat === 'object' ? z.stat[st.id] : null);
-  return { stufe, stat };
+  return { stufe, stat, eingabe: z?.eingabe === 'schreiben' ? 'schreiben' : 'tippen', licht: z?.licht === 'bewegt' ? 'bewegt' : 'ruhig', seite: z?.seite === 'links' ? 'links' : 'rechts' };
 }
 /** Eine Burg gelöst: gleich richtig nur ohne Fehlversuch und ohne „Zeig mir's“. */
 export function geloestZaehlen(stat, { fehler, hilfe }) {

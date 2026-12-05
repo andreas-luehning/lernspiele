@@ -21,7 +21,7 @@ Die Prototypen und Übergaben bleiben unverändert, so wie sie geliefert wurden.
 - **Ein Spiel „Leuchttisch“** (Ordner `leuchttisch/`) mit mehreren Varianten statt zwei getrennter Spiele. Reihenfolge: **erst Steine zählen und zerlegen, dann die Burg**, später weitere (z. B. Zahlenmauer).
 - **Edelsteine statt Kringel, Blasen, Fussel.** Sechs Sorten, jede mit eigener Farbe **und** eigener Form. Es gibt kein Vorbild aus dem Unterricht; wir zeichnen sie selbst.
 - **Amulette sind die Belohnung des Leuchttischs, ein eigenes System.** Die Schnecken bleiben beim Zehnerweg.
-- **Ein Amulett braucht 10 Steine** (anfangs 5, das ging zu schnell; Rückmeldung 08.11.). Jede richtige Aufgabe bringt einen Stein. Frühere Amulette mit 5 Steinen bleiben gültig.
+- **Steine pro Amulett: einstellbar** im „?“-Feld für Erwachsene: 10, 15, 20 oder 30, **Standard 20** (anfangs 5, dann 10; auch das war zu schnell: 10 Steine sind in einer 5-Minuten-Runde oft ein bis zwei Amulette, Rückmeldung 29.11.). Jede richtige Aufgabe bringt einen Stein. Gespeichert als `fassungen` im Leuchttisch-Speicher. **Angefangene und fertige Amulette bleiben gültig:** Ändert sich die Zahl, behält das angefangene Amulett seine Steine (hat es schon mehr als die neue Zahl, ist es mit dem nächsten Stein fertig); fertige Amulette behalten ihre Steine, auch die frühere Größe von 5 oder 10. Der große Stein im Amulett füllt sich in so vielen Schritten, wie eingestellt sind.
 - **Antwort: tippen oder schreiben, die Eltern stellen es ein** (im Bereich für Erwachsene). Schreiben nutzt dieselbe Zahlenerkennung wie der Zehnerweg.
 - **Medienzeit:** Eine Runde dauert 5 Minuten. Zusammen etwa **20 Minuten am Tag für alle Spiele**.
 - **Vorbild Amulett** ist nur die Stimmung (ein magisches Amulett, das Steine sammelt). Keine Figuren, Namen oder Bilder aus Filmen und Serien. Motiv neutral halten (Schatz, Zauber, Forschen), nicht als „Prinzessinnen-Thema“ (Grundsatz 5).
@@ -51,7 +51,7 @@ Ziel: Steine und Tisch sollen wie echt wirken, **ohne das Zählen zu stören**. 
 - „Bewegung reduzieren“: Nichts davon bewegt sich; die bestehenden Regeln für Funkeln und bewegtes Licht bleiben.
 - Kein Wurf: Die Steine liegen sofort da (Entscheidung 27.11.).
 
-**Vorgabe für die Burg** (umgesetzt als eigene Kachel, siehe `docs/burgen.md`): Die Burg-Bausteine liegen auf derselben Platte (Rahmen, Milchglas, Aufleuchten bei richtiger Antwort, bewegtes Licht). Sie bekommen denselben Lichtschein von unten in ihrer Farbe und ab und zu ein **sehr subtiles** Funkeln, das nicht wie das Aufleuchten bei einer richtigen Antwort wirkt und nicht gleichzeitig damit kommt. Die Form der Bauteile aus `prototypen/burgen.html` bleibt unverändert, auch die Umrisse.
+**Vorgabe für die Burg** (umgesetzt als eigene Kachel, siehe `docs/burgen.md`): Die Burg-Bausteine liegen auf derselben Platte (Rahmen, Milchglas, Aufleuchten bei richtiger Antwort, bewegtes Licht). Sie bekommen denselben Lichtschein von unten in ihrer Farbe und ab und zu ein **sehr subtiles** Funkeln, das nicht wie das Aufleuchten bei einer richtigen Antwort wirkt und nicht gleichzeitig damit kommt. Die Form der Bauteile aus `prototypen/burgen.html` bleibt unverändert, auch die Umrisse (Ausnahme: Zylinder mit flachem Deckel, siehe `docs/burgen.md`).
 
 ### Regeln für den ersten Entwurf (Steine zählen und zerlegen)
 
@@ -65,7 +65,8 @@ Ziel: Steine und Tisch sollen wie echt wirken, **ohne das Zählen zu stören**. 
 | „Zeig mir's“ | Zählen: Die Steine werden nacheinander nummeriert. Zerlegen: Beide Gruppen werden umrandet, mit ihrer Anzahl, dann „a + b = ?“. Das Ergebnis wird nie verraten. |
 | Licht | Standard „Ruhig“: Licht scheint gleichmäßig durch die Steine. Erwachsene können „Bewegt“ einschalten: weiche Lichtflecken wandern sehr langsam unter dem Tisch, etwa alle 2–3 Sekunden funkelt ein Stein. Bei „Zeig mir's“ und nach der richtigen Antwort steht das Licht still. Bei „Bewegung reduzieren“ am Gerät keine Bewegung. |
 | Runde und Lernzeit | Dieselbe 5-Minuten-Runde und gemeinsame Lernzeit wie beim Zehnerweg (`gemeinsam/runde.js`, eigener Speicher in `lernspiele:leuchttisch`, keine Schnecke). Die erste Antwort startet die Uhr; eine Minute ohne Antippen oder Schreiben ist Pause. Ist die Zeit um, darf die angefangene Aufgabe fertig werden. Steine gibt es nur während einer Runde. Ist die Lernzeit für heute um: freies Üben mit Lob, ohne Steine. Am Ende: „Geschafft! 5 Minuten geübt. N Steine für dein Amulett.“ |
-| Leiste im Querformat | Einstellung für Erwachsene: rechts (Standard, Rechtshänder) oder links (Linkshänder). Im Hochformat stehen Antworten unter dem Tisch. |
+| Leiste im Querformat | Einstellung für Erwachsene: rechts (Standard, Rechtshänder) oder links (Linkshänder). Im Hochformat stehen Antworten unter dem Tisch. Der Code ist mit den Burgen geteilt (`gemeinsam/erwachsene.js`). |
+| Infofeld („?“) | Schließt mit dem **×** im Feld, mit dem „?“, durch Tippen außerhalb des Feldes und sobald das Kind zu schreiben beginnt. Gilt ebenso bei den Burgen. |
 | Lernzeit für heute um | Freies Üben: Das Amulett wird blass und grau (passiv), darunter steht „Morgen sammelst du weiter!“, damit man sieht, dass keine Steine dazukommen (Rückmeldung 15.11.). |
 | Angefangenes Amulett | Bleibt gespeichert, auch über Nacht (wie die Salatblätter). |
 

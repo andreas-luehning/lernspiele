@@ -161,6 +161,8 @@ const { schreibe } = require('./hilfen.js');
     const c3 = await b.newContext({ viewport: { width: 820, height: 1180 } }); const p = await c3.newPage();
     const probleme = []; p.on('pageerror', e => probleme.push(e.message));
     await p.goto(BASE + 'leuchttisch/'); await p.waitForTimeout(300);
+    await p.click('#b-info'); await p.click('[data-fassungen="10"]'); await p.click('.grown-zu');   // Steine pro Amulett: 10 (Standard ist 20), × schließt das Infofeld
+    chk(await p.isHidden('#grown'), 'leuchttisch: × schließt das Infofeld');
     for (let i = 0; i < 10; i++) { const n = await p.$$eval('.tisch .stein', s => s.length); await p.click(`.opt[data-wert="${n}"]`); await p.waitForTimeout(i < 9 ? 2400 : 5200); }
     chk(await p.textContent('#kistezahl') === '1', 'leuchttisch: 10 richtige = ein Amulett in der Schatzkammer');
     await p.reload(); await p.waitForTimeout(300);

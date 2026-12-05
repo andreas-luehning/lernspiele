@@ -17,7 +17,7 @@ Stand: 29.11.2026. **Probe-Version** mit vier Stufen, breiten Burgen und „Lich
 | Teile | Je nach Stufe 6–20 Bauteile, jede Anzahl der Stufe etwa gleich oft. **Jedes Teil zählt als 1**, auch lange Quader, Platten und Zylinder. |
 | Abwechslung | Rückmeldung 28.11.: Mit dem Generator aus dem Prototyp hatte ein Turm fast immer 3 Teile, so kam oft 3 + 4 + 3 und man erkannte die Burg nur wieder. Jetzt werden die Bauteile frei gemischt (Würfel, Quader, Zylinder, Platte; in der Mitte Quader, Platten, Tor unten, Fenster). **Kein Muster (Turm + Mitte + Turm) aus den letzten 5 Burgen kommt wieder**, und nie zweimal hintereinander dieselbe Anzahl. |
 | Wie eine Burg | Rückmeldung 28.11.: Eine sehr hohe Mitte neben kleinen Türmen sah aus wie eine Rakete. Die Mitte ist darum **höchstens 2 Reihen höher als der höchste Turm**, Mauern sind niedriger als die Türme. |
-| Bauteile | Formen genau wie im Prototyp (Würfel, Quader, Zylinder, Platte, Dach, Keil, steiler Keil, Kugel, Tor- und Fensterbogen, breites Dach und breiter Keil). Die Formen werden nicht verändert. Das Fenster ist das umgedrehte Tor (28.11.). |
+| Bauteile | Formen genau wie im Prototyp (Würfel, Quader, Zylinder, Platte, Dach, Keil, steiler Keil, Kugel, Tor- und Fensterbogen, breites Dach und breiter Keil). Die Formen werden nicht verändert, mit einer Ausnahme: Der **Zylinder** hat einen flachen Deckel (Ellipse) und gerade Seiten statt der hohen Kuppel aus dem Prototyp; die Kuppel mit dem runden Glanzstreifen wirkte unpassend (Rückmeldung 30.11.). Das Fenster ist das umgedrehte Tor (28.11.). **Neu (30.11., wie bei echten Bauklötzen):** Der **Torbogen hochkant** (2 Reihen hoch, 1 Teil breit) kann in Türmen und Mauern stehen; Links und rechts zeigen die Öffnungen **immer zueinander oder voneinander weg** (nie beide in dieselbe Richtung, auch nicht bei „Ungleich“; Rückmeldung 30.11.: so stellt man echte Steine nicht). In der Mitte können **zwei hochkant stehende Torbögen nebeneinander** stehen (nie ganz unten), Öffnungen zueinander (rundes Fenster) oder voneinander weg; das sind **zwei Teile**. **Auf einem Fenster** (Öffnung oben) liegen nur glatte, durchgehende Teile (Quader, Platte, breites Dach, breiter Keil): Der Halbbogen würde in die Öffnung fallen, das Bogenpaar stünde nur auf den schmalen Rändern. Der **Halbbogen** (das Stück aus dem Torbogen) liegt als Dach auf der Mitte, immer mit der glatten Seite auf einem glatten Teil; er ist so breit wie die Öffnung des Tors und zählt wie die anderen Dächer (rot, zählt bei der Farbfrage nicht mit). Zylinder und Kugel bleiben vorerst. |
 | Farben | Türme, Mauern und Mitte je eine Farbe aus dem Prototyp, Dächer rot. |
 | Acryl-Look | **Klar und scharf wie echte Acryl-Bausteine** (Rückmeldung 28.11.: mit dem Glühen aus dem Prototyp wirkten die Teile verschwommen). Kräftige, durchsichtige Farbe; am Rand dichter als in der Mitte (dort ist das Acryl dicker); helle Lichtkante oben links, dunklere Kante unten rechts; ein schwacher Glanz von oben; dunklere, scharfe Umrisslinie. Kein Weichzeichner auf den Teilen. |
 | Frage | Meist „Wie viele Bausteine hat die Burg?“. In den Stufen „Kleine Burg“ und „Große Burg“ kommt ab und zu (etwa jede vierte Burg) eine andere Frage: „Wie viele Bausteine hat ein Turm?“ oder „Wie viele [Farbe] Bausteine?“ (mit einem Farbfleck neben der Frage, weil die Kinder noch nicht sicher lesen). Vier Antworten zum Tippen, eine stimmt. |
@@ -25,6 +25,15 @@ Stand: 29.11.2026. **Probe-Version** mit vier Stufen, breiten Burgen und „Lich
 | Falsch | Sanftes Wackeln, ein Tipp (bei der ganzen Burg die Rechnung mit **?**), beliebig oft probieren. Kein Abzug. |
 | „Zeig mir's“ | Ganze Burg: zählt die Teile einzeln durch, Teil für Teil von links nach rechts, dann die Rechnung mit **?**. Ein Turm oder eine Farbe: die gemeinten Teile werden nacheinander umkreist, **ohne Zahlen**, das Kind zählt mit. Das Ergebnis wird nie verraten. |
 | Kein Zeitdruck | Keine Uhr, kein Blitzblick (Übergabe, Entscheidung 7). |
+
+## Einstellungen für Erwachsene (29.11.)
+
+Im „?“-Feld, dieselben wie am Leuchttisch und mit demselben Code (`gemeinsam/erwachsene.js`, `gemeinsam/eingabe.js`), gespeichert im Burgen-Speicher:
+
+- **Antwort: Tippen oder Schreiben.** Schreiben nutzt dasselbe Schreibfeld und dieselbe Zahlenerkennung wie am Leuchttisch (läuft auf dem Gerät, nichts wird gespeichert oder übertragen). Eine erkannte Zahl wird sofort geprüft. Die deutsche Schreibschrift (1, 7, 9) kommt erst mit dem Schalter „Deutsche Schreibschrift“ (Backlog), nicht jetzt.
+- **Leiste im Querformat: Links / Rechts** (Standard rechts).
+- **Licht unter dem Tisch: Ruhig / Bewegt** (Standard ruhig), siehe unten bei „Licht aus“.
+- **Infofeld:** schließt mit ×, mit dem „?“ oder durch Tippen daneben.
 
 ## Stufen (28.11.)
 
@@ -68,7 +77,7 @@ Rückmeldung 28.11.: Das hochkant über den Turm gestülpte Tuch wirkte unpassen
 - Frage: „Hier ist das Licht aus. Wie viele Bausteine hat die ganze Burg?“ Hinweis: „Im Dunkeln steht dasselbe wie links.“
 - Richtig: Das Licht geht wieder an.
 
-**Hinweis (29.11.):** Am Edelstein-Leuchttisch gibt es die Einstellung **„Licht unter dem Tisch: Ruhig / Bewegt“** (wandernde Lichtflecken, siehe `docs/leuchttisch.md`). Die Burgen haben das noch nicht. Beim Einbau von „Licht aus“ mitdenken: Ist das bewegte Licht an, muss es auf der dunklen Seite aus sein; und die Burgen sollten dieselbe Einstellung bekommen.
+**Bewegtes Licht (29.11., umgesetzt):** Die Burgen haben dieselbe Einstellung **„Licht unter dem Tisch: Ruhig / Bewegt“** wie der Leuchttisch (siehe `docs/leuchttisch.md`). Auf der dunklen Seite („Licht aus“) ist kein bewegtes Licht zu sehen: die gedimmte Fläche ist ganz deckend und liegt über den wandernden Lichtflecken. Beim Lösen („Licht wieder an“) ist das Licht wieder überall.
 
 ## Ideen für später
 
@@ -79,5 +88,5 @@ Rückmeldung 28.11.: Das hochkant über den Turm gestülpte Tuch wirkte unpassen
 
 1. **Schwierigkeit:** Passen die vier Stufen und ihre Reihenfolge?
 2. **Belohnung:** Eine eigene Sammlung, z. B. eine **Schatzburg**, die mit jeder Burg ein Stück wächst (Turm, Fahne, Tor), oder eigene Wappen/Fahnen?
-3. **Antwort:** Nur tippen wie im Prototyp, oder auch schreiben wie bei den Steinen?
+3. ~~Antwort: tippen oder schreiben~~ — beides, die Erwachsenen stellen es ein (29.11.).
 4. **Weiter:** Nach der richtigen Antwort selbst „Neue Burg“ tippen (wie im Prototyp) oder automatisch weiter (wie bei den Steinen)?
