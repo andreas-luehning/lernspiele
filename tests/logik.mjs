@@ -188,63 +188,80 @@ for (let s = 0; s < BU.STUFEN.length; s++) {
 chk(['bogenH', 'halbbogen', 'zylinder', 'kugel'].every(t => teilArten.has(t)), 'burg: Hochkant-Bogen, Halbbogen, Zylinder und Kugel kommen vor');
 console.log('Burgen geprüft');
 
-// Meine Burg: 12 Bauwerke nach den Bauregeln, Angebot (Turm, Mauer, Mitte, drei Farben, Fehlendes zuerst), Aussuchen,
-// fertige Burg nach 5/7/10 Bauwerken, Bauwerk nur ab 2 richtigen Burgen in der Runde, Speicher bereinigen
+// Meine Burg: gezeichnete Burg wächst Bauteil für Bauteil (1/2/3 richtige pro Bauteil), fertig nach 10 Bauteilen,
+// nächste Burg aussuchen, Material nach Stufe, Schmuck nur ab 2 richtigen Burgen in der Runde, Truhe, Album, Speicher bereinigen
 {
-  chk(MB.BAUWERKE.length === 12 && new Set(MB.BAUWERKE.map(b => b.art)).size === 12, 'meine burg: 12 verschiedene Bauwerke');
-  for (const b of MB.BAUWERKE) {
-    const L = b.liste;
-    if (b.typ === 'turm') chk(BU.istDach(L.at(-1).t) && L.slice(0, -1).every(p => !BU.istDach(p.t)), 'meine burg turm mit dach ' + b.art);
-    if (b.typ === 'mauer') chk(L.every(p => !BU.istDach(p.t)), 'meine burg mauer ohne dach ' + b.art);
-    if (b.typ === 'mitte') chk(['bogen', 'quaderH'].includes(L[0].t) && !(L[0].t === 'bogen' && L[0].flip) && L.slice(0, -1).every(p => !BU.istDach(p.t)), 'meine burg mitte: tor/quader unten ' + b.art);
-    L.forEach((p, k) => { if (k && L[k - 1].t === 'bogen' && L[k - 1].flip) chk(['quaderH', 'platteH', 'dachW', 'keilW'].includes(p.t), 'meine burg: auf dem Fenster nur glatte Teile ' + b.art); });
-    const l = BU.anordnen(MB.burgAusBauwerken([{ art: b.art, farbe: BU.PAL[0] }]));
-    chk(l.teile.length === BU.anzahlTeile(L) && l.teile.every(t => Number.isFinite(t.x + t.y + t.w + t.h)), 'meine burg: anordnen ' + b.art);
-  }
-  for (const g of MB.GRUPPEN) chk(MB.BAUWERKE.some(b => b.typ === g.typ), 'meine burg gruppe ' + g.typ);
+  chk(MB.FORMEN.length === 3 && MB.MATERIALIEN.length === 4 && MB.SCHMUCK.length === 12 && MB.ANZAHL_TEILE === 10, 'meine burg: 3 Formen, 4 Materialien, 12 Schmuck, 10 Teile');
+  for (const g of MB.SCHMUCK_GRUPPEN) chk(MB.SCHMUCK.filter(s => s.gruppe === g.id).length === 4, 'meine burg: 4 Stück je Gruppe ' + g.id);
+  chk(MB.materialDerStufe(0) === 'sandstein' && MB.materialDerStufe(3) === 'kristall' && MB.materialDerStufe(9) === 'sandstein', 'meine burg: Material nach Stufe');
+  // Erster Besuch: Märchenschloss als Platzhalter, drei Burgen zur Wahl (jede Form einmal, verschiedene Dächer)
   const z = MB.zustandPruefen({});
-  chk(z.bauwerkeProBurg === 7 && !z.meineBurg.length && !z.offen && !z.angebot.length && z.runde === null && z.stufe === 0, 'meine burg: Standard ' + JSON.stringify(z));
-  // Runde: mit 1 richtigen kein Bauwerk, mit 2 eins
+  chk(z.schritteProTeil === 2 && z.fortschritt === 0 && z.burg.teile === 0 && z.burg.material === 'sandstein' && !z.burgenFertig.length && !z.truhe.length
+    && z.schmuckOffen === 0 && !z.schmuckAngebot.length && z.runde === null && z.stufe === 0, 'meine burg: Standard ' + JSON.stringify(z));
+  chk(z.burgWahl.length === 3 && z.burgWahl.map(w => w.form).join() === 'schloss,ritter,wasser' && new Set(z.burgWahl.map(w => w.dach)).size === 3
+    && z.burgWahl.every(w => MB.DACHFARBEN.includes(w.dach)), 'meine burg: erste Wahl ' + JSON.stringify(z.burgWahl));
+  chk(MB.burgWaehlen(z, 7) === null && z.burgWahl.length === 3, 'meine burg: ungültige Wahl ändert nichts');
+  const w = MB.burgWaehlen(z, 1);
+  chk(w && z.burg.form === 'ritter' && z.burg.dach === w.dach && !z.burgWahl.length, 'meine burg: Ritterburg gewählt');
+  // Bauen: alle 2 richtigen ein Bauteil, nach 10 Bauteilen fertig
+  const ergebnisse = [];
+  for (let i = 0; i < 20; i++) ergebnisse.push(MB.richtigeBurg(z));
+  chk(ergebnisse.filter(e => e.teil).length === 10 && ergebnisse.every((e, i) => e.teil === (i % 2 === 1)), 'meine burg: jede zweite richtige Burg ein Bauteil');
+  chk(ergebnisse.filter(e => e.teil).map(e => e.nr).join() === '0,1,2,3,4,5,6,7,8,9', 'meine burg: Bauteile der Reihe nach');
+  const f = ergebnisse.at(-1);
+  chk(f.fertig && !ergebnisse.slice(0, -1).some(e => e.fertig) && f.burg.form === 'ritter' && z.burgenFertig.length === 1 && z.burg.teile === 0
+    && z.burg.form === 'ritter' && z.burgWahl.length === 3, 'meine burg: fertig, neue Burg, Wahl ' + JSON.stringify(f));
+  chk(!('teile' in z.burgenFertig[0]), 'meine burg: fertige Burg ohne Bauteil-Zahl');
+  chk(MB.gefundeneBurgen(z).has('ritter:sandstein') && MB.gefundeneBurgen(z).size === 1, 'meine burg: Album');
+  // 1 oder 3 pro Bauteil; Fortschritt bleibt gültig
+  MB.richtigeBurg(z); chk(z.fortschritt === 1, 'meine burg: Fortschritt');
+  MB.schritteSetzen(z, 1); chk(z.schritteProTeil === 1 && z.fortschritt === 0, 'meine burg: auf 1 gesetzt');
+  chk(MB.richtigeBurg(z).teil && z.burg.teile === 1, 'meine burg: mit 1 jede Burg ein Bauteil');
+  MB.schritteSetzen(z, 3); MB.schritteSetzen(z, 7);
+  chk(z.schritteProTeil === 3, 'meine burg: ungültige Zahl ändert nichts');
+  chk(!MB.richtigeBurg(z).teil && !MB.richtigeBurg(z).teil && MB.richtigeBurg(z).teil && z.burg.teile === 2, 'meine burg: mit 3');
+  // Runde: mit 1 richtigen kein Schmuck, mit 2 einer
   z.runde = { ende: 1, geloest: 0 }; MB.geloestInRunde(z);
-  chk(!MB.rundeBeendenBurg(z).bauwerk && z.offen === 0 && z.runde === null, 'meine burg: 1 richtige Burg bringt kein Bauwerk');
+  chk(!MB.rundeBeendenBurg(z).schmuck && z.schmuckOffen === 0 && z.runde === null, 'meine burg: 1 richtige Burg bringt keinen Schmuck');
   z.runde = { ende: 1, geloest: 0 }; MB.geloestInRunde(z); MB.geloestInRunde(z);
-  chk(MB.rundeBeendenBurg(z).bauwerk && z.offen === 1 && z.angebot.length === 3, 'meine burg: 2 richtige Burgen bringen ein Bauwerk');
-  chk(MB.waehlen(z, 5) === null && z.offen === 1, 'meine burg: ungültige Wahl ändert nichts');
-  chk(MB.waehlen(z, 2) && z.offen === 0 && z.meineBurg.length === 1, 'meine burg: erstes Bauwerk');
-  // Viele Runden: Angebot und Album
-  let fertig = 0, gewaehlt = 0;
-  const alle = new Set();
-  for (let i = 0; i < 40; i++) {
+  chk(MB.rundeBeendenBurg(z).schmuck && z.schmuckOffen === 1 && z.schmuckAngebot.length === 3, 'meine burg: 2 richtige Burgen bringen Schmuck');
+  chk(z.schmuckAngebot.map(id => MB.SCHMUCK_INFO[id].gruppe).join() === 'fahne,tier,fantasie', 'meine burg: Fahne, Tier, Fantasie');
+  chk(MB.schmuckWaehlen(z, 5) === null && z.schmuckOffen === 1, 'meine burg: ungültige Schmuck-Wahl ändert nichts');
+  const id1 = z.schmuckAngebot[1], s1 = MB.schmuckWaehlen(z, 1);
+  chk(s1 && s1.id === id1 && s1.neu && z.truhe.includes(id1) && z.burg.schmuck.tier === id1 && z.schmuckOffen === 0 && !z.schmuckAngebot.length, 'meine burg: Tier gewählt');
+  // An- und ablegen
+  chk(MB.schmuckAnlegen(z, id1) === false && z.burg.schmuck.tier === '', 'meine burg: abgelegt');
+  chk(MB.schmuckAnlegen(z, id1) === true && z.burg.schmuck.tier === id1, 'meine burg: wieder dran');
+  chk(MB.schmuckAnlegen(z, 'drache' === id1 ? 'katze' : 'drache') === false, 'meine burg: nur aus der Truhe');
+  // Viele Runden: Fehlendes zuerst, nach 12 Runden ist die Truhe voll
+  for (let i = 0; i < 11; i++) {
     z.runde = { ende: 1, geloest: 3 }; MB.rundeBeendenBurg(z);
-    const a = z.angebot;
-    chk(a.length === 3 && a.map(b => MB.BAUWERK[b.art].typ).join() === 'turm,mauer,mitte' && new Set(a.map(b => b.farbe)).size === 3 && a.every(b => BU.PAL.includes(b.farbe)), 'meine burg angebot ' + JSON.stringify(a));
-    const da = MB.gefundeneArten(z);
-    for (const g of MB.GRUPPEN) { const fehlt = MB.BAUWERKE.filter(b => b.typ === g.typ && !da.has(b.art)); const im = a.find(b => MB.BAUWERK[b.art].typ === g.typ);
-      chk(!fehlt.length || fehlt.some(b => b.art === im.art), 'meine burg: Fehlendes zuerst ' + g.typ); }
-    const vorher = z.meineBurg.length, e = MB.waehlen(z, i % 3);
-    gewaehlt++; alle.add(e.bauwerk.art);
-    chk(e && e.bauwerk.art === a[i % 3].art && e.neu === !da.has(e.bauwerk.art) && e.burg.length === vorher + 1, 'meine burg: wählen');
-    if (e.fertig) { fertig++; chk(e.burg.length === 7 && z.meineBurg.length === 0 && z.burgenFertig.at(-1).length === 7, 'meine burg: nach 7 Bauwerken fertig'); }
-    chk(z.offen === 0 && z.angebot.length === 0, 'meine burg: nichts mehr offen');
+    const a = [...z.schmuckAngebot];
+    for (const g of MB.SCHMUCK_GRUPPEN) { const fehlt = MB.SCHMUCK.filter(s => s.gruppe === g.id && !z.truhe.includes(s.id)), im = a.find(id => MB.SCHMUCK_INFO[id].gruppe === g.id);
+      chk(!fehlt.length || fehlt.some(s => s.id === im), 'meine burg: Fehlendes zuerst ' + g.id); }
+    // erst immer die Gruppe mit den meisten fehlenden
+    const zahl = g => MB.SCHMUCK.filter(s => s.gruppe === g && !z.truhe.includes(s.id)).length;
+    const i2 = [0, 1, 2].sort((p, q) => zahl(MB.SCHMUCK_GRUPPEN[q].id) - zahl(MB.SCHMUCK_GRUPPEN[p].id))[0];
+    MB.schmuckWaehlen(z, i2);
   }
-  chk(fertig === Math.floor(41 / 7) && z.burgenFertig.length === fertig, 'meine burg: fertige Burgen ' + fertig);
-  chk(MB.gefundeneArten(z).size === 12, 'meine burg: Album füllt sich ganz ' + MB.gefundeneArten(z).size);
-  // Mehrere offen, Größe ändern: angefangene Burg bleibt, ist mit dem nächsten fertig
-  z.bauwerkeProBurg = 10; for (let i = 0; i < 6; i++) { z.runde = { ende: 1, geloest: 2 }; MB.rundeBeendenBurg(z); }
-  chk(z.offen === 6, 'meine burg: mehrere offen');
-  while (z.meineBurg.length < 8) MB.waehlen(z, 0);
-  z.bauwerkeProBurg = 5; const e = MB.waehlen(z, 1);
-  chk(e.fertig && e.burg.length === 9 && !z.meineBurg.length, 'meine burg: kleinere Zahl: mit dem nächsten fertig');
+  chk(z.truhe.length === 12, 'meine burg: Truhe nach 12 Runden voll ' + z.truhe.length);
+  // Mehrere offen, höchstens 20
   for (let i = 0; i < 30; i++) { z.runde = { ende: 1, geloest: 2 }; MB.rundeBeendenBurg(z); }
-  chk(z.offen === MB.MAX_OFFEN, 'meine burg: höchstens 20 offen');
+  chk(z.schmuckOffen === MB.MAX_OFFEN && z.schmuckAngebot.length === 3, 'meine burg: höchstens 20 offen');
   // Speicher bereinigen
-  const b = MB.zustandPruefen({ bauwerkeProBurg: 99, meineBurg: [{ art: 'tor', farbe: '#22C973' }, { art: '<img src=x>', farbe: '#22C973' }, { art: 'tor', farbe: 'red' }, { art: '__proto__', farbe: '#22C973' }, 'x'],
-    burgenFertig: [[{ art: 'mauer', farbe: '#2E9BFF' }], Array(7).fill({ art: 'palast', farbe: '#FFC400' }), 5], offen: 2.5, angebot: [{ art: 'tor', farbe: '#22C973' }],
-    runde: { ende: 5, geloest: -1, tag: '<b>' }, stufe: 2, stat: { klein: { geloest: 4 } } });
-  chk(b.bauwerkeProBurg === 7 && JSON.stringify(b.meineBurg) === '[{"art":"tor","farbe":"#22C973"}]' && b.burgenFertig.length === 1 && b.burgenFertig[0].length === 7
-    && b.offen === 0 && !b.angebot.length && b.runde.geloest === 0 && b.runde.tag === '' && b.stufe === 2 && b.stat.klein.geloest === 4, 'meine burg: Speicher bereinigt ' + JSON.stringify(b));
-  const c = MB.zustandPruefen({ offen: 3, angebot: [{ art: 'tor', farbe: '#22C973' }] });
-  chk(c.offen === 3 && c.angebot.length === 3, 'meine burg: kaputtes Angebot wird neu erstellt');
+  const b = MB.zustandPruefen({ schritteProTeil: 99, fortschritt: 5, stufe: 2,
+    burg: { form: 'wasser', material: 'gold', dach: 'blau', teile: 4, schmuck: { fahne: 'fahne-herz', tier: '<img src=x>', fantasie: 'mond' } },
+    burgenFertig: [{ form: 'schloss', material: 'marmor', dach: 'lila', schmuck: {} }, { form: '__proto__', material: 'marmor', dach: 'lila' }, 'x', { form: 'ritter', material: 'kristall', dach: 'pink' }],
+    truhe: ['fahne-herz', 'fahne-herz', '<b>', 'eule'], burgWahl: [{ form: 'schloss', dach: 'rosa' }], schmuckOffen: 2.5, schmuckAngebot: ['eule'],
+    runde: { ende: 5, geloest: -1, tag: '<b>' }, stat: { klein: { geloest: 4 } } });
+  chk(b.schritteProTeil === 2 && b.fortschritt === 1 && b.burg.form === 'wasser' && b.burg.teile === 4 && b.burg.material === 'marmor' && b.burg.dach === 'blau'
+    && b.burg.schmuck.fahne === 'fahne-herz' && b.burg.schmuck.tier === '' && b.burg.schmuck.fantasie === '' && JSON.stringify(b.truhe) === '["fahne-herz","eule"]'
+    && b.burgenFertig.length === 1 && b.burgenFertig[0].material === 'marmor' && !b.burgWahl.length && b.schmuckOffen === 0 && !b.schmuckAngebot.length
+    && b.runde.geloest === 0 && b.runde.tag === '' && b.stufe === 2 && b.stat.klein.geloest === 4, 'meine burg: Speicher bereinigt ' + JSON.stringify(b));
+  const c = MB.zustandPruefen({ burg: { form: 'schloss', dach: 'rosa', teile: 3, schmuck: {} }, schmuckOffen: 3, schmuckAngebot: ['eule'] });
+  chk(c.schmuckOffen === 3 && c.schmuckAngebot.length === 3 && !c.burgWahl.length && c.burg.teile === 3, 'meine burg: kaputtes Angebot wird neu erstellt ' + JSON.stringify(c));
+  const d = MB.zustandPruefen({ burg: { form: 'schloss', dach: 'rosa', teile: 12, schmuck: {} } });
+  chk(d.burg.teile === 0 && d.burg.form === 'schloss' && d.burg.dach === 'rosa', 'meine burg: zu viele Teile → von vorn, Form bleibt ' + JSON.stringify(d.burg));
   console.log('Meine Burg geprüft');
 }
 

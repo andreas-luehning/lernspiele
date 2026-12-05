@@ -23,14 +23,19 @@
 /* Schmale Zeile über dem Hinweis, damit die Rechnung (bis zu 5 Zahlen) die ganze Breite hat */
 .app .schatz { flex-direction: column; align-items: stretch; gap: 8px; }
 .burg-platz { display: flex; align-items: center; gap: 12px; flex: none; color: inherit; text-decoration: none; border-radius: 16px; }
-.burg-platz .mb-tisch { flex: none; width: 112px; aspect-ratio: 16 / 9; border-radius: 10px; }
+.burg-platz .mb-bild { flex: none; width: 104px; border-radius: 10px; border-width: 2px; }
+.burg-platz .mb-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .burg-platz .a-text { text-align: left; font-size: 1rem; }
-.burg-platz.pop .mb-tisch { animation: pop .7s ease; }
-.burg-platz.heute-fertig .mb-tisch { opacity: .45; filter: grayscale(.7); }
+.burg-platz.heute-fertig .mb-bild { opacity: .55; filter: grayscale(.6); }
+@media (max-width: 600px), (max-height: 700px) { .burg-platz .mb-bild { width: 76px; } }   /* Handy: der Tisch braucht die Höhe */
+.mb-punkte { display: flex; gap: 6px; }
+.mb-punkte i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: transparent; box-sizing: border-box; }
+.mb-punkte i.voll { background: var(--ink); animation: pop .5s ease; }
 .kiste-burg { width: 40px; height: 36px; display: block; }
-.kiste-burg .kb-turm { fill: #2E9BFF; fill-opacity: .45; stroke: #2E9BFF; stroke-width: 2; }
-.kiste-burg .kb-mitte { fill: #FFC400; fill-opacity: .45; stroke: #e0a800; stroke-width: 2; }
-.kiste-burg .kb-dach { fill: #FF3D5A; fill-opacity: .55; stroke: #FF3D5A; stroke-width: 2; stroke-linejoin: round; }
+.kiste-burg path, .kiste-burg rect { stroke: #3a4675; stroke-width: 1.6; stroke-linejoin: round; }
+.kiste-burg .kb-turm, .kiste-burg .kb-mitte { fill: #f3d79e; }
+.kiste-burg .kb-dach { fill: #ff8fb8; }
+.kiste-burg .kb-tor { fill: #b7794a; }
 .kiste.pop .kiste-burg { animation: pop .7s ease; }
 
 /* Acryl wirkt wie ein Farbfilter über dem Licht des Tisches: Farbe multipliziert sich mit der Platte */

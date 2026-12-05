@@ -1,98 +1,106 @@
-// „Meine Burg“: Bilder und Aussuchen (DOM). Gebraucht im Spiel (burgen/) und auf der Belohnungsseite (meine-burg/).
-// Regeln: docs/burgen.md („Belohnung: Meine Burg“). Alle Texte mit textContent, keine gespeicherten Daten als HTML.
-import { anordnen } from './burg-logik.js';
-import { burgSvg } from './burg.js';
-import { svg } from '../leuchttisch/steine.js';
-import { BAUWERK, FARBNAME, burgAusBauwerken, waehlen, nochBauwerke } from './meine-burg-logik.js';
+// „Meine Burg“: Oberfläche zum Aussuchen (nächste Burg, Schmuck) und Burg-Bilder. Gebraucht im Spiel (burgen/, als Fenster)
+// und auf der Belohnungsseite (meine-burg/, direkt auf der Seite). Regeln: docs/burgen.md. Texte nur mit textContent.
+import { burgSvg, schmuckSvg, DACHNAME } from './meine-burg-bild.js';
+import { FORM, MATERIAL, SCHMUCK_INFO, ANZAHL_TEILE, burgWaehlen, schmuckWaehlen, nochTeile } from './meine-burg-logik.js';
 
 const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text != null) e.textContent = text; return e; };
-export const bauwerkName = b => `${BAUWERK[b.art].name}, ${FARBNAME[b.farbe] || ''}`.replace(/, $/, '');
-const bauwerkeText = n => n === 1 ? 'Noch 1 Bauwerk' : `Noch ${n} Bauwerke`;
-export { bauwerkeText };
+export const teileText = n => n === 1 ? 'Noch 1 Bauteil' : `Noch ${n} Bauteile`;
+export const burgName = b => `${FORM[b.form].name} aus ${MATERIAL[b.material].name}`;
 
-/**
- * Burg aus Bauwerken als Bild auf einem kleinen Leuchttisch. neu: Nummer des Bauwerks, das gerade dazukam (leuchtet kurz auf).
- * Ohne Bauwerke: leerer Tisch mit gestricheltem Boden („Hier wächst deine Burg“).
- */
-export function burgBild(bauwerke, { neu = -1, label = '' } = {}) {
-  const tisch = el('div', 'mb-tisch');
-  if (!bauwerke.length) {
-    const s = svg('svg', { viewBox: '0 0 200 100', class: 'tisch-svg mb-leer', role: 'img', 'aria-label': label || 'Hier wächst deine Burg' });
-    s.append(svg('line', { x1: 20, y1: 82, x2: 180, y2: 82 }));
-    tisch.append(s);
-    return tisch;
-  }
-  const s = burgSvg(anordnen(burgAusBauwerken(bauwerke)));
-  s.setAttribute('aria-label', label || `Burg aus ${bauwerke.length === 1 ? 'einem Bauwerk' : bauwerke.length + ' Bauwerken'}`);
-  if (neu >= 0) s.querySelectorAll(`.teil[data-bereich="${neu}"]`).forEach(t => t.classList.add('mb-neu'));
-  tisch.append(s);
-  return tisch;
+/** Burg als Bild in einem Rahmen (.mb-bild). neu: Nummer des Bauteils, das gerade dazukam. */
+export function burgBild(b, opt = {}) {
+  const box = el('div', 'mb-bild');
+  box.append(burgSvg(b, opt));
+  return box;
+}
+/** Schmuckstück als Bild in einem Rahmen. */
+export function schmuckBild(id) {
+  const box = el('div', 'mb-bild mb-schmuck-rahmen');
+  box.append(schmuckSvg(id));
+  return box;
 }
 
-/** Ein einzelnes Bauwerk (Angebot, Album). */
-export const bauwerkBild = b => burgBild([b], { label: bauwerkName(b) });
-
-/** Drei Knöpfe zum Aussuchen. onWahl(i) bekommt die Nummer im Angebot. */
-export function wahlKnoepfe(angebot, onWahl) {
+/** Drei Knöpfe zum Aussuchen; jeder mit Bild und Namen. onWahl(i). */
+function knoepfe(eintraege, onWahl) {
   const box = el('div', 'mb-wahl');
-  angebot.forEach((b, i) => {
-    const k = el('button', 'mb-wahl-knopf'); k.type = 'button'; k.dataset.art = b.art;
-    k.setAttribute('aria-label', bauwerkName(b));
-    k.append(bauwerkBild(b), el('span', 'mb-wahl-name', BAUWERK[b.art].name));
+  eintraege.forEach(({ bild, name, label, wert }, i) => {
+    const k = el('button', 'mb-wahl-knopf'); k.type = 'button'; k.dataset.wert = wert;
+    k.setAttribute('aria-label', label);
+    k.append(bild, el('span', 'mb-wahl-name', name));
     k.addEventListener('click', () => { box.querySelectorAll('button').forEach(x => { x.disabled = true; }); onWahl(i); }, { once: true });
     box.append(k);
   });
   return box;
 }
-
-/** Nach dem Aussuchen: was passiert ist, als Bild und kurzer Satz (für Dialog und Seite). */
-export function wahlErgebnis(erg, z) {
-  const box = el('div', 'mb-ergebnis');
-  box.append(el('h2', null, erg.fertig ? 'Deine Burg ist fertig!' : 'Deine Burg wächst!'));
-  box.append(burgBild(erg.burg, { neu: erg.burg.length - 1 }));
-  box.append(el('p', null, erg.fertig ? 'Sie steht jetzt bei deinen fertigen Burgen. Jetzt beginnt eine neue.'
-    : `${bauwerkeText(nochBauwerke(z))}, dann ist sie fertig.`));
-  if (erg.neu) box.append(el('p', 'mb-album-neu', `Neu in deinem Album: ${BAUWERK[erg.bauwerk.art].name}.`));
-  return box;
-}
+const titel = t => { const h = el('h2', 'mb-titel', t); h.tabIndex = -1; return h; };
+const knopf = (text, f, klasse = 'btn primary') => { const k = el('button', klasse, text); k.type = 'button'; k.addEventListener('click', f); return k; };
 
 /**
- * Fenster zum Aussuchen (im Spiel, nach der Runde oder wenn noch etwas offen ist).
- * titel/text: Überschrift und Satz über den Bildern; nachher: Satz unter dem Ergebnis (z. B. „Deine Lernzeit ist um“).
- * speichern: speichert den Zustand; onAenderung: Spiel aktualisiert die kleine Burg.
+ * Was gerade zum Aussuchen offen ist, Schritt für Schritt in einen Behälter zeichnen:
+ * erst die fertige Burg (falls gerade fertig geworden), dann die nächste Burg, dann Schmuck.
+ * Nach jeder Wahl kurz zeigen, was passiert ist; ist noch etwas offen, geht es mit „Weiter“ zum nächsten Schritt.
+ * opt: { speichern, onAenderung, titel (erste Überschrift beim Schmuck, z. B. „Runde geschafft!“), fertigeBurg,
+ *        nachher (Satz am Schluss), ende (Knöpfe am Schluss) }.
  */
-export function wahlDialog(z, { speichern, onAenderung = () => {}, titel = 'Runde geschafft!', nachher = '', burgUrl = '../meine-burg/' }) {
+export function aussuchen(box, z, opt) {
+  let fertige = opt.fertigeBurg || null, ersterTitel = opt.titel || '';
+  const offen = () => z.burgWahl.length > 0 || z.schmuckOffen > 0;
+  const fokus = () => box.querySelector('.mb-titel')?.focus();
+  function wahlZeigen() {
+    const teile = [];
+    if (fertige) {
+      teile.push(titel('Deine Burg ist fertig!'), burgBild({ ...fertige, teile: ANZAHL_TEILE }, { label: burgName(fertige) + ', fertig' }),
+        el('p', null, 'Sie steht jetzt bei deinen fertigen Burgen.'));
+      fertige = null;
+    }
+    if (z.burgWahl.length) {
+      teile.push(titel(teile.length ? 'Welche Burg baust du als Nächstes?' : 'Welche Burg möchtest du bauen?'));
+      teile.push(knoepfe(z.burgWahl.map(w => ({ wert: w.form, name: FORM[w.form].name, label: `${FORM[w.form].name}, Dach ${DACHNAME[w.dach]}`,
+        bild: burgBild({ ...z.burg, form: w.form, dach: w.dach, teile: ANZAHL_TEILE, schmuck: {} }, { label: FORM[w.form].name }) })), i => {
+        const w = burgWaehlen(z, i); if (!w) return schritt();
+        opt.speichern(); opt.onAenderung?.({ burg: true });
+        ergebnisZeigen([titel('Los geht’s!'), burgBild(z.burg), el('p', null, `Du baust ${FORM[w.form].akk}. ${teileText(nochTeile(z))}, dann ist deine Burg fertig.`)]);
+      }));
+    } else if (z.schmuckOffen > 0) {
+      if (!teile.length && ersterTitel) teile.push(titel(ersterTitel), el('p', null, 'Such dir etwas für deine Burg aus.'));
+      else teile.push(titel('Such dir etwas für deine Burg aus!'));
+      ersterTitel = '';
+      teile.push(knoepfe(z.schmuckAngebot.map(id => ({ wert: id, name: SCHMUCK_INFO[id].name, label: SCHMUCK_INFO[id].name, bild: schmuckBild(id) })), i => {
+        const erg = schmuckWaehlen(z, i); if (!erg) return schritt();
+        opt.speichern(); opt.onAenderung?.({ schmuck: erg.id });
+        const e = [titel('Schön!'), burgBild(z.burg), el('p', null, `${SCHMUCK_INFO[erg.id].name}: jetzt an deiner Burg.`)];
+        if (erg.neu) e.push(el('p', 'mb-album-neu', 'Neu in deiner Schatztruhe!'));
+        ergebnisZeigen(e);
+      }));
+    }
+    return teile;
+  }
+  function ergebnisZeigen(teile) {
+    const k = el('div', 'knoepfe');
+    if (offen()) k.append(knopf('Weiter', schritt));
+    else { k.append(...(opt.ende?.() || [])); if (opt.nachher) teile.push(el('p', 'note', opt.nachher)); }
+    box.replaceChildren(...teile, ...(k.childElementCount ? [k] : []));
+    fokus();
+  }
+  function schritt() {
+    const teile = wahlZeigen();
+    if (!offen() && teile.length) return ergebnisZeigen(teile);    // nur die fertige Burg, nichts mehr zu wählen
+    box.replaceChildren(...teile);
+    fokus();
+  }
+  schritt();
+}
+
+/** Fenster im Spiel: zeigt alles, was offen ist; am Ende „Zu meiner Burg“ und „Weiter“. Gibt das Fenster zurück. */
+export function wahlDialog(z, { speichern, onAenderung, titel: t = '', nachher = '', fertigeBurg = null, burgUrl = '../meine-burg/' }) {
   const d = el('dialog', 'mb-dialog');
-  d.setAttribute('aria-labelledby', 'mb-dialog-titel');
-  const zu = () => { d.close(); d.remove(); };
   d.addEventListener('close', () => d.remove());
-  const aussuchen = (t) => {
-    const h = el('h2', null, t); h.id = 'mb-dialog-titel'; h.tabIndex = -1;   // Fokus auf die Überschrift, nicht auf das erste Bauwerk (sähe ausgewählt aus)
-    d.replaceChildren(h, el('p', null, 'Such dir ein Bauwerk für deine Burg aus.'), wahlKnoepfe(z.angebot, i => {
-      const erg = waehlen(z, i);
-      if (!erg) return zu();
-      speichern(); onAenderung(erg);
-      const e = wahlErgebnis(erg, z); e.querySelector('h2').id = 'mb-dialog-titel';
-      d.replaceChildren(e);
-      if (nachher && !z.offen) d.append(el('p', 'note', nachher));
-      const knoepfe = el('div', 'knoepfe');
-      if (z.offen > 0) {
-        const noch = el('button', 'btn primary', 'Noch eins aussuchen'); noch.type = 'button';
-        noch.addEventListener('click', () => { aussuchen('Du darfst noch ein Bauwerk aussuchen!'); d.querySelector('h2')?.focus(); });
-        knoepfe.append(noch);
-      } else {
-        const burg = el('a', 'btn', 'Zu meiner Burg'); burg.href = burgUrl;
-        const weiter = el('button', 'btn primary', 'Weiter'); weiter.type = 'button';
-        weiter.addEventListener('click', zu);
-        knoepfe.append(burg, weiter);
-      }
-      d.append(knoepfe);
-      knoepfe.querySelector('.primary')?.focus();
-    }));
-  };
-  aussuchen(titel);
   document.body.append(d);
+  aussuchen(d, z, { speichern, onAenderung, titel: t, fertigeBurg, nachher, ende: () => {
+    const burg = el('a', 'btn', 'Zu meiner Burg'); burg.href = burgUrl;
+    return [burg, knopf('Weiter', () => d.close())];
+  } });
   d.showModal();
-  d.querySelector('h2')?.focus();
+  d.querySelector('.mb-titel')?.focus();
   return d;
 }

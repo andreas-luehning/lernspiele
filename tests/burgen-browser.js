@@ -23,6 +23,9 @@ const SHOTS = process.env.SHOTS || '/tmp';
     await p.goto(BASE + '?probe'); await p.waitForTimeout(300);
     chk(await p.isVisible('.kachel[href="burgen/"]'), `${name}: im Probe-Modus ist die Burgen-Kachel da`);
     await p.click('.kachel[href="burgen/"]'); await p.waitForURL(/burgen/); await p.waitForTimeout(500);
+    // Beim ersten Besuch fragt „Meine Burg“, welche Burg das Kind bauen möchte (geprüft in tests/meine-burg-browser.js)
+    const ersteBurg = async () => { if (await p.$('dialog.mb-dialog[open]')) { await p.click('dialog .mb-wahl-knopf >> nth=0'); await p.click('dialog button.btn.primary'); await p.waitForTimeout(150); } };
+    await ersteBurg();
 
     // Was gerade gefragt ist und die richtige Antwort (aus dem Bild gezählt)
     const lage = () => p.evaluate(() => {
@@ -36,7 +39,7 @@ const SHOTS = process.env.SHOTS || '/tmp';
     const stat = () => p.evaluate(() => ['s-geloest', 's-gleich', 's-hilfe', 's-fehler'].map(id => +document.getElementById(id).textContent));
     const stufe = async i => { await p.click(`#stufen [data-stufe="${i}"]`); await p.waitForTimeout(250); };
     // Speicher von außen setzen: erst weg von den Burgen, sonst speichert die laufende Runde beim Verlassen den alten Stand
-    const speicherSetzen = async obj => { await p.goto(BASE); await p.evaluate(o => localStorage.setItem('lernspiele:probe:burgen', JSON.stringify(o)), obj); await p.goto(BASE + 'burgen/'); await p.waitForTimeout(400); };
+    const speicherSetzen = async obj => { await p.goto(BASE); await p.evaluate(o => localStorage.setItem('lernspiele:probe:burgen', JSON.stringify(o)), obj); await p.goto(BASE + 'burgen/'); await p.waitForTimeout(400); await ersteBurg(); };
 
     // Stufe 1 Klein (Standard)
     let L = await lage();

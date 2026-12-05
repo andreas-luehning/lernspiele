@@ -1,4 +1,4 @@
-/* Meine Burg: Kopfzeile, Aussuchen, angefangene Burg, fertige Burgen, Album (aufgebaut wie die Schatzkammer). */
+/* Meine Burg: Kopfzeile, Aussuchen, angefangene Burg, Schatztruhe, fertige Burgen, Album (aufgebaut wie die Schatzkammer). */
 .burg-seite {
   box-sizing: border-box; max-width: 1100px; margin: 0 auto; min-height: 100%;
   padding: 16px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px));
@@ -9,32 +9,52 @@
 .burg-seite h1 { font: 800 clamp(1.8rem, 5vw, 2.6rem) var(--display); margin: 0; line-height: 1; }
 .burg-seite .sub { margin: 4px 0 0; color: var(--muted); }
 .burg-seite h2 { font: 800 1.35rem var(--display); margin: 0 0 10px; }
+.burg-seite .hilfe { margin: -4px 0 10px; color: var(--muted); }
+.burg-seite .hilfe:empty { display: none; }
 
 .karte-gross { background: var(--sheet); border: 2px solid var(--rule); border-radius: 26px; padding: 16px 20px; box-shadow: 0 8px 0 var(--rule); }
+
+/* Aussuchen direkt auf der Seite (gleicher Ablauf wie das Fenster im Spiel) */
 .wahl-bereich { text-align: center; }
 .wahl-bereich .mb-wahl { max-width: 620px; margin: 0 auto; }
-.mb-ergebnis { margin-bottom: 14px; }
-.mb-ergebnis .mb-tisch { max-width: 480px; margin: 6px auto; }
-.mb-ergebnis p { margin: 6px 0; font-size: 1.1rem; }
+.wahl-bereich > .mb-bild { max-width: 360px; margin: 6px auto; }
+.wahl-bereich p { margin: 8px auto; font-size: 1.1rem; max-width: 40ch; }
+.wahl-bereich .note { color: var(--muted); }
+.wahl-bereich h2 ~ h2 { margin-top: 14px; }
+.wahl-bereich .knoepfe { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.wahl-bereich .btn { min-width: 150px; }
 
 .jetzt { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-.jetzt-bild { flex: 2 1 320px; }
+.jetzt-bild { flex: 2 1 320px; max-width: 520px; }
 .jetzt-text { flex: 1 1 220px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .jetzt-text h2 { margin: 0; }
 .jetzt-text p { margin: 0; color: var(--muted); font-size: 1.1rem; }
 .jetzt-text .btn { text-decoration: none; display: inline-flex; align-items: center; }
 
 .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
-#fertig.raster { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+#fertig.raster { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .karte { margin: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; background: var(--sheet); border: 2px solid var(--rule); border-radius: 20px; padding: 8px 8px 6px; }
-.karte .mb-tisch { aspect-ratio: 4 / 3; }
-.burg-karte .mb-tisch { aspect-ratio: 16 / 9; }
-.karte figcaption { font: 700 .9rem var(--body); color: var(--muted); text-align: center; }
+.karte figcaption, .karte .name { font: 700 .9rem var(--body); color: var(--muted); text-align: center; line-height: 1.2; }
 .karte.fehlt { background: transparent; border-style: dashed; }
 .karte.fehlt figcaption { font: 800 1.1rem var(--display); color: var(--muted); }
-.fehlt-bild { aspect-ratio: 4 / 3; display: grid; place-items: center; font: 800 2.2rem var(--display); color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.fehlt-bild { aspect-ratio: 1; display: grid; place-items: center; font: 800 2.2rem var(--display); color: color-mix(in srgb, var(--muted) 55%, transparent); }
 .album .reihe { grid-column: 1 / -1; margin: 10px 0 0; font: 800 1.05rem var(--display); }
+.album-teil { grid-column: 1 / -1; }
+.album-burgen { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
+.album-schmuck { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
 .leer { color: var(--muted); font-size: 1.05rem; margin: 0; grid-column: 1 / -1; }
+
+/* Schatztruhe: Knöpfe; was an der Burg ist, hat einen kräftigen Rahmen und einen Haken */
+.truhe { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.truhe-knopf { position: relative; cursor: pointer; min-height: 48px; font: inherit; color: var(--fg); box-shadow: 0 4px 0 var(--rule); touch-action: manipulation; }
+.truhe-knopf:active { translate: 0 3px; box-shadow: 0 1px 0 var(--rule); }
+.truhe-knopf:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.truhe-knopf[aria-pressed="true"] { border-color: var(--good); box-shadow: 0 4px 0 var(--good); }
+.truhe-knopf[aria-pressed="true"] .name { color: var(--good); }
+.truhe-knopf[aria-pressed="true"]::after {
+  content: "✓"; position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--good); color: #fff; font: 800 1rem var(--display);
+}
 
 .fortschritt { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-weight: 700; }
 .balken { flex: 1; max-width: 360px; height: 14px; border-radius: 999px; background: var(--rule); overflow: hidden; }

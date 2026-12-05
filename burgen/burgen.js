@@ -1,5 +1,6 @@
 // Burgen (Probe-Version): Stufen, Burg zeigen, Frage, Antwort tippen oder schreiben, „Zeig mir's“, automatisch weiter.
-// Runde und Lernzeit wie am Leuchttisch; Belohnung „Meine Burg“ (ein Bauwerk pro fertiger Runde, selbst ausgesucht).
+// Runde und Lernzeit wie am Leuchttisch; Belohnung „Meine Burg“: richtige Burgen bauen Bauteil für Bauteil eine gezeichnete Burg,
+// eine fertige Runde bringt ein Schmuckstück zum Aussuchen.
 // Statistik je Stufe für Erwachsene im „?“. Regeln: docs/burgen.md.
 import { lesen, schreiben } from '../gemeinsam/speicher.js';
 import { platte } from '../leuchttisch/steine.js';
@@ -9,8 +10,8 @@ import { eingabeEinrichten } from '../gemeinsam/eingabe.js';
 import { Runde, uhrText, PROBE } from '../gemeinsam/runde.js';
 import { STUFEN, neueBurg, anordnen, antworten, frageWaehlen, geloestZaehlen } from './burg-logik.js';
 import { burgSvg, zaehlPlakette, zaehlRing, funkelStern, lichtAus } from './burg.js';
-import { SPEICHER, zustandPruefen, BAUWERKE_WAHL, MIN_RICHTIG, geloestInRunde, rundeBeendenBurg, nochBauwerke } from './meine-burg-logik.js';
-import { burgBild, wahlDialog, bauwerkeText } from './meine-burg.js';
+import { SPEICHER, zustandPruefen, SCHRITTE_WAHL, MIN_RICHTIG, geloestInRunde, rundeBeendenBurg, richtigeBurg, schritteSetzen, nochTeile, materialDerStufe } from './meine-burg-logik.js';
+import { burgBild, wahlDialog, teileText } from './meine-burg.js';
 
 const $ = id => document.getElementById(id);
 const tisch = $('tisch');
@@ -100,8 +101,10 @@ function pruefen(wert, knopf) {
   if (wert === frage.antwort) {
     geloest = true; knopf?.classList.add('richtig'); feld()?.el.classList.add('ok');
     geloestZaehlen(stat(), { fehler, hilfe });
-    if (runde.laeuft) geloestInRunde(zustand);     // zählt für das Bauwerk am Ende der Runde
+    let bau = null;
+    if (runde.laeuft) { geloestInRunde(zustand); bau = richtigeBurg(zustand); }   // Bauteile nur während einer Runde
     speichern(); statistikZeigen();
+    if (bau?.teil) gebaut(bau); else if (bau) burgZeigen();   // sonst nur ein Punkt mehr
     if (frage.art === 'turm') zeigeHinweis(`Stimmt! Ein Turm hat ${wert} Bausteine.`, 'good');
     else if (frage.art === 'farbe') zeigeHinweis(`Stimmt! Es sind ${wert} ${frage.wort} Bausteine.`, 'good');
     else zeigeRechnung(true, `Stimmt! Zusammen ${burg.total}.`, 'good');
@@ -213,37 +216,50 @@ function stufenZeigen() {
 }
 document.querySelectorAll('#stufen button').forEach(b => b.addEventListener('click', () => {
   const i = +b.dataset.stufe; if (zeigt || !STUFEN[i] || i === zustand.stufe) return;
-  zustand.stufe = i; speichern(); verlauf = [];
+  zustand.stufe = i; zustand.burg.material = materialDerStufe(i); speichern(); verlauf = []; burgZeigen();   // Material folgt der Stufe
   stufenZeigen(); statistikZeigen(); neu();
 }));
 // „Zeig mir's“ startet keine Runde (das tut nur eine Antwort), setzt aber eine laufende Runde nach einer Pause fort
 $('b-hilfe').addEventListener('click', () => { if (runde.laeuft) aktiv(); zeigMirs(); });
 $('b-neu').addEventListener('click', () => { if (zustand.runde?.zeitUm) runde.beenden(); neu(); });
-document.querySelectorAll('#bauwerke button').forEach(b => b.addEventListener('click', () => {
-  const n = +b.dataset.bauwerke; if (!BAUWERKE_WAHL.includes(n)) return;
-  zustand.bauwerkeProBurg = n; speichern(); bauwerkeZeigen(); burgZeigen();   // angefangene und fertige Burgen bleiben gültig
+document.querySelectorAll('#schritte button').forEach(b => b.addEventListener('click', () => {
+  const n = +b.dataset.schritte; if (!SCHRITTE_WAHL.includes(n)) return;
+  schritteSetzen(zustand, n); speichern(); schritteZeigen(); burgZeigen();   // angefangene und fertige Burgen bleiben gültig
 }));
-function bauwerkeZeigen() { document.querySelectorAll('#bauwerke button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.bauwerke === zustand.bauwerkeProBurg))); }
+function schritteZeigen() { document.querySelectorAll('#schritte button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.schritte === zustand.schritteProTeil))); }
 
-/* ---------- Meine Burg: klein unten, Knopf oben, Aussuchen nach der Runde ---------- */
+/* ---------- Meine Burg: klein unten (wächst mit), Knopf oben, Aussuchen ---------- */
 const burgUrl = '../meine-burg/' + (PROBE ? '?probe' : '');   // Probe-Modus bleibt erhalten
 $('kiste').href = $('burg-platz').href = burgUrl;
-function burgZeigen(neuIdx = -1) {
+function burgZeigen(neuNr = -1) {
   const platz = $('burg-platz');
-  const fertig = !runde.laeuft && !runde.heuteMoeglich;       // Lernzeit für heute um: es kommen keine Bauwerke dazu
+  const fertig = !runde.laeuft && !runde.heuteMoeglich;       // Lernzeit für heute um: es kommen keine Bauteile dazu
   platz.classList.toggle('heute-fertig', fertig);
   const text = document.createElement('span'); text.className = 'a-text';
-  text.textContent = fertig ? 'Morgen baust du weiter!'
-    : zustand.meineBurg.length ? `${bauwerkeText(nochBauwerke(zustand))}, dann ist deine Burg fertig.` : 'Hier wächst deine Burg.';
-  platz.replaceChildren(burgBild(zustand.meineBurg, { neu: neuIdx }), text);
+  text.textContent = fertig ? 'Morgen baust du weiter!' : `${teileText(nochTeile(zustand))}, dann ist deine Burg fertig.`;
+  const rechts = document.createElement('span'); rechts.className = 'mb-text';
+  rechts.append(text);
+  if (!fertig && zustand.schritteProTeil > 1) {             // Punkte: so viele richtige Burgen fehlen noch bis zum nächsten Bauteil
+    const punkte = document.createElement('span'); punkte.className = 'mb-punkte'; punkte.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < zustand.schritteProTeil; i++) { const p = document.createElement('i'); if (i < zustand.fortschritt) p.className = 'voll'; punkte.append(p); }
+    rechts.append(punkte);
+  }
+  platz.replaceChildren(burgBild(zustand.burg, { neu: neuNr }), rechts);
   $('kistezahl').textContent = String(zustand.burgenFertig.length);
 }
-function aussuchen(titel, nachher = '') {
-  if (!zustand.offen || document.querySelector('dialog.mb-dialog')) return;   // nie zwei Fenster übereinander
-  wahlDialog(zustand, { speichern, titel, nachher, burgUrl, onAenderung: erg => {
-    burgZeigen(erg.fertig ? -1 : zustand.meineBurg.length - 1);
-    if (erg.fertig) { const k = $('kiste'); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); }
-  } });
+/** Ein Bauteil kam dazu: es fliegt in die kleine Burg; ist die Burg fertig, gibt es das Fenster mit der fertigen Burg. */
+function gebaut(bau) {
+  if (bau.fertig) {
+    burgZeigen();
+    const k = $('kiste'); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop');
+    aussuchen({ fertigeBurg: bau.burg });
+  } else burgZeigen(bau.nr);
+}
+/** Fenster zum Aussuchen (nächste Burg, Schmuck), nie zwei übereinander. */
+function aussuchen({ titel = '', nachher = '', fertigeBurg = null } = {}) {
+  if (document.querySelector('dialog.mb-dialog')) return;
+  if (!fertigeBurg && !zustand.burgWahl.length && !zustand.schmuckOffen) return;
+  wahlDialog(zustand, { speichern, titel, nachher, burgUrl, fertigeBurg, onAenderung: () => burgZeigen() });
 }
 
 /* ---------- Runde und Lernzeit (wie am Leuchttisch, eigener Rundenstand im Burgen-Speicher) ---------- */
@@ -267,10 +283,10 @@ const runde = new Runde({
   onEnde: erg => {
     burgZeigen();
     const lernzeit = erg.lernzeitUm ? ' ' + LERNZEIT_UM : '';
-    if (erg.bauwerk) {
+    if (erg.schmuck) {
       rundenNachricht = 'Geschafft! 5 Minuten geübt.' + lernzeit;
-      aussuchen('Runde geschafft!', erg.lernzeitUm ? LERNZEIT_UM : 'Willst du noch eine Runde? Zähl einfach weiter.');
-    } else rundenNachricht = `Gut gemacht! Für ein neues Bauwerk brauchst du ${MIN_RICHTIG} richtige Burgen. Das schaffst du beim nächsten Mal!` + lernzeit;
+      aussuchen({ titel: 'Runde geschafft!', nachher: erg.lernzeitUm ? LERNZEIT_UM : 'Willst du noch eine Runde? Zähl einfach weiter.' });
+    } else rundenNachricht = `Gut gemacht! Für ein Schmuckstück brauchst du ${MIN_RICHTIG} richtige Burgen. Das schaffst du beim nächsten Mal!` + lernzeit;
     if (burg && !geloest) { zeigeHinweis(rundenNachricht, 'good'); rundenNachricht = ''; }   // sonst zeigt ihn die nächste Burg
   },
 });
@@ -282,10 +298,11 @@ new ResizeObserver(() => feld()?.groesseAnpassen()).observe(tisch);
 new MutationObserver(alleNeuZeichnen).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 stufenZeigen();
-bauwerkeZeigen();
+schritteZeigen();
 statistikZeigen();
 runde.tick();
 burgZeigen();
 neu();
 eingabe.zeigen();
-if (zustand.offen > 0) aussuchen('Du darfst dir ein Bauwerk aussuchen!');   // z. B. nach der Runde die Seite verlassen
+// Offenes Aussuchen (erster Besuch: welche Burg? oder nach der Runde die Seite verlassen)
+aussuchen({ titel: zustand.schmuckOffen ? 'Du darfst dir etwas aussuchen!' : '' });

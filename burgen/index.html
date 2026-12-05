@@ -43,9 +43,11 @@
       <div class="uhr" id="uhr" role="timer" aria-label="Restzeit"><span id="uhrzeit">5:00</span><div class="sand" aria-hidden="true"><i id="sand"></i></div></div>
       <a class="kiste" id="kiste" href="../meine-burg/" aria-label="Zu meiner Burg">
         <svg class="kiste-burg" viewBox="0 0 40 36" aria-hidden="true">
-          <rect class="kb-turm" x="3" y="12" width="9" height="22" rx="2"/><rect class="kb-turm" x="28" y="12" width="9" height="22" rx="2"/>
-          <rect class="kb-mitte" x="13" y="18" width="14" height="16" rx="2"/>
-          <path class="kb-dach" d="M7.5 3 L13 12 H2 Z M32.5 3 L38 12 H27 Z M20 10 L28 18 H12 Z"/>
+          <path class="kb-dach" d="M8 2 L13 12 H3 Z M32 2 L37 12 H27 Z M20 0 L25.5 9 H14.5 Z"/>
+          <rect class="kb-turm" x="4" y="12" width="8" height="22" rx="1.5"/><rect class="kb-turm" x="28" y="12" width="8" height="22" rx="1.5"/>
+          <rect class="kb-turm" x="15.5" y="9" width="9" height="12" rx="1.5"/>
+          <rect class="kb-mitte" x="11" y="18" width="18" height="16" rx="1.5"/>
+          <path class="kb-tor" d="M17 34 V28 A3 3 0 0 1 23 28 V34 Z"/>
         </svg>
         <span id="kistezahl">0</span>
       </a>
@@ -81,16 +83,16 @@
     </div>
     <p>Beim Schreiben läuft die Zahlenerkennung auf dem Gerät, es wird nichts übertragen oder gespeichert. Leiste rechts ist für Rechtshänder bequemer, links für Linkshänder. „Bewegt“: weiche Lichtflecken wandern langsam unter dem Tisch; auf der dunklen Seite bei „Versteckt“ bleibt es dunkel.</p>
     <p>„Zeig mir's“ zeigt den Weg, aber nie das Ergebnis. Fehler kosten nichts.</p>
-    <p><b>Belohnung „Meine Burg“:</b> Die Uhr zählt zur gemeinsamen Lernzeit aller Spiele. Eine fertige 5-Minuten-Runde mit mindestens 2 richtig gelösten Burgen bringt ein Bauwerk: Das Kind sucht sich einen Turm, eine Mauer oder ein Mittelteil aus. Ist die Burg voll, kommt sie zu den fertigen Burgen. Ist die Lernzeit für heute um, geht freies Üben ohne Bauwerke.</p>
+    <p><b>Belohnung „Meine Burg“:</b> Die Uhr zählt zur gemeinsamen Lernzeit aller Spiele. Während einer Runde bauen richtig gelöste Burgen eine gezeichnete Burg, Bauteil für Bauteil (10 Bauteile). Ist sie fertig, geht das Licht an, sie kommt zu den fertigen Burgen, und das Kind sucht die nächste aus (Märchenschloss, Ritterburg, Wasserburg). Das Material folgt der Stufe: Sandstein, Backstein, Marmor, Kristall. Eine fertige 5-Minuten-Runde mit mindestens 2 richtigen Burgen bringt ein Schmuckstück zum Aussuchen (Fahne, Tier oder Fantasie). Ist die Lernzeit für heute um, geht freies Üben ohne Bauteile.</p>
     <div class="einst">
-      <span>Bauwerke pro Burg</span>
-      <div class="seg" id="bauwerke" role="group" aria-label="Bauwerke pro Burg">
-        <button type="button" data-bauwerke="5" aria-pressed="false">5</button>
-        <button type="button" data-bauwerke="7" aria-pressed="true">7</button>
-        <button type="button" data-bauwerke="10" aria-pressed="false">10</button>
+      <span>Richtige Burgen pro Bauteil</span>
+      <div class="seg" id="schritte" role="group" aria-label="Richtige Burgen pro Bauteil">
+        <button type="button" data-schritte="1" aria-pressed="false">1</button>
+        <button type="button" data-schritte="2" aria-pressed="true">2</button>
+        <button type="button" data-schritte="3" aria-pressed="false">3</button>
       </div>
     </div>
-    <p>Eine Runde bringt ein Bauwerk; mit 7 Bauwerken dauert eine Burg bei einer Runde am Tag etwa eine Woche. Angefangene und fertige Burgen bleiben, wie sie sind.</p>
+    <p>Mit 2 kommen in einer Runde etwa 3 bis 5 Bauteile dazu; eine Burg ist dann nach 2 bis 3 Runden fertig. Angefangene und fertige Burgen bleiben, wie sie sind.</p>
     <p><b>Statistik</b> für die gewählte Stufe (bleibt auf dem Gerät; „Probe zurücksetzen“ auf der Startseite löscht sie):</p>
     <dl class="statistik" id="statistik" aria-label="Statistik">
       <div><dt>gelöst</dt><dd id="s-geloest">0</dd></div>

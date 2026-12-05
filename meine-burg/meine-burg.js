@@ -1,9 +1,11 @@
-// Meine Burg (Belohnungsseite der Burgen): Bauwerk aussuchen (falls offen), angefangene Burg, fertige Burgen, Sammelalbum.
-// Liest und schreibt den Burgen-Speicher nur über speicher.js (geprüft mit zustandPruefen). Regeln: docs/burgen.md.
+// Meine Burg (Belohnungsseite der Burgen): Aussuchen (falls offen), angefangene Burg, Schatztruhe (Schmuck an- und ablegen),
+// fertige Burgen, Sammelalbum (12 Burgen, 12 Schmuckstücke). Liest und schreibt den Burgen-Speicher nur über speicher.js
+// (geprüft mit zustandPruefen). Texte nur mit textContent. Regeln: docs/burgen.md.
 import { lesen, schreiben } from '../gemeinsam/speicher.js';
 import { PROBE } from '../gemeinsam/probe.js';
-import { SPEICHER, zustandPruefen, BAUWERKE, GRUPPEN, gefundeneArten, waehlen, nochBauwerke } from '../burgen/meine-burg-logik.js';
-import { burgBild, bauwerkBild, wahlKnoepfe, wahlErgebnis, bauwerkeText } from '../burgen/meine-burg.js';
+import { SPEICHER, zustandPruefen, FORMEN, MATERIALIEN, SCHMUCK, SCHMUCK_GRUPPEN, SCHMUCK_INFO, ANZAHL_TEILE,
+  schmuckAnlegen, nochTeile, gefundeneBurgen } from '../burgen/meine-burg-logik.js';
+import { burgBild, schmuckBild, burgName, teileText, aussuchen } from '../burgen/meine-burg.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text != null) e.textContent = text; return e; };
@@ -12,32 +14,40 @@ const speichern = () => schreiben('burgen', z);
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // nie mit veraltetem Stand
 if (PROBE) $('b-spiel').href = '../burgen/?probe';
 
-/* ---------- Aussuchen (nur wenn ein Bauwerk offen ist) ---------- */
-function wahlZeigen(ergebnis = null) {
-  const box = $('wahl'), inhalt = $('wahl-inhalt');
-  box.hidden = !z.offen && !ergebnis;
-  if (box.hidden) return;
-  const teile = [];
-  $('t-wahl').hidden = !!ergebnis;                  // nach dem Aussuchen steht oben, was passiert ist
-  if (ergebnis) teile.push(wahlErgebnis(ergebnis, z));
-  if (z.offen) {
-    if (ergebnis) teile.push(el('h2', null, 'Du darfst noch ein Bauwerk aussuchen!'));
-    teile.push(el('p', null, 'Tipp ein Bauwerk an. Es kommt an deine Burg.'));
-    teile.push(wahlKnoepfe(z.angebot, i => {
-      const erg = waehlen(z, i);
-      if (!erg) return wahlZeigen();
-      speichern(); allesZeigen(erg);
-    }));
-  }
-  inhalt.replaceChildren(...teile);
+/* ---------- Aussuchen (nur wenn etwas offen ist): direkt auf der Seite ---------- */
+function wahlZeigen() {
+  const box = $('wahl');
+  if (!z.burgWahl.length && !z.schmuckOffen) return;
+  box.hidden = false;
+  aussuchen(box, z, {
+    speichern, titel: z.schmuckOffen ? 'Du darfst dir etwas aussuchen!' : '',
+    onAenderung: () => { jetztZeigen(); truheZeigen(); albumZeigen(); },
+    ende: () => { const k = el('button', 'btn primary', 'Fertig'); k.type = 'button'; k.addEventListener('click', () => { box.hidden = true; box.replaceChildren(); $('t-jetzt').scrollIntoView({ block: 'nearest' }); }); return [k]; },
+  });
 }
 
-/* ---------- Angefangene Burg ---------- */
+/* ---------- Angefangene Burg, groß ---------- */
 function jetztZeigen() {
-  $('jetzt').replaceChildren(burgBild(z.meineBurg));
-  $('jetzt-text').textContent = z.meineBurg.length
-    ? `${bauwerkeText(nochBauwerke(z))}, dann ist sie fertig.`
-    : 'Nach jeder fertigen Runde bei den Burgen suchst du dir ein Bauwerk aus. So wächst deine Burg.';
+  $('jetzt').replaceChildren(burgBild(z.burg));
+  $('t-jetzt').textContent = { schloss: 'Dein Märchenschloss', ritter: 'Deine Ritterburg', wasser: 'Deine Wasserburg' }[z.burg.form] || 'Deine Burg';
+  $('jetzt-text').textContent = z.burg.teile
+    ? `${teileText(nochTeile(z))}, dann ist sie fertig. Jede richtige Burg im Spiel hilft beim Bauen.`
+    : 'Zähl Burgen im Spiel. Mit jeder richtigen Burg wächst sie, Bauteil für Bauteil.';
+}
+
+/* ---------- Schatztruhe: Antippen setzt ein Stück an die Burg oder nimmt es ab (je Gruppe eins) ---------- */
+function truheZeigen() {
+  const box = $('truhe');
+  $('truhe-hilfe').textContent = z.truhe.length ? 'Tipp etwas an. Es kommt an deine Burg. Nochmal tippen nimmt es ab.' : '';
+  if (!z.truhe.length) { box.replaceChildren(el('p', 'leer', 'Nach jeder fertigen Runde suchst du dir hier etwas Schönes für deine Burg aus.')); return; }
+  box.replaceChildren(...SCHMUCK.filter(s => z.truhe.includes(s.id)).map(s => {
+    const k = el('button', 'karte truhe-knopf'); k.type = 'button'; k.dataset.id = s.id;
+    const dran = z.burg.schmuck[s.gruppe] === s.id;
+    k.setAttribute('aria-pressed', String(dran));
+    k.append(schmuckBild(s.id), el('span', 'name', s.name));
+    k.addEventListener('click', () => { schmuckAnlegen(z, s.id); speichern(); jetztZeigen(); truheZeigen(); $('truhe').querySelector(`[data-id="${s.id}"]`)?.focus(); });
+    return k;
+  }));
 }
 
 /* ---------- Fertige Burgen, neueste zuerst ---------- */
@@ -46,33 +56,47 @@ function fertigZeigen() {
   $('anzahl').textContent = n === 0 ? 'Deine erste Burg' : n === 1 ? '1 Burg fertig' : `${n} Burgen fertig`;
   const box = $('fertig');
   if (!n) { box.replaceChildren(el('p', 'leer', 'Hier stehen deine fertigen Burgen.')); return; }
-  box.replaceChildren(...[...z.burgenFertig].reverse().map((b, i) => {
+  box.replaceChildren(...[...z.burgenFertig].reverse().map(b => {
     const k = el('figure', 'karte burg-karte');
-    k.append(burgBild(b, { label: `Burg Nummer ${n - i}` }), el('figcaption', null, `Burg ${n - i}`));
+    k.append(burgBild({ ...b, teile: ANZAHL_TEILE }, { label: burgName(b) }), el('figcaption', null, burgName(b)));
     return k;
   }));
 }
 
-/* ---------- Album: alle 12 Bauwerke, gefundene in Farbe, fehlende als „?“ ---------- */
+/* ---------- Album: 12 Burgen (Form × Material) und 12 Schmuckstücke; fehlende als „?“ ---------- */
+const fehlt = () => {
+  const k = el('figure', 'karte fehlt'), leer = el('div', 'fehlt-bild', '?');
+  leer.setAttribute('aria-hidden', 'true'); k.setAttribute('aria-label', 'Noch nicht gefunden');
+  k.append(leer, el('figcaption', null, '?'));
+  return k;
+};
 function albumZeigen() {
-  const da = gefundeneArten(z);
-  $('album-zahl').textContent = `${da.size} von ${BAUWERKE.length} gefunden`;
-  $('album-balken').style.width = (da.size / BAUWERKE.length * 100) + '%';
-  // Die Farbe im Album: wie das Kind das Bauwerk zuletzt gebaut hat
-  const farbe = new Map([...z.burgenFertig.flat(), ...z.meineBurg].map(b => [b.art, b.farbe]));
-  const teile = [];
-  for (const g of GRUPPEN) {
-    teile.push(el('h3', 'reihe', g.name));
-    for (const b of BAUWERKE.filter(x => x.typ === g.typ)) {
-      const hat = da.has(b.art);
-      const k = el('figure', 'karte' + (hat ? '' : ' fehlt'));
-      if (hat) k.append(bauwerkBild({ art: b.art, farbe: farbe.get(b.art) }), el('figcaption', null, b.name));
-      else { const leer = el('div', 'fehlt-bild', '?'); leer.setAttribute('aria-hidden', 'true'); k.append(leer, el('figcaption', null, '?')); k.setAttribute('aria-label', 'Noch nicht gefunden'); }
-      teile.push(k);
+  const da = gefundeneBurgen(z), gesamt = FORMEN.length * MATERIALIEN.length + SCHMUCK.length;
+  const zahl = da.size + z.truhe.length;
+  $('album-zahl').textContent = `${zahl} von ${gesamt} gefunden`;
+  $('album-balken').style.width = (zahl / gesamt * 100) + '%';
+  const letzte = new Map(z.burgenFertig.map(b => [b.form + ':' + b.material, b]));   // so, wie das Kind sie zuletzt gebaut hat
+  // Burgen: eine Zeile je Material (Sandstein, Backstein, Marmor, Kristall), eine Spalte je Form
+  const burgen = el('div', 'raster album-teil album-burgen');
+  for (const m of MATERIALIEN) for (const f of FORMEN) {
+    const b = letzte.get(f.id + ':' + m.id);
+    if (!b) { burgen.append(fehlt()); continue; }
+    const k = el('figure', 'karte burg-karte');
+    k.append(burgBild({ ...b, teile: ANZAHL_TEILE, schmuck: {} }, { label: burgName(b) }), el('figcaption', null, burgName(b)));
+    burgen.append(k);
+  }
+  const teile = [el('h3', 'reihe', 'Burgen'), burgen];
+  for (const g of SCHMUCK_GRUPPEN) {
+    const reihe = el('div', 'raster album-teil album-schmuck');
+    for (const s of SCHMUCK.filter(x => x.gruppe === g.id)) {
+      if (!z.truhe.includes(s.id)) { reihe.append(fehlt()); continue; }
+      const k = el('figure', 'karte');
+      k.append(schmuckBild(s.id), el('figcaption', null, SCHMUCK_INFO[s.id].name));
+      reihe.append(k);
     }
+    teile.push(el('h3', 'reihe', g.name), reihe);
   }
   $('album').replaceChildren(...teile);
 }
 
-function allesZeigen(ergebnis = null) { wahlZeigen(ergebnis); jetztZeigen(); fertigZeigen(); albumZeigen(); }
-allesZeigen();
+wahlZeigen(); jetztZeigen(); truheZeigen(); fertigZeigen(); albumZeigen();
