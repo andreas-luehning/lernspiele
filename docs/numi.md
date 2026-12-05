@@ -40,6 +40,14 @@ Stand: 05.12.2026. Branch: `numi-einbauen`. Aufgabe 4 in `sprint.md`; die dortig
 - **Zustand:** ein Objekt, das nur verändert wird (`gemeinsam/runde.js` hält es fest und schreibt die Runde hinein); React zeichnet danach neu.
 - Behoben nebenbei aus Numis `BUGS.md`: B-24 (Header bei jedem Zeichnen neu), B-25 (Styles in jedem Bildschirm), B-26 (Serie mit `aria-live`); B-12, B-18, B-28, B-29 sind mit Vorlesen und Minuten-Uhr entfallen.
 
+## Für später notiert (Lehrkraft, 05.12.)
+
+- **Kugeln über dem Verlauf (Variante B):** Numis Himmel bleibt, darüber die drei Kugeln an denselben Stellen wie auf den anderen Seiten (links oben, rechts oben, rechts unten), aber **weiß und halb durchsichtig** (hell etwa 30–45 % Deckkraft). Im Nachtmodus deutlich blasser (etwa 5–8 %), sonst stechen sie heraus (Skizze vom 05.12. war nachts zu hell). Variante A (die farbigen Kugeln der anderen Seiten) wurde nicht gewählt. Technisch: `.app`-Hintergrund in `numi/numi.css` = drei `radial-gradient` + `var(--n-himmel)`, Kugelfarben als Tokens hell/dunkel.
+- **Numi-Kachel auf der Startseite ohne Verlauf:** wieder weiß wie die anderen Kacheln (den kleinen Himmel `k-himmel` in `index.html`/`startseite.css` entfernen). Die Kugeln schlagen die Brücke, die Kachel muss nichts ankündigen.
+- **Teil 2 – Schreiben** (siehe Entscheidung 8 und Ablauf): statt der vier Knöpfe ein großes Schreibfeld, Baustein `gemeinsam/eingabe.js` wie am Leuchttisch und bei den Burgen; Erkennung 0–20, „Deutsche Schreibschrift“ gilt mit; Runde startet erst mit der ersten erkannten Zahl; falsche Antwort: kurz wackeln, Feld leeren. Noch zu entscheiden: Stellen die Erwachsenen tippen/schreiben ein (Vorschlag, wie Leuchttisch) oder wählt das Kind?
+- **Numis Freunde wie Garten und Schatzkammer:** eigene Ansicht, erreichbar über einen Bild-Knopf in Numis Kopfzeile (an der Stelle des Garten-Knopfs im Zehnerweg). Vorerst **keine eigene Kachel** auf der Startseite (noch zu bestätigen), siehe nächster Punkt.
+- **Startseite später nach Welten ordnen (alle Spiele):** Heute stehen Spiele und Sammlungen gleichberechtigt als Kacheln da; die Schatzkammer wirkt wie ein eigenes Spiel. Idee: Jede Kachel ist ein Spiel mit einem kleinen runden Sammel-Knopf darauf (Schnecke am Zehnerweg, Truhe am Leuchttisch, Freund bei Numi, später Burgen). Alternative: Reihe „Spielen“ und Reihe „Sammeln“. Guter Zeitpunkt: wenn die Burgen ihre Belohnung bekommen. Noch zu entscheiden.
+
 ## Ablauf
 
 1. **Teil 1 – Umzug mit Tippen (erledigt, 05.12.):** `numi/` anlegen (`index.html`, `app.js`, `vendor/`, nötige Symbole); Inline-Skript und -Style in eigene Dateien; CSP-, Referrer- und Robots-Meta wie `zehnerweg/index.html`; Numis Service Worker weglassen (`gemeinsam/app.js` und `sw.js` nutzen, Dateien in `DATEIEN`, `VERSION` erhöhen); Vorlesen und Minuten-Uhr ausbauen; Runde, Lernzeit, Speicher, Theme anschließen; Kachel im Probe-Modus.

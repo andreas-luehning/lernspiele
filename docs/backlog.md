@@ -36,6 +36,14 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 - [ ] **Torbögen begrenzen, falls es beim Ausprobieren stört:** Bisher gibt es kein Limit (Tor, Fenster und Hochkant-Bögen zusammen: im Schnitt 1–2 pro Burg, selten 7 bis 10; Messung 30.11.). Ein echtes Set hat nur wenige Torbögen; Vorschlag höchstens 4–5 pro Burg, sonst Burg neu würfeln oder Würfel/Quader statt Bogen. Erst nach Rückmeldung vom Ausprobieren. — **Sonnet**
 - [ ] **Belohnungssystem für die Burgen**, eigene Sammlung wie die Amulette (Grundsatz 7), ersetzt die vorläufige Statistik; dabei Runde und Lernzeit anschließen. Ideen in `burgen.md` (z. B. Schatzburg, die wächst). **Von Anfang an mit Tempo-Rechnung planen** (wie viele Aufgaben schafft ein Kind pro Runde, wie oft gibt es etwas Neues; Vorbild: Tempo-Simulation in `schneckenparade.md`) und das **Tempo für Erwachsene einstellbar** machen, damit es nicht zu schnell geht (Erfahrung mit den Amuletten, 29.11.). — **Opus**
 
+## 1d. Numi (Notizen vom 05.12.2026, Details in `numi.md`, „Für später notiert“)
+
+- [ ] **Kugeln über Numis Verlauf, Variante B:** weiße, halb durchsichtige Kugeln wie auf den anderen Seiten, nachts deutlich blasser. — **Sonnet**
+- [ ] **Numi-Kachel ohne Verlauf** (wieder weiß wie die anderen). Zusammen mit den Kugeln umsetzen. — **Sonnet**
+- [ ] **Numi Teil 2: Schreiben** mit `gemeinsam/eingabe.js` (wie Leuchttisch/Burgen). Vorher entscheiden: Erwachsene stellen ein oder Kind wählt. — **Opus**
+- [ ] **Numis Freunde als eigene Ansicht** mit Knopf in Numis Kopfzeile, vorerst ohne Kachel. — **Sonnet**
+- [ ] **Startseite nach Welten ordnen** (Spiel-Kachel mit Sammel-Knopf statt eigener Kacheln für Garten und Schatzkammer). Erst entscheiden, am besten zusammen mit der Burgen-Belohnung. — **Opus**
+
 ## 1c. Einstellungen und Elternbereich (Rückmeldung 29.11.2026)
 
 - [x] **Amulette füllen sich zu schnell:** Steine pro Amulett für Erwachsene **einstellbar** (z. B. 10, 15, 20, 30; Vorschlag Standard 20). Bisher 10, das sind in einer 5-Minuten-Runde oft ein bis zwei Amulette. Angefangene und fertige Amulette bleiben gültig; erst `leuchttisch.md` anpassen. (erledigt 29.11.: 10, 15, 20, 30; Standard 20) — **Sonnet**
