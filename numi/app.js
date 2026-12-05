@@ -549,7 +549,7 @@ function App() {
       h('button', {
         type: 'button', className: 'zh-help', id: 'b-hilfe',
         onClick: () => { play('tap'); if (runde.laeuft) runde.aktivitaet(); setHelpUsed(true); setShowHelp(s => !s); },
-      }, showHelp ? '🙈 Hilfe aus' : '💡 Zeig mir’s')),
+      }, showHelp ? '💤 Hilfe aus' : '💡 Zeig mir’s')),
     showHelp && h('div', { className: 'zh-card zh-helpbox' }, h(TwentyFrame, { p, reveal: true }), h('p', { className: 'zh-hinttext' }, getHint(p))),
     Z.eingabe === 'schreiben' ? h(Schreiben, {
       problemNr, handle: eingabeRef, gesperrt: () => lockRef.current,
