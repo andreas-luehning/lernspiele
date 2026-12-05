@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f9ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lernspiele">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../gemeinsam/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../gemeinsam/icons/apple-touch-icon.png">
+<title>Numi</title>
+<link rel="stylesheet" href="../gemeinsam/theme.css">
+<link rel="stylesheet" href="numi.css">
+<script src="../gemeinsam/thema.js"></script>
+<script type="module" src="../gemeinsam/app.js"></script>
+<!-- React liegt lokal (vendor/, MIT-Lizenz). defer: läuft vor app.js (Module laufen danach, in Reihenfolge). -->
+<script defer src="vendor/react.production.min.js"></script>
+<script defer src="vendor/react-dom.production.min.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="n-kopf">
+    <div class="kopf-links">
+      <a class="info-btn zurueck" id="b-zurueck" href="../" aria-label="Zurück zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div class="brand">
+        <h1>Numi</h1>
+        <small>Plus und Minus bis 20</small>
+      </div>
+    </div>
+    <div class="meta">
+      <!-- Uhr, Sterne und Ton zeichnet app.js (React) hier hinein -->
+      <div class="kopf-numi" id="kopf-numi"></div>
+      <button type="button" class="info-btn" data-thema-knopf aria-label="Nachtmodus einschalten"></button>
+      <button type="button" class="info-btn" id="b-info" aria-label="Für Erwachsene: Lernstand und Einstellungen">?</button>
+    </div>
+  </header>
+  <div id="root"></div>
+</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Numi einbauen
 
-Stand: 05.12.2026. Branch: `numi-einbauen`. Aufgabe 4 in `sprint.md`; die dortigen Schritte A/B sind durch die Entscheidungen unten ersetzt. **Noch kein Code.**
+Stand: 05.12.2026. Branch: `numi-einbauen`. Aufgabe 4 in `sprint.md`; die dortigen Schritte A/B sind durch die Entscheidungen unten ersetzt. **Teil 1 (Umzug mit Tippen) ist gebaut**, siehe „Regeln im Spiel“.
 
 ## Entscheidungen der Lehrkraft
 
@@ -17,9 +17,30 @@ Stand: 05.12.2026. Branch: `numi-einbauen`. Aufgabe 4 in `sprint.md`; die dortig
 8. **Antwort tippen oder schreiben.** Einstellung im Bereich für Erwachsene, Standard „tippen“ (wie Leuchttisch). Schreiben nutzt `gemeinsam/schreibfeld.js` und `gemeinsam/ziffern.js`; die erkannte Zahl steht unter dem Feld mit ×. Handschrift wird nie gespeichert.
 9. **Kachel** auf der Startseite zuerst nur im Probe-Modus sichtbar (wie die Burgen).
 
+## Regeln im Spiel (Teil 1, so gebaut)
+
+- **Übung und Runde:** Eine *Übung* ist Numis Spielbildschirm für eine Stufe, von „Los!“ bis „‹ Fertig“. Die *Runde* ist die gemeinsame 5-Minuten-Runde aus `gemeinsam/runde.js`. Eine Runde kann über mehrere Übungen gehen.
+- **Rundenstart:** erst mit der ersten Antwort (Tippen auf eine Zahl, egal ob richtig). „Los!“, „Zeig mir's“ und das Öffnen der Seite starten nichts.
+- **Pause:** Eine Minute ohne Antwort, „‹ Fertig“, „?“, der Zurück-Knopf oder das Verlassen der App halten die Uhr an. Die nächste Antwort lässt sie weiterlaufen. Auf Startbild, Sammlung, Bericht und Erwachsenen-Seite läuft die Uhr nie.
+- **Zeit um:** Ist eine Aufgabe schon angefangen (ein Fehlversuch), darf sie noch fertig werden; sonst endet die Runde sofort. Danach kommt der Bericht mit **Konfetti und Lob von Numi** („Runde geschafft!“ und die Sterne dieser Runde) – nach **jeder** fertigen Runde, unabhängig von der Trefferquote.
+- **„‹ Fertig“ mitten in der Runde:** Bericht der Übung wie bisher (Punkte, Vergleich mit dem letzten Mal), **ohne** Konfetti; die Runde macht Pause und geht mit „Nochmal ▶“ und der nächsten Antwort weiter. Numis frühere Regel „Konfetti ab 70 % richtig“ entfällt.
+- **Sterne nur während einer Runde:** 1 Stern pro richtiger Aufgabe, bei jeder 5. Aufgabe in Folge ohne Fehler und ohne Hilfe 5 Extra-Sterne. Ist die Lernzeit für heute um, gibt es freies Üben: Numi lobt weiter (Gesicht, Ton, kleines Konfetti bei jeder richtigen Aufgabe), aber ohne Sterne; der Sternzähler ist blass, ein Satz sagt „Deine Lernzeit für heute ist um. Du kannst frei weiter üben.“
+- **Stufen-Fortschritt und Freunde** zählen auch im freien Üben weiter (Entscheidung 6, noch zu bestätigen).
+- **Kopfzeile wie bei den anderen Spielen:** Zurück zur Startseite, Titel, Uhr mit Sanduhr-Balken, Sterne, Ton an/aus, Tag/Nacht, „?“. Das „?“ öffnet Numis Seite „Für Erwachsene“ (Lernstand, Letzte Übungen, Ton, Zurücksetzen); im Spiel beendet es vorher die Übung wie „‹ Fertig“. Nochmal „?“ führt zurück zum Startbild.
+- **Zurücksetzen** auf Numis Erwachsenen-Seite löscht Sterne, Lernstand, Freunde und Übungen von Numi (im Probe-Modus nur die Probe-Daten), nicht die Lernzeit und nichts aus anderen Spielen.
+- **Gespeichert** (`lernspiele:numi`): Sterne, Lernstand je Stufe (Versuche, richtig, letzte 20 Ergebnisse als richtig/falsch, beste Serie, sicher, Gold), letzte Übung (Anzahl, richtig), Bestwert, die letzten 10 Übungen (Zeitpunkt, Stufe, Anzahl, richtig, Dauer), Ton an/aus, laufende Runde. Freunde werden aus dem Lernstand berechnet, nicht gespeichert.
+
+## Technik (Teil 1)
+
+- **`numi/app.js` ist ein ES-Modul**, keine Brücke: Es importiert `speicher.js`, `runde.js` und `lernzeit.js` direkt und nimmt React/ReactDOM als globale Objekte aus `vendor/` (klassische Skripte mit `defer`, die vor dem Modul laufen). So braucht es keine globalen Hilfsobjekte, und der Code läuft wie alle anderen Spiele im Strict Mode. Die reine Logik steht in `numi/logik.js` (ohne DOM, in `tests/logik.mjs` geprüft).
+- **CSP:** Numis `Styles`-Komponente (React-`<style>` und Google Fonts) ist aufgelöst in `numi/numi.css`. Die übrigen `style`-Props (Konfetti-Positionen, Punkte im Zwanzigerfeld, Balkenhöhen im Bericht, Sanduhr) setzt React per CSSOM (`element.style`); das erlaubt `style-src 'self'` ohne `'unsafe-inline'`. Farben stehen nur noch in `numi.css`.
+- **Kopfzeile** fest in `index.html` (Zurück, Tag/Nacht mit `thema.js`, „?“), Uhr, Sterne und Ton zeichnet React per Portal hinein. So bleibt das Tag/Nacht-Symbol stehen, auch wenn React neu zeichnet.
+- **Zustand:** ein Objekt, das nur verändert wird (`gemeinsam/runde.js` hält es fest und schreibt die Runde hinein); React zeichnet danach neu.
+- Behoben nebenbei aus Numis `BUGS.md`: B-24 (Header bei jedem Zeichnen neu), B-25 (Styles in jedem Bildschirm), B-26 (Serie mit `aria-live`); B-12, B-18, B-28, B-29 sind mit Vorlesen und Minuten-Uhr entfallen.
+
 ## Ablauf
 
-1. **Teil 1 – Umzug mit Tippen:** `numi/` anlegen (`index.html`, `app.js`, `vendor/`, nötige Symbole); Inline-Skript und -Style in eigene Dateien; CSP-, Referrer- und Robots-Meta wie `zehnerweg/index.html`; Numis Service Worker weglassen (`gemeinsam/app.js` und `sw.js` nutzen, Dateien in `DATEIEN`, `VERSION` erhöhen); Vorlesen und Minuten-Uhr ausbauen; Runde, Lernzeit, Speicher, Theme anschließen; Kachel im Probe-Modus.
+1. **Teil 1 – Umzug mit Tippen (erledigt, 05.12.):** `numi/` anlegen (`index.html`, `app.js`, `vendor/`, nötige Symbole); Inline-Skript und -Style in eigene Dateien; CSP-, Referrer- und Robots-Meta wie `zehnerweg/index.html`; Numis Service Worker weglassen (`gemeinsam/app.js` und `sw.js` nutzen, Dateien in `DATEIEN`, `VERSION` erhöhen); Vorlesen und Minuten-Uhr ausbauen; Runde, Lernzeit, Speicher, Theme anschließen; Kachel im Probe-Modus.
 2. **Tablet-Test** durch die Lehrkraft.
 3. **Teil 2 – Schreiben:** Schreibfeld und Zahlenerkennung, Einstellung „tippen / schreiben“.
 4. **Kachel für Kinder** freischalten. Im alten Repo den Hinweis „umgezogen“ setzen.

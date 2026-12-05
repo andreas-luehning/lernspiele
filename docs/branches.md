@@ -34,7 +34,7 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | `burgen-frontend-amulette` | Amulett-Größe, Infofeld ×, Burgen mit Leiste/Licht/Schreiben, neue Bögen (05.12.) | PR #5 |
 | `ccr-19136fb2-snrply` | Technischer Branch einer Claude-Sitzung (Backlog-Nachtrag, diese Datei) | PR #6, #7 |
 | `claude/loving-lamport-0gk82c` | Technischer Branch einer anderen Claude-Sitzung, gleicher Stand wie `main` (05.12.) | – |
-| `numi-einbauen` | Numi als eigene Welt in `numi/` (Plan in `docs/numi.md`, 05.12.). Zuerst nur Plan, Code folgt in Teil 1 (Tippen) und Teil 2 (Schreiben). |
+| `numi-einbauen` | Numi als eigene Welt in `numi/` (Regeln in `docs/numi.md`). Teil 1 gebaut (05.12.): Umzug, Tippen, Runde und Lernzeit, Speicher `lernspiele:numi`, Kachel nur im Probe-Modus. Teil 2 (Schreiben) folgt. Zum Testen auf dem Tablet deployen. |
 
 ## Nicht in `main`
 
