@@ -12,7 +12,7 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | Branch | Wofür |
 |---|---|
 | `main` | Stand für alle, Pages |
-| `numi-schreiben` | Numi fertig (05.12.): Antwort tippen oder schreiben (Einstellung in Numis „?“, `gemeinsam/eingabe.js`), weiße Kugeln über dem Himmel, Numi-Kachel ohne Verlauf, Kachel für Kinder freigeschaltet. Tablet-Test des Schreibens steht aus. Pull Request nach `main`; nach dem Merge löschen und den Hinweis „umgezogen“ im alten Repo `numi` veröffentlichen. |
+| `burgen-fuer-kinder` | Burgen und „Meine Burg“ für Kinder sichtbar (06.12.). Der Commit kam erst nach dem Merge von PR #10 und wird hier nachgereicht. Nach dem Merge löschen. |
 
 ## Kann gelöscht werden (Inhalt in `main`)
 
@@ -39,6 +39,7 @@ Die Pull Requests wurden „gesquasht“ gemergt; deshalb zeigt GitHub bei alten
 | `burgen-meine-burg` | Burgen-Belohnung „Meine Burg“ (05.12.) | PR #11 |
 | `ccr-5c6798b3-l87ub8` | Alter Name von `burgen-meine-burg` | PR #11 (älterer Stand) |
 | `numi-farbverlauf` | Numis Farbverlauf als eigene Welt, „Andere Stufe“, nach der Lernzeit nur Übung (05.12.) | PR #9 |
+| `numi-schreiben` | Numi fertig: Schreiben, Kugeln, Kachel ohne Verlauf, für Kinder sichtbar (05.12.) | PR #10 |
 
 ## Nicht in `main`
 

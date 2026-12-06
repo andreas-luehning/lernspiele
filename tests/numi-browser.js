@@ -141,7 +141,7 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
   await page.reload(); await page.waitForTimeout(500);
   chk(await page.locator('#b-los').isVisible() && await sterne(page) === 0, 'Kaputtes JSON → Standardwerte');
 
-  // 7. Kachel auf der Startseite für alle sichtbar (Burgen nur im Probe-Modus)
+  // 7. Kachel auf der Startseite für alle sichtbar
   const kachel = page.locator('.kachel[href="numi/"]');
   await page.goto(BASE); await page.waitForTimeout(300);
   chk(await kachel.isVisible(), 'Kachel „Numi“ sichtbar');
@@ -151,7 +151,7 @@ const probeLeeren = page => page.evaluate(() => { for (const k of Object.keys(lo
   await echt.goto(BASE); await echt.waitForTimeout(300);
   chk(await echt.locator('.kachel[href="numi/"]').isVisible(), 'Ohne Probe-Modus: Numi-Kachel sichtbar');
   chk(await echt.locator('.kachel[href="numi/"] .was').textContent() === 'Plus und Minus bis 20', 'Numi-Kachel: Untertitel „Plus und Minus bis 20“');
-  chk(await echt.locator('.kachel[href="burgen/"]').isHidden(), 'Ohne Probe-Modus: Burgen-Kachel bleibt verborgen');
+  chk(await echt.locator('.kachel[href="burgen/"]').isVisible(), 'Ohne Probe-Modus: Burgen-Kachel auch sichtbar (seit 06.12.)');
   await echt.context().close();
 
   // 8. Hoch- und Querformat, Knöpfe mindestens 48 px, alles im Bild, Nachtmodus

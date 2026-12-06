@@ -1,11 +1,11 @@
 # Burgen (Leuchttisch)
 
-Stand: 05.12.2026. **Probe-Version** mit vier Stufen, breiten Burgen und „Licht aus“, nur für Erwachsene sichtbar. **Neu (05.12.):** Belohnung „Meine Burg“ (gezeichnete Burg, Bauteil für Bauteil, Schmuck), angeschlossen an Runde und Lernzeit, automatisch weiter nach der richtigen Antwort.
+Stand: 06.12.2026. Vier Stufen, breite Burgen und „Licht aus“. **Seit 06.12. für Kinder sichtbar** (Kacheln „Burgen“ und „Meine Burg“, Entscheidung der Lehrkraft). **Neu (05.12.):** Belohnung „Meine Burg“ (gezeichnete Burg, Bauteil für Bauteil, Schmuck), angeschlossen an Runde und Lernzeit, automatisch weiter nach der richtigen Antwort.
 
 ## Entscheidungen (27.11.)
 
 - **Eigene Kachel „Burgen“** mit eigenem Ordner `burgen/` und später **eigener Belohnung** (ähnlich wie die Amulette, eigene Sammlung nach Grundsatz 7). Später lassen sich die Leuchttisch-Kacheln vielleicht zusammenlegen.
-- **Erst nur im Probe-Modus:** Die Kachel erscheint auf der Startseite nur, wenn unter „Für Erwachsene“ der Probe-Modus läuft. Kinder sehen sie noch nicht.
+- ~~Erst nur im Probe-Modus~~ → seit 06.12. sehen alle die Kacheln „Burgen“ und „Meine Burg“ (Lehrkraft: fertig für die Kinder).
 - ~~Noch keine Belohnung, stattdessen eine kleine Statistik~~ → seit 05.12. Belohnung „Meine Burg“ (siehe unten); die Statistik steht jetzt im „?“ für Erwachsene.
 - ~~Noch nicht angeschlossen an Runde und Lernzeit~~ → seit 05.12. mit Uhr, Runde und gemeinsamer Lernzeit.
 
@@ -81,7 +81,7 @@ Entscheidungen der Lehrkraft (05.12.): Erst gebaut mit Bauwerken aus Acryl-Klöt
 | Schmuck (Durchhalten) | **Eine fertige Runde mit mindestens 2 richtigen Burgen = ein Schmuckstück zum Aussuchen** (wie die Schnecke beim Zehnerweg). Drei zur Wahl: eine Fahne, ein Tier, etwas Fantasie; bevorzugt, was noch fehlt. Es kommt in die **Schatztruhe** und gleich an die Burg. Auf der Seite „Meine Burg“ tippt das Kind Schmuck aus der Truhe an, um ihn an- oder abzunehmen (je eine Fahne, ein Tier, ein Fantasie-Ding). Eine fertige Burg behält ihren Schmuck; die neue übernimmt ihn. |
 | Schmuck, erster Satz (12) | **Fahnen:** Herz, Stern, Streifen, Mond (oben auf dem Bergfried). **Tiere:** Katze, Eule, Rabe, kleiner Drache (auf der Mauer). **Fantasie:** Regenbogen, Zauberkugel, Glühwürmchen, Mond und Sterne (am Himmel). Bewusst beides, z. B. Herzfahne und Drache (Grundsatz 5). Eine Fahne braucht den Bergfried, ein Tier die Mauer. |
 | Offene Wahl | Burg- und Schmuck-Angebote bleiben gespeichert, bis gewählt ist (auch nach Neuladen gleich). Im Spiel geht das Fenster beim Öffnen auf, ebenso auf der Seite „Meine Burg“. |
-| Seite „Meine Burg“ | Belohnungsseite `meine-burg/` wie Schatzkammer und Schneckengarten (Kachel vorerst nur im Probe-Modus): offene Wahl, die angefangene Burg groß („Noch 4 Bauteile“), Schatztruhe, fertige Burgen (neueste zuerst), Album: 12 Burgen und 12 Schmuckstücke (fehlende als „?“). |
+| Seite „Meine Burg“ | Belohnungsseite `meine-burg/` wie Schatzkammer und Schneckengarten (Kachel für alle sichtbar): offene Wahl, die angefangene Burg groß („Noch 4 Bauteile“), Schatztruhe, fertige Burgen (neueste zuerst), Album: 12 Burgen und 12 Schmuckstücke (fehlende als „?“). |
 
 **Tempo-Rechnung** (geschätzt; eine Burg zählen dauert etwa 25–40 s, mit automatischem Weiter etwa 6–10 Burgen pro Runde):
 
