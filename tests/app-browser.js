@@ -125,7 +125,7 @@ const ROOT = path.join(__dirname, '..');
       const k = [...document.querySelectorAll('.kachel')].filter(e => e.offsetParent);
       return { n: k.length, raus: k.filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; }).length, breit: document.documentElement.scrollWidth > innerWidth + 1 };
     });
-    chk(await sp.locator('.kachel[href="numi/"]').isVisible() && await sp.locator('.kachel[href="burgen/"]').isHidden(), `Startseite ${w}×${hh} ohne Probe-Modus: Numi-Kachel sichtbar, Burgen-Kachel nicht`);
+    chk(await sp.locator('.kachel[href="numi/"]').isVisible() && await sp.locator('.kachel[href="burgen/"]').isVisible() && await sp.locator('.kachel[href="meine-burg/"]').isVisible(), `Startseite ${w}×${hh} ohne Probe-Modus: Numi, Burgen und Meine Burg sichtbar`);
     chk(info.raus === 0 && !info.breit, `Startseite ${w}×${hh}: ${info.n} Kacheln, nichts seitlich abgeschnitten`);
     await sp.locator('.kachel[href="numi/"]').scrollIntoViewIfNeeded();
     const r = await sp.locator('.kachel[href="numi/"]').boundingBox();
