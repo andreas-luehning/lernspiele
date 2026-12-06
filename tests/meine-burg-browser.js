@@ -36,9 +36,9 @@ const stand = ({ burg = BURG(), fortschritt = 0, ...extra } = {}) => ({ version:
     });
     const gespeichert = () => p.evaluate(() => JSON.parse(localStorage.getItem('lernspiele:probe:burgen')));
 
-    // Kachel „Meine Burg“ nur im Probe-Modus (wie die Burgen)
+    // Kachel „Meine Burg“ für alle sichtbar (seit 06.12., wie die Burgen)
     await p.goto(BASE); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(300);
-    chk(!(await p.isVisible('.kachel[href="meine-burg/"]')), `${name}: ohne Probe-Modus keine Kachel „Meine Burg“`);
+    chk(await p.isVisible('.kachel[href="meine-burg/"]'), `${name}: ohne Probe-Modus ist die Kachel „Meine Burg“ da`);
     await p.goto(BASE + '?probe'); await p.waitForTimeout(300);
     chk(await p.isVisible('.kachel[href="meine-burg/"]'), `${name}: im Probe-Modus ist die Kachel „Meine Burg“ da`);
 

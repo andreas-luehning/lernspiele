@@ -1,4 +1,4 @@
-// Prüft die Burgen (Probe-Version): Kachel nur im Probe-Modus, vier Stufen, breite Burgen, andere Fragen, „Licht aus“, „Zeig mir's“,
+// Prüft die Burgen: Kachel für alle sichtbar, vier Stufen, breite Burgen, andere Fragen, „Licht aus“, „Zeig mir's“,
 // Statistik je Stufe, Speicher, Layout. Aufruf: python3 -m http.server 8123 (im Projektordner), dann: node tests/burgen-browser.js
 const { chromium } = require('playwright');
 const { schreibe } = require('./hilfen.js');
@@ -17,9 +17,9 @@ const SHOTS = process.env.SHOTS || '/tmp';
     p.on('pageerror', e => probleme.push(e.message));
     p.on('request', r => { if (!r.url().startsWith(BASE)) fremd.push(r.url()); });
 
-    // Kachel nur im Probe-Modus
+    // Kachel für alle sichtbar (seit 06.12.), auch im Probe-Modus
     await p.goto(BASE); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(300);
-    chk(!(await p.isVisible('.kachel[href="burgen/"]')), `${name}: ohne Probe-Modus keine Burgen-Kachel`);
+    chk(await p.isVisible('.kachel[href="burgen/"]'), `${name}: ohne Probe-Modus ist die Burgen-Kachel da`);
     await p.goto(BASE + '?probe'); await p.waitForTimeout(300);
     chk(await p.isVisible('.kachel[href="burgen/"]'), `${name}: im Probe-Modus ist die Burgen-Kachel da`);
     await p.click('.kachel[href="burgen/"]'); await p.waitForURL(/burgen/); await p.waitForTimeout(500);

@@ -12,7 +12,7 @@ Regel aus `CLAUDE.md`: Vor Änderungen an Regeln erst die passende Datei in `doc
 2. **Frontend der Burgen fertig:** Leiste links/rechts, Licht ruhig/bewegt, Infofeld mit × schließen, Tippen oder Schreiben (1b): erledigt (PR #5, 05.12.). Offen bleibt die deutsche Schreibweise der Ziffern (Schalter „Deutsche Schreibschrift“ unter 1).
 3. ~~**Belohnung für die Burgen** (1b, mit Tempo-Rechnung, einstellbar).~~ Gebaut 05.12.: „Meine Burg“ (siehe 1b), zweite Fassung mit gezeichneter Burg und Schmuck; auf dem Tablet testen.
 3b. ~~**Meine Burg: eine Burg pro Stufe**~~ Gebaut 05.12. (Branch `burgen-meine-burg`): eigene angefangene Burg je Stufe, Stein auf den Stufen-Knöpfen, besondere Stücke nur auf „Ungleich“ und „Versteckt“; auf dem Tablet testen.
-4. **Burgen in die Kindersicht:** Kachel nicht mehr nur im Probe-Modus, sondern für alle sichtbar (letzter Schritt, wenn 1–3 auf dem Tablet getestet sind).
+4. ~~**Burgen in die Kindersicht**~~ Erledigt (06.12.): Kacheln „Burgen“ und „Meine Burg“ für alle sichtbar.
 5. Danach: Elternbereich schützen (1c), **Profile für mehrere Kinder** (1c).
 
 Klein und klar umrissen (geeignet zum Abgeben, z. B. an Codex; dann `AGENTS.md` mit Verweis auf `CLAUDE.md` anlegen): Leiste links/rechts, Licht ruhig/bewegt, Infofeld mit ×, Amulett-Hürde. Nie zwei Werkzeuge gleichzeitig auf demselben Branch; jede Aufgabe auf einem eigenen Branch von `main`, per Pull Request zurück.
@@ -49,7 +49,7 @@ Regeln und Stand: `burgen.md`. Die Burgen sollen alles können, was der Edelstei
 ## 1c. Einstellungen und Elternbereich (Rückmeldung 29.11.2026)
 
 - [x] **Amulette füllen sich zu schnell:** Steine pro Amulett für Erwachsene **einstellbar** (z. B. 10, 15, 20, 30; Vorschlag Standard 20). Bisher 10, das sind in einer 5-Minuten-Runde oft ein bis zwei Amulette. Angefangene und fertige Amulette bleiben gültig; erst `leuchttisch.md` anpassen. (erledigt 29.11.: 10, 15, 20, 30; Standard 20) — **Sonnet**
-- [ ] **Burgen in die Kindersicht:** Die Kachel „Burgen“ für alle zeigen (nicht mehr nur im Probe-Modus), wenn Frontend und Belohnung fertig und auf dem Tablet getestet sind. `data-nur-probe` entfernen, Tests anpassen. — **Sonnet**
+- [x] **Burgen in die Kindersicht:** (erledigt 06.12., mit „Meine Burg“) Die Kachel „Burgen“ für alle zeigen (nicht mehr nur im Probe-Modus), wenn Frontend und Belohnung fertig und auf dem Tablet getestet sind. `data-nur-probe` entfernen, Tests anpassen. — **Sonnet**
 - [ ] **Profile für mehrere Kinder** auf einem Gerät: jedes Kind mit eigenem Namen und eigenen Sammlungen (Schnecken, Amulette, Burgen) und eigener Lernzeit; Auswahl beim Start. Vorher klären: Speicher pro Profil (`lernspiele:<profil>:…`?), was gemeinsam bleibt (Einstellungen), Namen nur auf dem Gerät, keine echten Namen in Tests. Siehe `ideen-und-offene-fragen.md` („Mehrere Kinder pro Tablet?“). — **Opus**
 - [ ] **Elternbereich schützen** (Startseite „Für Erwachsene“ und die „?“-Felder in den Spielen), damit Kinder Einstellungen nicht verstellen: z. B. eine PIN, die die Erwachsenen festlegen, oder eine Eltern-Frage (eine Rechenaufgabe, die ein Kind der 2. Klasse noch nicht kann). Nur auf dem Gerät, kein echter Schutz vor Absicht, aber gegen versehentliches Verstellen. Mit Weg zum Zurücksetzen, falls die PIN vergessen wird; PIN nie im Klartext anzeigen. Vorher entscheiden: PIN oder Eltern-Frage, und was genau geschützt wird (Infotexte lesen, Einstellungen ändern oder beides). — **Opus**
 

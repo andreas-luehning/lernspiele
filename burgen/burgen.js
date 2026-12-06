@@ -1,4 +1,4 @@
-// Burgen (Probe-Version): Stufen, Burg zeigen, Frage, Antwort tippen oder schreiben, „Zeig mir's“, automatisch weiter.
+// Burgen: Stufen, Burg zeigen, Frage, Antwort tippen oder schreiben, „Zeig mir's“, automatisch weiter.
 // Runde und Lernzeit wie am Leuchttisch; Belohnung „Meine Burg“: richtige Burgen bauen Bauteil für Bauteil eine gezeichnete Burg,
 // eine fertige Runde bringt ein Schmuckstück zum Aussuchen.
 // Statistik je Stufe für Erwachsene im „?“. Regeln: docs/burgen.md.
